@@ -16,7 +16,7 @@ This implementation guide covers:
 
 For comprehensive implementation details, API schemas, example JSON payloads, and complete workflows, please refer to the full implementation guide:
 
-**[EV Charging Implementation Guide v0.8 (DRAFT)](https://raw.githubusercontent.com/Beckn-One/DEG/refs/heads/main/docs/implementation-guides/v2/EV_Charging_V0.8-draft.md)**
+**[EV Charging Implementation Guide v0.8](https://raw.githubusercontent.com/Beckn-One/DEG/refs/heads/main/docs/implementation-guides/v2/EV_Charging_V0.8-draft.md)**
 
 The detailed guide includes:
 - Complete API call sequences with request/response examples
