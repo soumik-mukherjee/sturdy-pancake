@@ -26,9 +26,13 @@ The detailed guide includes:
 - Integration step-by-step instructions
 - FAQs and troubleshooting guidance
 
-## Key Components
+### Version
 
-### Semantic Model
+This overview is based on **Version 0.8** of the EV Charging Implementation Guide.
+
+### Key Components
+
+#### Semantic Model
 
 The implementation uses a semantic model that maps EV charging concepts to Beckn Protocol primitives:
 
@@ -38,9 +42,9 @@ The implementation uses a semantic model that maps EV charging concepts to Beckn
 - **Charging Sessions** → Fulfillments
 - **Reservations** → Orders with time-based fulfillment
 
-### Example Workflows
+#### Example Workflows
 
-#### Use Case 1: Walk-In Charging (No Reservation)
+##### Use Case 1: Walk-In Charging (No Reservation)
 A complete workflow covering:
 - Discovery of nearby charging stations
 - Selection of a charging station and connector
@@ -49,21 +53,17 @@ A complete workflow covering:
 - Session completion and payment
 - Post-session rating and support
 
-#### Use Case 2: Reservation-Based Charging
+##### Use Case 2: Reservation-Based Charging
 A workflow for reserving charging time slots:
 - Discovery with availability filters
 - Reservation creation
 - Session fulfillment tracking
 - Post-fulfillment activities
 
-## Key Features
+### Key Features
 
 - **Geographic Discovery**: Find charging stations within circular boundaries or along routes
 - **Advanced Filtering**: Filter by connector type, vehicle specifications, availability time ranges
 - **Real-time Tracking**: Monitor charging session progress
 - **Reservation Support**: Book time slots in advance
 - **Multi-provider Support**: Discover and use services from multiple CPOs (Charge Point Operators)
-
-## Version
-
-This overview is based on **Version 0.8 (DRAFT)** of the EV Charging Implementation Guide.
