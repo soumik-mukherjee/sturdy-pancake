@@ -11,19 +11,7 @@ An Energy Resource Address (ERA) is a globally or locally unique digital identif
 - **Examples**:
   - EVSE: `IN*ECO*BTM*01*CCS2*A` (ISO 15118/OCPI format)
   - Prosumer: `household-solar-001.greenenergy.example.com`
-  - DER Meter: `der://uppcl.meter/98765456`
-
-## Global vs Local
-
-**Global ERAs**
-- Universally recognizable
-- Registered in public/federated registries (e.g., DeDi.global)
-- For utilities, public charging networks, P2P participants
-
-**Local ERAs**
-- Context-specific (home, building, microgrid)
-- Managed by local coordinator
-- For appliances, sub-meters, microgrid components
+  - DER Meter: `der://uppcl.meter/98765456`  
 
 ## Learn More
 
