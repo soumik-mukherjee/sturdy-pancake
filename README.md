@@ -4,7 +4,7 @@ This repository contains the specifications for the India Energy Stack (IES), an
 
 ## Overview
 
-IES adopts specifications from existing DPIs and Open Standards such as IEC 61850, Beckn Protocol, CIM Standard. This repository serves as a reference point linking to the relevant specifications while organizing use cases for IES.
+IES adopts specifications from existing DPIs and Open Standards such as IEC 61850, Beckn Protocol, CIM Standards. This repository serves as a reference point linking to the relevant specifications while organizing use cases for IES.
 
 ## Version 0.1
 
