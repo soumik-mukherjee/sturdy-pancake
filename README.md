@@ -27,4 +27,4 @@ This repository is organized by implementation guides to various use cases, with
 
 ## License
 
-This repository is licensed under the GNU General Public License v2.0. See [LICENSE](./LICENSE) for details.
+This repository is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
