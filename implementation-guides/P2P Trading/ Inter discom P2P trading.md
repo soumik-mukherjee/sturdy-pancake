@@ -1,105 +1,147 @@
-# P2P Energy Trading 
+# Inter-Discom P2P Energy Trading: India Context
 
-Inter-energy retailer peer-to-peer (P2P) trading between prosumers from different retailers, with each retailer and utility maintaining routine operations. This is a India specific implementation of inter-retailer P2P energy trading architecture from the [Digital Energy Grid repository](https://github.com/Beckn-One/DEG/tree/main/docs/implementation-guides/v2/P2P_Trading).
+> **Full specification:** [DEG - Inter discom P2P trading.md](DEG%20-%20Inter%20discom%20P2P%20trading.md)
 
-## Key Scenario
+This document provides contextualization for inter-discom P2P energy trading.
 
-Prosumer P1 (Meter M1, Retailer A) sells electricity to Prosumer P7 (Meter M7, Retailer B).
+In India, the **Discom** (Distribution Company) combines both roles defined in the main specification:
 
----
+| Main Spec Actor | India Equivalent |
+|-----------------|------------------|
+| Energy retailer (consumer-facing) | Discom |
+| Energy distribution company (wire/infra) | Discom |
 
-## Core Constraints
+Therefore, the actor set simplifies to:
 
-1. **Physical Settlement**: "If P1 produces 10 kWh and P7 consumes 10 kWh on connected grids, energy 'settles' physically" regardless of contracts—only financial resolution needed.
-
-2. **Bill Collection Risk**: P2P trading must not worsen existing collection challenges.
-
-3. **Minimal Actors**: Fewer participating systems accelerates adoption.
-
----
-
-## Model I - Direct Settlement Architecture
-
-### Six Key Actors
-
-| Actor | Role |
-|-------|------|
-| Energy Retailers | Consumer-facing |
-| Energy Distribution Companies | Infrastructure operators |
-| Buyers | Energy consumers |
-| Sellers | Energy producers |
-| Trade Platforms | Consumer interfaces |
-| Trade Exchanges | Permissioned ledger operators |
+| # | Actor | Examples |
+|---|-------|----------|
+| 1 | **Discom(s)** | BSES, Tata Power, MSEDCL, BESCOM, etc. |
+| 2 | **Buyer** | Prosumer consuming P2P energy |
+| 3 | **Seller** | Prosumer producing P2P energy |
+| 4 | **Trade platform(s)** | Consumer-facing apps |
+| 5 | **Trade exchange(s)** | Permissioned ledger operator |
 
 ---
 
-## Six-Phase Process
+## Overall Flow (India)
 
-### Phase 1: Trade Placement
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Seller (P1)
+    participant B as Buyer (P7)
+    participant TP as Trade Platform
+    participant TE as Trade Exchange
+    participant DA as Discom A
+    participant DB as Discom B
+    participant BBPS as BBPS
 
-- Prosumers initiate trades specifying:
-  - Delivery windows
-  - Quantities
-  - Prices
-  - Meter IDs
-- Contracts digitally signed using exchange-issued certificates
-- Recorded on trade exchange ledger with utility visibility
+    rect rgb(230, 245, 255)
+    note over S,TE: Phase 1: Trade Placement
+    S->>TP: Initiate trade
+    B->>TP: Accept trade
+    TP->>TE: Submit signed contract
+    TE->>TE: Record on ledger
+    TE->>DA: Notify (visibility)
+    TE->>DB: Notify (visibility)
+    end
 
-### Phase 2: Trade Delivery
+    rect rgb(230, 255, 230)
+    note over S,DB: Phase 2: Trade Delivery
+    S->>DA: Inject energy at scheduled time
+    DA->>DA: Grid security check
+    B->>B: Consume energy
+    end
 
-- Seller injects energy at scheduled time
-- Distribution utility validates grid stability
-- Buyer consumes during delivery window
+    rect rgb(255, 245, 230)
+    note over TE,DB: Phase 3: Trade Verification
+    TE->>DA: Request meter data (P1)
+    TE->>DB: Request meter data (P7)
+    DA-->>TE: Signed meter data
+    DB-->>TE: Signed meter data
+    TE->>TE: Verify & mark complete
+    end
 
-### Phase 3: Trade Verification
+    rect rgb(255, 230, 230)
+    note over S,BBPS: Phase 4: Financial Settlement (BBPS)
+    TP->>BBPS: Raise invoice to buyer
+    BBPS->>B: Bill notification
+    B->>BBPS: Pay invoice
+    BBPS->>S: Payment to seller
+    end
 
-- Exchange retrieves digitally signed meter data from retailers
-- Confirms delivery matches contract terms
-- Marks trade complete
+    rect rgb(245, 230, 255)
+    note over DA,DB: Phase 5: Wheeling & Declaration
+    DA->>S: Wheeling charges (via bill)
+    DB->>B: Wheeling charges (via bill)
+    TE->>DA: Declare P2P trades
+    TE->>DB: Declare P2P trades
+    end
 
-### Phase 4: Financial Settlement
+    rect rgb(255, 240, 245)
+    note over DA,DB: Phase 6: Enforcement (if default)
+    alt Buyer defaults on BBPS payment
+        BBPS->>TP: Payment overdue
+        TP->>DB: Notify default
+        DB->>B: Enforcement action
+    end
+    end
+```
 
-Four settlement options:
+---
+## Settlement Mechanisms for India
 
-| Option | Description | Pros/Cons |
-|--------|-------------|-----------|
-| **Option A - Clearing House** | Intermediary holds buyer funds, releases upon confirmation | Familiar but creates timing complications for future-dated trades |
-| **Option B - Money Block/Escrow** | Funds blocked at placement, released on delivery | Works for immediate trades but complex for 15-60 day horizons |
-| **Option C - Prepaid Model** | Prosumers pre-fund smart meters; all purchases debited against regular bills using exchange data | — |
-| **Option D - Country-Specific Rails** | (e.g., BBPS in India) | Two sub-options below |
+### Option A: Clearing House Model
 
-**Option D Sub-options:**
-- **C1**: Seller registers as biller, presents invoices
-- **C2**: Platform registers as biller, collects and credits seller
+**Flow:**
+1. Buyer deposits funds with clearing house at trade placement (or later for future trades)
+2. Clearing house holds funds in escrow
+3. After trade verification, clearing house releases funds to seller
 
-### Phase 5: Wheeling Charges and Declaration
-
-- Utilities charge wheeling fees on regular bills
-- Buyers declare P2P trades to prevent double-billing
-- Sellers declare trades to prevent dual payments
-- Retailers verify ledger before charging for same meter/timeframe
-
-### Phase 6: Enforcement
-
-Prosumers consent to retailer/utility enforcement including:
-- Fines
-- Suspension
-- Disconnection for defaults
+**India context:** Would require setting up new infrastructure or partnering with existing clearing corporations (e.g., CCIL, ICCL).
 
 ---
 
-## Contract Modification Framework
+### Option B: Money Block / Escrow Model
 
-### Pre-Delivery Changes
+**Flow:**
+1. At trade placement, buyer's bank blocks funds in their account
+2. Funds remain blocked until delivery confirmation
+3. On verification, blocked funds released and transferred to seller
 
-Either party requests modifications; trade exchange records changes with penalty to requester.
+**India context:** UPI and IMPS support pre-authorization. RBI guidelines on escrow accounts would apply.
 
-### Settlement Rules
+---
 
-| Scenario | Resolution |
-|----------|------------|
-| **Under-delivery** | Buyer pays actuals; seller penalized |
-| **Under-consumption** | Open question regarding payment |
-| **Over-delivery/consumption** | Settles with retailer at standard rates |
-| **Tolerance bands** | Minor deviations (±10%?) settle without penalty |
+### Option C: Prepaid Model
+
+**Flow:**
+1. Prosumers pre-fund their smart meter with a balance
+2. After trade verification, buyer's balance debited via discom billing infrastructure
+3. Seller credited via their discom's bill (as credit/adjustment)
+4. Inter-discom settlement happens separately
+
+**India context:** Aligns with prepaid meter initiatives under smart meter rollout programs.
+
+---
+
+### Option D: BBPS (Recommended for India)
+
+**Flow:**
+1. Seller (or platform) registers as BBPS biller
+2. After trade verification, invoice raised to buyer via BBPS
+3. Buyer pays via any BBPS-enabled channel (UPI, net banking, etc.)
+4. Payment flows to seller (directly or via platform)
+5. On default, discom notified for enforcement
+
+**India context:** Leverages existing NPCI infrastructure. Familiar UX. Handles small ticket sizes well.
+
+| Sub-option | Description |
+|------------|-------------|
+| **Seller as Biller** | Individual prosumers register as BBPS billers (platform assists with KYC) |
+| **Platform as Biller** | Trade platform registers as BBPS biller, handles collection and disbursement |
+
+---
+
+
 
