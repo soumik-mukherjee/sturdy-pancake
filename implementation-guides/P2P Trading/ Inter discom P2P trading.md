@@ -1,6 +1,6 @@
 # P2P Energy Trading 
 
-Inter-energy retailer peer-to-peer (P2P) trading between prosumers from different retailers, with each retailer and utility maintaining routine operations.
+Inter-energy retailer peer-to-peer (P2P) trading between prosumers from different retailers, with each retailer and utility maintaining routine operations. This is a India specific implementation of inter-retailer P2P energy trading architecture from the [Digital Energy Grid repository](https://github.com/Beckn-One/DEG/tree/main/docs/implementation-guides/v2/P2P_Trading).
 
 ## Key Scenario
 
@@ -103,13 +103,3 @@ Either party requests modifications; trade exchange records changes with penalty
 | **Over-delivery/consumption** | Settles with retailer at standard rates |
 | **Tolerance bands** | Minor deviations (±10%?) settle without penalty |
 
----
-
-## Open Questions
-
-1. Which settlement mechanism and rationale?
-2. Smart meter data latency constraints?
-3. Cross-retailer enforcement mechanisms?
-4. Allow long-horizon trades (T+30, T+60)?
-5. Regulatory structure for multiple exchanges?
-6. Partial fulfillment: all-or-nothing model?
