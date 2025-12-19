@@ -6,11 +6,12 @@ This repository contains the specifications for the India Energy Stack (IES), an
 
 IES adopts specifications from existing DPIs and Open Standards such as IEC 61850, Beckn Protocol, CIM Standards. This repository serves as a reference point linking to the relevant specifications while organizing use cases for IES.
 
-## Version 0.1
+## use cases links
 
-The following use cases are part of IES version 0.1:
+The following use cases are part of IES current version:
 
-- [EV Charging](./docs/implementation-guides/EV-Charging) - Electric vehicle charging specifications
+- [EV Charging](./implementation-guides/EV-Charging) - Electric vehicle charging specifications
+- [EV Charging](./implementation-guides/P2P%20Trading) - Intra and inter Discom P2P trade specifications
 
 ## Structure
 
