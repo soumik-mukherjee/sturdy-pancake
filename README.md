@@ -11,7 +11,7 @@ IES adopts specifications from existing DPIs and Open Standards such as IEC 6185
 The following use cases are part of IES current version:
 
 - [EV Charging](./implementation-guides/EV-Charging) - Electric vehicle charging specifications
-- [EV Charging](./implementation-guides/P2P%20Trading) - Intra and inter Discom P2P trade specifications
+- [P2P Trading](./implementation-guides/P2P%20Trading) - Intra and inter Discom P2P trade specifications
 
 ## Structure
 
