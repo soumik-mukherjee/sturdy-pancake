@@ -4,7 +4,7 @@
 
 > **Specification for inter Discom P2P trading:** [DEG - Inter Distributor P2P trading.md](https://github.com/Beckn-One/DEG/blob/main/docs/implementation-guides/v2/P2P_Trading/Inter%20energy%20retailer%20P2P%20trading_draft.md)
 
-This document provides contextualization for inter-discom P2P energy trading.
+This document provides contextualization for inter-discom P2P energy trading. 
 
 In India, the **Discom** (Distribution Company) combines both roles defined in the main specification:
 
@@ -21,7 +21,7 @@ Therefore, the actor set simplifies to:
 | 2 | **Buyer** | Prosumer consuming P2P energy |
 | 3 | **Seller** | Prosumer producing P2P energy |
 | 4 | **Trade platform(s)** | Consumer-facing apps |
-| 5 | **Trade exchange(s)** | Permissioned ledger operator |
+| 5 | **Trade exchange(s)** | Permissioned ledger/ Permissioned ledger operator |
 
 ---
 
@@ -30,22 +30,24 @@ Therefore, the actor set simplifies to:
 ```mermaid
 sequenceDiagram
     autonumber
-    participant S as Seller (P1)
-    participant B as Buyer (P7)
-    participant TP as Trade Platform
-    participant TE as Trade Exchange
+    participant S as Seller
+    participant TPA as Trade Platform A
+    participant B as Buyer
+    participant TPB as Trade Platform B
+    participant TE as Trade Exchange/Ledger
     participant DA as Discom A
     participant DB as Discom B
-    participant BBPS as BBPS
 
     rect rgb(230, 245, 255)
     note over S,TE: Phase 1: Trade Placement
-    S->>TP: Initiate trade
-    B->>TP: Accept trade
-    TP->>TE: Submit signed contract
+    S->>TPA: Initiate trade
+    B->>TPB: Accept trade
+    TPA->>TE: Submit signed contract
+    TPB->>TE: Submit signed contract
     TE->>TE: Record on ledger
-    TE->>DA: Notify (visibility)
-    TE->>DB: Notify (visibility)
+    Note right of TE: Ledger: Discom A, Discom B, seller, buyer,<br/>Trade Time, Delivery Start/End,<br/>Trade Qty, Actual pushed/pulled Qty
+    DA-->>TE: Visibility into upcoming trades (optional)
+    DB-->>TE: Visibility into upcoming trades (optional)
     end
 
     rect rgb(230, 255, 230)
@@ -56,94 +58,68 @@ sequenceDiagram
     end
 
     rect rgb(255, 245, 230)
-    note over TE,DB: Phase 3: Trade Verification
-    TE->>DA: Request meter data (P1)
-    TE->>DB: Request meter data (P7)
-    DA-->>TE: Signed meter data
-    DB-->>TE: Signed meter data
-    TE->>TE: Verify & mark complete
+    note over TE,DB: Phase 3: Data Updation (from meter reading) 
+    DA->>TE: Add actual pushed signed meter data (P1)
+    DB->>TE: Add actual pulled signed meter data (P7)
     end
 
     rect rgb(255, 230, 230)
-    note over S,BBPS: Phase 4: Financial Settlement (BBPS)
-    TP->>BBPS: Raise invoice to buyer
-    BBPS->>B: Bill notification
-    B->>BBPS: Pay invoice
-    BBPS->>S: Payment to seller
+    note over S,B: Phase 4: Financial Settlement
+    Note right of TE: Settlement via chosen<br/>mechanism (prepaid/postpaid)
+    B->>S: Payment (via settlement mechanism)
     end
 
     rect rgb(245, 230, 255)
-    note over DA,DB: Phase 5: Wheeling & Declaration
-    DA->>S: Wheeling charges (via bill)
-    DB->>B: Wheeling charges (via bill)
-    TE->>DA: Declare P2P trades
-    TE->>DB: Declare P2P trades
-    end
-
-    rect rgb(255, 240, 245)
-    note over DA,DB: Phase 6: Enforcement (if default)
-    alt Buyer defaults on BBPS payment
-        BBPS->>TP: Payment overdue
-        TP->>DB: Notify default
-        DB->>B: Enforcement action
-    end
+    note over DA,DB: Phase 5: Billing & Wheeling
+    DA-->>TE: Look up P2P trades for seller
+    DB-->>TE: Look up P2P trades for buyer
+    DA->>S: Bill (incl. wheeling charges)
+    DB->>B: Bill (incl. wheeling charges)
+    S->>DA: Pay bill
+    B->>DB: Pay bill
     end
 ```
 
 ---
-## Settlement Mechanisms for India
 
-### Option A: Clearing House Model
+## Ledger Data Structure
 
-**Flow:**
-1. Buyer deposits funds with clearing house at trade placement (or later for future trades)
-2. Clearing house holds funds in escrow
-3. After trade verification, clearing house releases funds to seller
+The trade exchange/ledger records the following for each trade:
 
-**India context:** Would require setting up new infrastructure or partnering with existing clearing corporations (e.g., CCIL, ICCL).
-
----
-
-### Option B: Money Block / Escrow Model
-
-**Flow:**
-1. At trade placement, buyer's bank blocks funds in their account
-2. Funds remain blocked until delivery confirmation
-3. On verification, blocked funds released and transferred to seller
-
-**India context:** UPI and IMPS support pre-authorization. RBI guidelines on escrow accounts would apply.
+| Field | Description | Updated by |
+|-------|-------------|------------|
+| Seller Discom ID | Discom of the seller (e.g., D1) | Trade Platform |
+| Seller ID | Prosumer ID of the seller (e.g., P1) | Trade Platform |
+| Buyer Discom ID | Discom of the buyer (e.g., D2) | Trade Platform |
+| Buyer ID | Consumer ID of the buyer (e.g., C1) | Trade Platform |
+| Trade Timestamp | When the trade was placed | Trade Platform |
+| Delivery Date | Scheduled delivery date | Trade Platform |
+| Units | Contracted quantity | Trade Platform |
+| Actual Pushed | Actual units pushed by seller (from meter data) | Discom |
+| Actual Consumed | Actual units consumed by buyer (from meter data) | Discom |
 
 ---
 
-### Option C: Prepaid Model
+## Financial Settlement
 
-**Flow:**
-1. Prosumers pre-fund their smart meter with a balance
-2. After trade verification, buyer's balance debited via discom billing infrastructure
-3. Seller credited via their discom's bill (as credit/adjustment)
-4. Inter-discom settlement happens separately
+The financial settlement of the trade between the buyer and seller is facilitated through trade platforms. Platforms can explore various models depending on the nature of trade, reputation of users, and business case:
 
-**India context:** Aligns with prepaid meter initiatives under smart meter rollout programs.
+- **Prepaid models**: Clearing house, escrow model
+- **Postpaid models**: Invoice generation and collection based on actual delivered quantities
 
----
-
-### Option D: BBPS (Recommended for India)
-
-**Flow:**
-1. Seller (or platform) registers as BBPS biller
-2. After trade verification, invoice raised to buyer via BBPS
-3. Buyer pays via any BBPS-enabled channel (UPI, net banking, etc.)
-4. Payment flows to seller (directly or via platform)
-5. On default, discom notified for enforcement
-
-**India context:** Leverages existing NPCI infrastructure. Familiar UX. Handles small ticket sizes well.
-
-| Sub-option | Description |
-|------------|-------------|
-| **Seller as Biller** | Individual prosumers register as BBPS billers (platform assists with KYC) |
-| **Platform as Biller** | Trade platform registers as BBPS biller, handles collection and disbursement |
+This settlement is independent of the discom's billing process.
 
 ---
 
+## Enforcement (if default)
 
+Enforcement is handled outside the main trading and fulfillment flow. Mechanisms include:
 
+- **Trade Platform Level**: Platforms can implement penalties, reputation downgrades, escrow forfeiture, or suspension for users who default on payments or fail to deliver contracted energy. This architecture does not prevent discoms also from implementing any enforcement mechanisms at a later date.
+- **Ledger Visibility**: The trade exchange provides transparency into defaults, enabling platforms and discoms to take informed action.
+
+---
+
+## Resources
+
+- [Sample spreadsheet with bill calculations](https://docs.google.com/spreadsheets/d/1ZXdvUnLshdOmiaqJJQuONigPK_KnTZ3Pq8aiLWYClaA/edit?usp=sharing)
