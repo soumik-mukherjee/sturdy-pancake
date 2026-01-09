@@ -1,4 +1,4 @@
-# Inter-Discom P2P Energy Trading: India Context
+# Inter-Discom P2P Energy Trading in India
 
 > **Full specification for P2P trading:** [DEG - P2P trading.md](https://github.com/Beckn-One/DEG/blob/main/docs/implementation-guides/v2/P2P_Trading/P2P_Trading_implementation_guide_DRAFT.md)
 
