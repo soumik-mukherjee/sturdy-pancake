@@ -45,7 +45,7 @@ sequenceDiagram
     TPA->>TE: Submit signed contract
     TPB->>TE: Submit signed contract
     TE->>TE: Record on ledger
-    Note right of TE: Ledger: Discom A, Discom B, seller, buyer,<br/>Trade Timestamp, Delivery Date & Time,<br/>Trade Qty, Actual pushed/pulled Qty
+    Note right of TE: Ledger: Discom A, Discom B, seller, buyer,<br/>Trade Timestamp, Delivery Date & Time Window,<br/>Trade Qty, Actual pushed/pulled Qty
     DA-->>TE: Visibility into upcoming trades (optional)
     DB-->>TE: Visibility into upcoming trades (optional)
     end
@@ -94,7 +94,7 @@ The trade exchange/ledger records the following for each trade:
 | Buyer Discom ID | Discom of the buyer (e.g., D2) | Trade Platform |
 | Buyer ID | Consumer ID of the buyer (e.g., C1) | Trade Platform |
 | Trade Timestamp | When the trade was placed | Trade Platform |
-| Delivery Date & Time | Scheduled delivery date and time| Trade Platform |
+| Delivery Time, Date Window | Scheduled delivery date and time window| Trade Platform |
 | Units | Contracted quantity | Trade Platform |
 | Actual Pushed | Actual units pushed by seller (from meter data) | Discom |
 | Actual Consumed | Actual units consumed by buyer (from meter data) | Discom |
