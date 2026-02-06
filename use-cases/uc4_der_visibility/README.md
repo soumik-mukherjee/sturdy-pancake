@@ -1,4 +1,4 @@
-# UC4 — DER Visibility
+# UC4 — DER Visibility - DRAFT - To be Finalized
 **Standardised Registry & Commercial Data Exchange**  
 **India Energy Stack (IES)**
 
