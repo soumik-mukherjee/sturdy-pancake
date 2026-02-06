@@ -1,0 +1,37 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Inter, Segoe UI, Arial
+    primaryTextColor: '#0B1F33'
+    lineColor: '#6B7A90'
+  flowchart:
+    curve: linear
+  layout: fixed
+---
+flowchart LR
+ subgraph TA["Trust Anchors (IES-specified)"]
+    direction TB
+        T1["Directory / Key Registry"]
+        T2["Policy Pack Profile + Versioning"]
+        T3["Execution Semantics + Trace Profile"]
+        T4["Conformance Kit (test vectors)"]
+        H["."]
+  end
+    PO["Policy Owner / Regulator"] -- Publish policy pack version --> D["DISCOM"]
+    PO <-- Publish policy pack version --> V["Technology Provider / Implementer"]
+    D -- Receipts/traces for audit --> A["Auditor / Program / Ministry"]
+    TA --> PO & D & A & V
+
+     T1:::anchor
+     T2:::anchor
+     T3:::anchor
+     T4:::anchor
+     H:::anchor
+     PO:::ies
+     D:::ies
+     V:::ies
+     A:::ies
+    classDef ies fill:#E9F2FF,stroke:#4C7DFF,color:#0B1F33
+    classDef anchor fill:#F7F9FC,stroke:#6B7A90,color:#0B1F33
+    style H fill:transparent,stroke:transparent,color:transparent
