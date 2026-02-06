@@ -1,18 +1,5 @@
 # UC6 — Digital Consumer Lifecycle Management
-**Grid-connected Prosumer Onboarding & Authoritative Linkage**  
 **India Energy Stack (IES)**
-
----
-
-## Table of Contents
-- [Overview](#overview)
-- [Use Case Narrative](#use-case-narrative)
-- [Applicability of IES](#applicability-of-ies)
-- [Stakeholders](#stakeholders)
-- [Key Performance Indicators](#key-performance-indicators)
-- [Architecture Overview](#architecture-overview)
-- [Data Models and Standards](#data-models-and-standards)
-- [Implementation Guide](#implementation-guide)
 
 ---
 
@@ -23,130 +10,255 @@
 | **Use Case ID** | UC6 |
 | **Use Case Name** | Digital Consumer Lifecycle Management |
 | **Category** | Consumer Services & Identity |
-| **Status** | Active |
 
 ---
 
-## Use Case Narrative
+## Problem Statement
 
-Prosumer onboarding and consumer lifecycle changes (new connection, transfer, meter changes, role changes from consumer to prosumer) are slow and error-prone because identity proofing, premise mapping, connection issuance, and meter assignment are handled in disconnected systems and often reconciled manually. The result is weak, non-verifiable linkage between who the consumer is, where power is delivered, which service connection is active, which meter is installed, what the consumer is allowed to do, and what they have consented to share.
+Consumer onboarding and lifecycle changes (new connection, transfer, meter changes, role changes from consumer to prosumer) are slow and error-prone. Identity proofing, premise mapping, connection issuance, and meter assignment are handled in disconnected systems, often reconciled manually.
 
-For prosumers, the gap is amplified: asset-linked activation (e.g., rooftop solar net-metering), export limits, and eligibility depend on clean identity–premise–connection–meter linkage, but these linkages are often implicit, duplicated, or overwritten without history.
+The result: weak, non-verifiable linkage between:
+- Who the consumer is
+- Where power is delivered
+- Which service connection is active
+- Which meter is installed
+- What the consumer is allowed to do
+- What they have consented to share
 
-Digital Consumer Lifecycle Management defines the end-to-end digital workflow to onboard and activate a grid-connected prosumer. It covers application intake, customer profile creation, premise mapping, service-connection issuance, meter assignment, consent capture, optional asset linkage, and service activation with minimal manual intervention. It establishes a verifiable linkage between identity, premise, service connection, metering, and consent as an authoritative master record.
+For prosumers, the gap widens. Asset-linked activation (rooftop solar, net metering), export limits, and eligibility depend on clean identity–premise–connection–meter linkage. These linkages are often implicit, duplicated, or overwritten without history.
 
-The use case digitises the journey from application to energisation, enabling online submissions, digital KYC or equivalent verification, and explicit consent capture at the point of onboarding. It automates feasibility checks, load sanctioning, work order generation, and commissioning steps, with integration to GIS for premise mapping and to utility systems for customer master creation, billing setup, and meter inventory updates.
-
-Consumer-related information is represented as an **Energy Credential**: a structured, portable profile including verified attributes, premise/connection references, meter identifiers, role type (consumer, producer, or both), and consent states. Where relevant, it can reference owned assets that affect service configuration.
-
-### Outcomes
-- **Primary outcome:** Faster, lower-friction connection provisioning with a clean, verifiable master record of identity–premise–connection–meter–consent, reducing reconciliation, preventing duplicate or incorrect mappings at source, and improving first-time-right onboarding
-- **Secondary outcome:** A reusable trust and consent foundation for downstream services, including consented data sharing, portability of customer credentials across applications, faster service resolution, and accurate eligibility targeting for subsidies and benefit schemes
+When third parties need to verify any of this—aggregators onboarding consumers, banks assessing creditworthiness, programs checking eligibility—they face two paths:
+- **Bilateral integrations:** Costly, n × m connections, walled gardens
+- **Manual verification:** Paper documents, phone calls, slow and fraud-prone
 
 ---
 
-## Applicability of IES
+## Solution Approach
 
-Onboarding and lifecycle updates span multiple systems: identity verification rails, GIS/service points, CIS/billing states, meter inventory and MDMS events, and optional prosumer activation workflows. Without a shared linkage and consent foundation, integrations become bespoke and dispute-prone.
+Digital Consumer Lifecycle Management defines the end-to-end workflow to onboard and manage grid-connected consumers and prosumers. It covers:
+- Application intake
+- Identity verification
+- Premise mapping
+- Service connection issuance
+- Meter assignment
+- Consent capture
+- Asset linkage (for prosumers)
+- Service activation
+- Lifecycle changes (transfer, tariff change, meter swap, role change)
 
-IES is **not** a replacement for CIS/GIS/MDMS. Those remain systems of record. IES provides the **protocol + schema + assurance layer**: standard identifiers, versioned linkage (no silent overwrites), consent artefacts, policy-as-code validation gates, and tamper-evident audit receipts.
+**Verifiable Credentials (VCs)** are a core building block. They establish portable, cryptographically verifiable proofs of the linkages and attestations that today exist only as database records or paper certificates.
 
-### Before IES vs After IES (Value Delivered)
+---
 
-| Lifecycle Step / Pain Point | Before IES | After IES (with IES) | Where IES Specifically Adds Value |
-|---|---|---|---|
-| Application intake | Paper/forms/portal fragmentation; unclear status | Standard digital intake + status callbacks | Standard workflow states + APIs |
-| Identity proofing | Manual checks; repeated KYC across services | Reusable verifications + portable claims | Identity verification pathways + credential claims |
-| Premise mapping | Unstandardised addresses; duplicates; weak geo | Match-or-create with GIS linkage + standard premise entity | Premise resolution workflow + canonical premise schema |
-| Connection issuance | Disconnected steps; manual reconciliation | Standardised linkage from application → connection | Standard linkage records + integration patterns |
-| Meter assignment | Inventory/MDMS/CIS mismatch; overrides without history | Authoritative meter linkage with commissioning trace | MDMS integration + versioned linkage records |
-| Role change to prosumer | Solar activation requires coordinated system updates | Structured role change + asset reference + policy validation | Credential role attributes + Policy-as-Code gates |
-| Consent capture | One-off forms; weak scope/validity/revocation evidence | Standard consent artefacts with revocation + audit | Consent schema + audit receipts |
-| Lifecycle changes (transfer, move-in/out, tariff change, meter swap) | Overwrites and inconsistencies across systems | Versioned change history with effective dates and reason codes | Versioned linkage records + change trail |
-| Downstream service onboarding | Each service repeats verification and mapping | Minimum-disclosure proofs + reuse of credentials | Credential portability + consent-based sharing |
-| Audit and disputes | Hard to prove what was verified, when, and under what rule | Receipts bind evidence, versions, and timestamps | Tamper-evident receipts + trace IDs |
-| Data quality governance | Reactive cleanup; inconsistent master data | Preventive validation at creation/update | Validation gates + conformance rules |
+## Before IES vs After IES
 
-### IES Contribution
-- **Energy Credential schema:** Portable, verifiable consumer profile with identity, premise, connection, meter, role, consent
-- **Versioned linkage records:** Immutable history of linkage changes with reason codes and effective dates
-- **Digital intake and status tracking:** Standard workflow states and status callbacks
-- **Identity verification pathways:** eKYC integration, document verification, assisted fallback
-- **Premise resolution:** Match-or-create workflow with GIS integration
-- **CIS/Billing integration:** Connection creation/update and billing setup with standard interfaces
-- **MDMS integration:** Meter assignment and commissioning linkage
-- **Consent capture and management:** Scope, purpose, validity, revocation, audit trail
-- **Audit receipts:** Verification, premise match, linkage, activation, updates
+| Lifecycle Step | Before IES | After IES |
+|---|---|---|
+| Application intake | Paper/forms/portal fragmentation; unclear status | Standard digital intake with status callbacks |
+| Identity proofing | Manual checks; repeated KYC across services | Reusable identity verification credentials |
+| Premise mapping | Unstandardised addresses; duplicates; weak geo-linkage | Match-or-create with GIS + premise credential |
+| Connection issuance | Disconnected steps; manual reconciliation | Utility Customer Credential with verifiable linkage |
+| Meter assignment | Inventory/MDMS/CIS mismatch; overwrites without history | Credential captures meter binding with commissioning trace |
+| Role change to prosumer | Solar activation requires coordinated system updates | Generation Profile Credential issued; consumption credentials unchanged |
+| Consent capture | One-off forms; weak scope/validity evidence | Consent artefacts with revocation + audit trail |
+| Lifecycle changes | Overwrites and inconsistencies across systems | Old credentials revoked, new credentials issued with clear lineage |
+| Third-party onboarding | Each service repeats verification | Consumer presents credentials; verifier checks without issuer contact |
+| Audit and disputes | Hard to prove what was verified, when | Cryptographic receipts with timestamps and trace IDs |
 
-### Outside IES Scope
-- Bulk legacy data migration across DISCOM
-- Replacing CIS/GIS/MDMS platforms
-- Redesigning physical field execution (only digitised evidence)
-- Policy redesign (subsidy/tariff changes) and settlement redesign
-- Multi-DISCOM national portability rollout (architect for it; pilot validates approach)
+---
+
+## Verifiable Credentials as a Building Block
+
+### What VCs Solve
+
+| Lifecycle Challenge | How VCs Address It |
+|---|---|
+| Identity proofing repeated across services | Issue identity verification result as a credential; consumer reuses it |
+| Premise-connection linkage hard to prove | DISCOM issues credential attesting the linkage |
+| Role change (consumer → prosumer) | New credential issued for generation profile; doesn't invalidate consumption credential |
+| Program eligibility verification | Program enrollment credential proves participation without backend queries |
+| Third-party onboarding friction | Consumer presents credentials; verifier checks without contacting issuer |
+| Consent evidence weak | Consent captured as signed artefact with scope, validity, audit trail |
+
+### Design Principle: Many Credentials, Not One Mega Credential
+
+The objective is **not** a single monolithic credential. Instead: **many granular credentials**, each representing a specific attestation.
+
+| Credential Type | Issuer | What It Proves |
+|---|---|---|
+| Utility Customer Credential | DISCOM | Consumer number, address, meter, connection date |
+| Consumption Profile Credential | DISCOM | Premises type, connection type, sanctioned load, tariff |
+| Generation Profile Credential | DISCOM | Rooftop solar/DER details, capacity, commissioning |
+| Storage Profile Credential | DISCOM | Battery system for VPP participation |
+| Program Enrollment Credential | DISCOM/Agency | Enrollment in ToD, demand response, PM-KUSUM |
+| Subsidy Eligibility Credential | Government | DBT program eligibility |
+| Equipment Compliance Credential | Testing Lab | Safety and standards certification |
+
+VCs also enables **selective disclosure**: prove specific claims without revealing full data. A prosumer proves subsidy eligibility without exposing consumption history.
+
+### Issuance, Holding, Verification
+
+**Issuance:** Trusted entities (DISCOMs, regulators, certification bodies) cryptographically sign attestations and deliver them to the consumer.
+
+**Holding:** Consumers store credentials in wallets. They control what to share, with whom, when.
+
+**Verification:** When a credential is presented, the verifier:
+1. Validates the cryptographic signature against the issuer's public key
+2. Checks revocation status
+3. Authenticates the presenter (binding check)
+
+All without contacting the issuer.
+
+### Presenter Authentication
+
+Verifiers must confirm the credential belongs to the presenter—not just that the credential is valid. Supported approaches:
+- **Wallet-based:** Credential bound to wallet; presenting requires proving wallet control
+- **Verifiable ID seeding:** Credential subject includes a DID; presenter proves ownership
+
+Without binding verification, credentials can be replayed by interceptors.
+
+### Revocation
+
+When a credential must be invalidated (consumer transfers, meter decommissioned, program ends), the issuer updates their revocation registry. Verifiers check this during verification.
+
+Revocation lists are **maintained by issuers themselves**. Discoverability uses a public directory protocol like [DeDi](https://dedi.global)—verifiers locate the correct revocation endpoint without hardcoded configurations.
+
+```json
+"credentialStatus": {
+  "id": "https://dedi.global/dedi/query/did:web:bescom.karnataka.gov.in/VC_revocation_registry",
+  "type": "dediregistry"
+}
+```
+
+---
+
+## Lifecycle Workflows
+
+### New Connection Onboarding
+1. Consumer submits application (portal/app)
+2. Identity verification (eKYC or document-based)
+3. Premise mapping (GIS integration)
+4. Connection created, meter assigned
+5. **Credentials issued:**
+   - Utility Customer Credential
+   - Consumption Profile Credential
+6. Consumer stores in wallet
+
+### Prosumer Activation
+1. Consumer installs rooftop solar
+2. DISCOM verifies installation, commissions net metering
+3. **Additional credentials issued:**
+   - Generation Profile Credential
+   - Program Enrollment Credential (net metering)
+4. Existing consumption credentials remain valid
+
+### Lifecycle Changes
+| Change Type | Credential Action |
+|---|---|
+| Meter swap | New Utility Customer Credential with updated meter; old credential revoked |
+| Tariff change | New Consumption Profile Credential; old revoked |
+| Transfer/move-out | All credentials revoked; new consumer gets fresh credentials |
+| Program enrollment | New Program Enrollment Credential issued |
+| Program exit | Program credential revoked |
+
+### Third-Party Service Onboarding
+1. Consumer wants to join demand response aggregator
+2. Aggregator requests proof of: valid connection, load profile, eligible tariff
+3. Consumer presents credentials from wallet
+4. Aggregator verifies (signature, revocation, binding)
+5. Onboarding completes without backend integration to DISCOM
+
+---
+
+## Example Credentials
+
+### Utility Customer Credential
+```json
+{
+  "@context": [
+    "https://www.w3.org/2018/credentials/v1",
+    "https://nfh-trust-labs.github.io/vc-schemas/energy-credentials/utility-customer-vc/context.jsonld"
+  ],
+  "type": ["VerifiableCredential", "UtilityCustomerCredential"],
+  "issuer": {
+    "id": "did:web:bescom.karnataka.gov.in",
+    "name": "BESCOM - Bangalore Electricity Supply Company"
+  },
+  "issuanceDate": "2025-01-15T10:30:00Z",
+  "credentialStatus": {
+    "id": "https://dedi.global/dedi/query/did:web:bescom.karnataka.gov.in/VC_revocation_registry",
+    "type": "dediregistry"
+  },
+  "credentialSubject": {
+    "id": "did:example:consumer:priya123",
+    "consumerNumber": "BESCOM-2025-MR4-567890",
+    "fullName": "Priya Sharma",
+    "installationAddress": {
+      "fullAddress": "42, 3rd Cross, Indiranagar",
+      "city": "Bengaluru",
+      "stateProvince": "Karnataka",
+      "postalCode": "560038"
+    },
+    "meterNumber": "BESCOM-SM-2025-789456",
+    "serviceConnectionDate": "2020-03-15"
+  }
+}
+```
+
+### Consumption Profile Credential
+```json
+{
+  "@context": [
+    "https://www.w3.org/2018/credentials/v1",
+    "https://nfh-trust-labs.github.io/vc-schemas/energy-credentials/consumption-profile-vc/context.jsonld"
+  ],
+  "type": ["VerifiableCredential", "ConsumptionProfileCredential"],
+  "issuer": {
+    "id": "did:web:bescom.karnataka.gov.in",
+    "name": "BESCOM - Bangalore Electricity Supply Company"
+  },
+  "issuanceDate": "2025-01-15T10:30:00Z",
+  "credentialStatus": {
+    "id": "https://dedi.global/dedi/query/did:web:bescom.karnataka.gov.in/VC_revocation_registry",
+    "type": "dediregistry"
+  },
+  "credentialSubject": {
+    "id": "did:example:consumer:priya123",
+    "consumerNumber": "BESCOM-2025-MR4-567890",
+    "premisesType": "Residential",
+    "connectionType": "Single-phase",
+    "sanctionedLoadKW": 5,
+    "tariffCategoryCode": "LT-2a"
+  }
+}
+```
 
 ---
 
 ## Stakeholders
 
-| Stakeholder | Role | Impact |
-|---|---|---|
-| **Consumer / Prosumer** | Applicant, credential holder, consent holder | Faster onboarding, transparent status, portable credential |
-| **DISCOM Customer Services + Commercial** | Onboarding, eligibility, activation | Reduced reconciliation, faster cycle times, fewer disputes |
-| **Portal / Workflow** | Intake and orchestration | Standard statuses, predictable integrations |
-| **CIS / Billing** | Customer and billing state | Fewer duplicates, consistent lifecycle updates |
-| **GIS / Service point owner** | Premise mapping | Standard match-or-create, improved premise quality |
-| **MDMS / AMI + Metering Ops** | Meter assignment and commissioning | Standard interfaces, fewer ad-hoc reconciliations |
-| **Regulator / program owners** | Oversight | More reliable linkage signals, auditability |
-| **Third-party services** | Downstream consumers (consent-gated) | Minimum disclosure proofs, reduced repeat KYC |
+| Stakeholder | Role |
+|---|---|
+| Consumer/Prosumer | Applicant, credential holder, controls sharing |
+| DISCOM | Onboarding authority, primary credential issuer |
+| Regulators | Maintain approved issuer lists, issue license credentials |
+| Certification Bodies | Issue compliance/safety credentials |
+| Aggregators/Third Parties | Verifiers; onboard consumers via credential proofs |
+| Wallet Providers | Secure storage and presentation |
 
 ---
 
-## Key Performance Indicators
-- **End-to-end onboarding cycle time** (submission to energisation)
-- **First-time-right linkage rate** (target >90%)
-- **Duplicate rate** for party and premise (target <2%)
-- **Digital completion rate** (target >70% excluding mandatory field cases)
-- **Consent evidence completeness** (target >95%)
-- **Meter assignment accuracy** (target >95%)
-- **Lifecycle update turnaround** (24–72 hours for digital cases)
-- **Downstream reuse count** (consented credential reuse)
+## Standards and References
 
----
-
-## Architecture Overview
-
-### Actors and Connections
-![UC6 Actors Diagram](../../implementation-guides/06_digital_consumer_lifecycle_management/images/uc6-actors.svg)
-
-### Sequence Flow
-![UC6 Sequence Flow](../../implementation-guides/06_digital_consumer_lifecycle_management/images/uc6-sequence-flow.svg)
-
----
-
-## Data Models and Standards
-
-### Core Entities
-- **Energy Credential:** Portable consumer profile with verified identity, premise, connection, meter, role, consent states
-- **Linkage Record:** Versioned record of Identity → Premise → Connection → Meter → Asset (optional) with effective dates and reason codes
-- **Application:** Onboarding request with status tracking
-- **Identity Verification Result:** eKYC or document verification outcome with trace_id
-- **Premise:** Standardised address, geo-coordinates, service point reference
-- **Connection:** Service connection ID, load sanctioned, tariff category
-- **Meter:** Meter ID, type, commissioning date, MDMS reference
-- **Consent Artefact:** Scope, purpose, validity, grant/revoke timestamps, trace_id
-- **Audit Receipt:** Immutable record of verification, linkage, activation, updates
-
-### Standards Referenced
-- Identity verification: eKYC (Aadhaar-based where permitted), document verification standards
-- Premise geocoding: Standard address formats, geo-coordinate precision
-- Consent management: DPDP Act 2023 compliant
-- Versioning: Linkage version increments with reason codes
-- Audit trail: Cryptographic receipts with trace IDs
+- [W3C Verifiable Credentials Data Model](https://www.w3.org/TR/vc-data-model/)
+- [Decentralized Identifiers (DIDs)](https://www.w3.org/TR/did-core/)
+- [DeDi Protocol](https://dedi.global) — registry discoverability
+- [IES Energy Credentials Specification](https://github.com/India-Energy-Stack/ies-specs/tree/main/energy-credentials)
 
 ---
 
 ## Implementation Guide
 
-For pilot-specific implementation details, user journeys, timeline, and demo plan, see:  
+For pilot-specific implementation details, user journeys, and integration patterns, see:
 [UC6 Implementation Guide](../../implementation-guides/06_digital_consumer_lifecycle_management/PILOT.md)
+
