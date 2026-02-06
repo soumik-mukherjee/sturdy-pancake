@@ -1,0 +1,105 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Inter, Segoe UI, Arial
+    primaryColor: '#E9F2FF'
+    primaryTextColor: '#0B1F33'
+    primaryBorderColor: '#4C7DFF'
+    lineColor: '#6B7A90'
+    tertiaryColor: '#F7F9FC'
+  flowchart:
+    curve: basis
+  layout: fixed
+---
+flowchart LR
+  %% =========================
+  %% LEGEND
+  %% =========================
+  subgraph LEG["Legend"]
+    L1["Uses IES Onboarding and Linkage Protocol"]
+    L2["Internal systems (not IES-facing)"]
+    L3["External actors/providers"]
+  end
+
+  %% =========================
+  %% ACTORS / SYSTEMS
+  %% =========================
+  subgraph CONS["fa:fa-user  Consumer / Prosumer"]
+    CAPP["fa:fa-mobile-screen  Consumer App / DISCOM Portal"]
+    CW["fa:fa-wallet  Wallet (Energy Credential + Consent)"]
+  end
+
+  subgraph DIS["fa:fa-building  DISCOM"]
+    WF["fa:fa-clipboard-list  Workflow Orchestrator"]
+    ADAPT["fa:fa-plug  API Adapter (Onboarding + Linkage)"]
+    CS["fa:fa-headset  Customer Services"]
+    MOPS["fa:fa-screwdriver-wrench  Metering Ops"]
+  end
+
+  subgraph IDV["fa:fa-id-card  Verification"]
+    KYC["fa:fa-user-check  KYC or Document Verification"]
+  end
+
+  subgraph GIS["fa:fa-map-location-dot  GIS / Service Point"]
+    PREM["fa:fa-location-dot  Premise Match or Create"]
+  end
+
+  subgraph CIS["fa:fa-database  CIS / Billing"]
+    ACCT["fa:fa-receipt  Account and Tariff State"]
+  end
+
+  subgraph MDMS["fa:fa-gauge  AMI / MDMS"]
+    MET["fa:fa-microchip  Meter Inventory + Commissioning"]
+  end
+
+  subgraph SOL["fa:fa-solar-panel  Prosumer Activation"]
+    PV["fa:fa-sun  Rooftop Solar or Net Metering Workflow"]
+  end
+
+  subgraph EXT["External"]
+    TP["fa:fa-network-wired  Third-party Service (DR, EV, Finance)"]
+  end
+
+  %% =========================
+  %% CONNECTIONS
+  %% =========================
+  CAPP <--> CW
+  CAPP --> WF
+  WF --> ADAPT
+
+  ADAPT <--> KYC
+  ADAPT <--> PREM
+  ADAPT <--> ACCT
+  ADAPT <--> MET
+  ADAPT <--> PV
+
+  CS --> WF
+  MOPS --> MET
+
+  TP <--> CW
+
+  %% =========================
+  %% STYLING
+  %% =========================
+  L1:::ies
+  L2:::local
+  L3:::external
+
+  CAPP:::ies
+  CW:::ies
+  WF:::ies
+  ADAPT:::ies
+  KYC:::ies
+  PREM:::ies
+  ACCT:::ies
+  MET:::ies
+  PV:::ies
+  TP:::ies
+
+  CS:::local
+  MOPS:::local
+
+  classDef ies fill:#E9F2FF,stroke:#4C7DFF,color:#0B1F33,stroke-width:1px,rx:12,ry:12
+  classDef local fill:#F3F4F6,stroke:#9CA3AF,color:#111827,stroke-width:1px,rx:12,ry:12
+  classDef external fill:#FFF7E6,stroke:#FFB020,color:#1F2A37,stroke-width:1px,rx:12,ry:12

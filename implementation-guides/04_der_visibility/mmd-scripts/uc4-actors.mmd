@@ -1,0 +1,116 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Inter, Segoe UI, Arial
+    primaryColor: '#E9F2FF'
+    primaryTextColor: '#0B1F33'
+    primaryBorderColor: '#4C7DFF'
+    lineColor: '#6B7A90'
+    tertiaryColor: '#F7F9FC'
+  flowchart:
+    curve: basis
+  layout: fixed
+---
+flowchart LR
+  %% =========================
+  %% LEGEND
+  %% =========================
+  subgraph LEG["Legend"]
+    L1["Uses IES DER Visibility Protocol"]
+    L2["Internal systems (not IES-facing)"]
+    L3["External actors/providers"]
+  end
+
+  %% =========================
+  %% ACTORS / SYSTEMS
+  %% =========================
+  subgraph CONS["fa:fa-user  Consumer / Prosumer"]
+    CAPP["fa:fa-mobile-screen  Consumer App / Web"]
+    CW["fa:fa-wallet  Wallet (Consumer Energy Credential + Consent)"]
+  end
+
+  subgraph AGG["fa:fa-network-wired  Aggregator"]
+    APLAT["fa:fa-layer-group  Aggregator Platform"]
+  end
+
+  subgraph INST["fa:fa-hammer  Installer / Contractor"]
+    INS["fa:fa-user-gear  Installer"]
+  end
+
+  subgraph D["fa:fa-building  DISCOM"]
+    PORT["fa:fa-clipboard-list  Solar Portal + Commissioning Workflow"]
+    CIS["fa:fa-database  Source Systems (CIS • Billing • Ops)"]
+    SCH["fa:fa-calendar  Scheduling Team / Tooling"]
+    ADAPT["fa:fa-plug  API Adapter (Registry + Schedule)"]
+  end
+
+  subgraph M["fa:fa-gauge  Metering"]
+    MDMS["fa:fa-database  AMI / MDMS"]
+  end
+
+  subgraph REG["fa:fa-rectangle-list  DER Registry + Exchange"]
+    REGAPI["fa:fa-code  Registry API (Canonical Schemas)"]
+    VAL["fa:fa-shield-halved  Validation Gate (Schema + Policy Rules)"]
+    AUD["fa:fa-receipt  Audit Linkage (Trace ID + Receipts)"]
+  end
+
+  subgraph SO["fa:fa-tower-broadcast  System Operator"]
+    SLDC["fa:fa-building-columns  SLDC Settlement System"]
+  end
+
+  subgraph R["fa:fa-scale-balanced  Regulator"]
+    SERC["fa:fa-landmark  SERC / CERC Reporting Interface"]
+  end
+
+  %% =========================
+  %% CONNECTIONS (high-level)
+  %% =========================
+
+  %% Registration + credential
+  INS --> PORT
+  CAPP <--> CW
+  PORT --> ADAPT
+  ADAPT --> REGAPI
+  REGAPI --> VAL
+  VAL --> AUD
+  REGAPI <--> APLAT
+  REGAPI --> SERC
+
+  %% Linkage and metering context
+  CIS --> ADAPT
+  MDMS --> REGAPI
+
+  %% Schedule exchange
+  SCH --> ADAPT
+  ADAPT --> VAL
+  VAL --> SLDC
+  SLDC --> AUD
+
+  %% =========================
+  %% STYLING
+  %% =========================
+  L1:::ies
+  L2:::local
+  L3:::external
+
+  CAPP:::ies
+  CW:::ies
+  APLAT:::ies
+  ADAPT:::ies
+  REGAPI:::ies
+  VAL:::ies
+  AUD:::ies
+  SLDC:::ies
+  SERC:::ies
+
+  PORT:::local
+  CIS:::local
+  SCH:::local
+  MDMS:::local
+
+  INS:::external
+
+  classDef ies fill:#E9F2FF,stroke:#4C7DFF,color:#0B1F33,stroke-width:1px,rx:12,ry:12
+  classDef local fill:#F3F4F6,stroke:#9CA3AF,color:#111827,stroke-width:1px,rx:12,ry:12
+  classDef external fill:#FFF7E6,stroke:#FFB020,color:#1F2A37,stroke-width:1px,rx:12,ry:12

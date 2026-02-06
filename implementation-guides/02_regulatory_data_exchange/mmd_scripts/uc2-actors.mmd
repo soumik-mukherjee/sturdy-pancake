@@ -1,0 +1,32 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Inter, Segoe UI, Arial
+    primaryTextColor: '#0B1F33'
+    lineColor: '#6B7A90'
+  layout: fixed
+---
+flowchart LR
+ subgraph TA["Trust Anchors (IES-specified)"]
+        TA1["Directory / Key Registry"]
+        TA2["Policy-as-Code Rulebooks"]
+        TA3["Filing and Receipt Profiles"]
+        TA4["Conformance Kit"]
+  end
+    R["Regulator (SERC/CERC)"] <--> D["DISCOM (Issuer)"]
+    R -.-> P["Public / Civil Society"]
+    TA --> R & D & O["Other Authorized Requester (Auditor/Ministry/Program)"]
+    D <--> O
+
+     TA1:::anchor
+     TA2:::anchor
+     TA3:::anchor
+     TA4:::anchor
+     R:::ies
+     D:::ies
+     P:::public
+     O:::ies
+    classDef ies fill:#E9F2FF,stroke:#4C7DFF,color:#0B1F33
+    classDef anchor fill:#F7F9FC,stroke:#6B7A90,color:#0B1F33
+    classDef public fill:#FFF2E5,stroke:#FF9F43,color:#0B1F33

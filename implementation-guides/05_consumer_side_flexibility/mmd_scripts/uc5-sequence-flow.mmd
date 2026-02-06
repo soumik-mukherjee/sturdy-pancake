@@ -1,0 +1,48 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Segoe UI, Arial","primaryTextColor":"#0B1F33","lineColor":"#6B7A90"}}}%%
+sequenceDiagram
+autonumber
+participant CON as Consumer
+participant APP as Consumer App / Aggregator (IES-compliant)
+participant WAL as Wallet / Consent (IES-compliant)
+participant CAT as DISCOM Program Catalogue (IES-compliant)
+participant DR as DISCOM DRMS / Event Service
+participant DEV as Device Control (OEM / Home Automation)
+participant MD as AMI / MDMS
+participant VER as Verification + Baseline (rulebook)
+participant SET as Settlement (Billing / Payout)
+participant IES as IES Spec + Rulebooks
+
+rect rgb(233,242,255)
+Note over CON,CAT: Journey 1 — Discover program and enrol
+CAT->>IES: Publish program schema + rulebook versions
+APP->>CAT: Discover FlexProgram catalogue entries
+APP->>CON: Show terms, comfort constraints, opt-out/override rights
+CON->>WAL: Share credential proof (link to connection/meter)
+WAL-->>APP: Minimal disclosure credential + consent artefact
+APP->>DEV: Register device capability + constraints and verify reachability
+APP-->>CON: Issue enrolment receipt (enrolment_id + trace_id)
+end
+
+rect rgb(233,242,255)
+Note over DR,DEV: Journey 2 — Dispatch event and execute
+DR->>APP: DispatchEvent (curtail/shed/restore) + references
+APP->>CON: Pre-event notification + opt-out option (if required)
+APP->>DEV: Execute curtail within constraints
+DEV-->>APP: Acknowledgement + execution status
+alt Consumer opts out / overrides
+CON->>APP: Opt-out / override
+APP-->>DR: Exception + reason code + timestamp
+end
+APP->>DEV: Restore at event end
+DEV-->>APP: Restore status / exceptions
+APP-->>DR: ParticipationRecord (event_id + trace_id)
+end
+
+rect rgb(233,242,255)
+Note over MD,SET: Journey 3 — Verify, settle, and pay
+MD-->>VER: Interval extracts (event + reference windows) + quality flags
+VER->>IES: Fetch baseline method + test vectors (versioned)
+VER->>VER: Compute baseline + verified reduction
+VER-->>SET: Evidence bundle + VerificationResult (trace_id)
+SET-->>CON: Consumer settlement statement + posting reference
+end
