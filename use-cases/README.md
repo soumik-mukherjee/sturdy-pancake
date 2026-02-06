@@ -12,7 +12,6 @@ This directory contains **generalized use case descriptions** for the India Ener
 Enables consistent, trustworthy, and timely submission of operational, commercial, and compliance datasets from DISCOMs to regulators (SERC/CERC).
 
 **[Read UC2 Use Case →](./uc2_regulatory_data_exchange/README.md)**  
-**[View UC2 Pilot Implementation →](../implementation-guides/02_regulatory_data_exchange/PILOT.md)**
 
 ---
 
@@ -22,7 +21,6 @@ Enables consistent, trustworthy, and timely submission of operational, commercia
 Converts policies and programmes into machine-readable, versioned rulebooks ("policy packs") that systems can consume consistently.
 
 **[Read UC3 Use Case →](./uc3_energy_policy_as_code/README.md)**  
-**[View UC3 Pilot Implementation →](../implementation-guides/03_energy_policy_as_code/PILOT.md)**
 
 ---
 
@@ -32,7 +30,6 @@ Converts policies and programmes into machine-readable, versioned rulebooks ("po
 Enables standardised registration, consumer-to-asset linkage, and commercial data exchange for grid-connected DERs.
 
 **[Read UC4 Use Case →](./uc4_der_visibility/README.md)**  
-**[View UC4 Pilot Implementation →](../implementation-guides/04_der_visibility/PILOT.md)**
 
 ---
 
@@ -42,7 +39,6 @@ Enables standardised registration, consumer-to-asset linkage, and commercial dat
 Enables a standard, end-to-end workflow for consumer-side flexibility including enrolment, dispatch, verification, and settlement.
 
 **[Read UC5 Use Case →](./uc5_consumer_side_flexibility/README.md)**  
-**[View UC5 Pilot Implementation →](../implementation-guides/05_consumer_side_flexibility/PILOT.md)**
 
 ---
 
@@ -52,7 +48,6 @@ Enables a standard, end-to-end workflow for consumer-side flexibility including 
 Defines the end-to-end digital workflow to onboard and activate a grid-connected prosumer with verifiable linkage between identity, premise, service connection, metering, and consent.
 
 **[Read UC6 Use Case →](./uc6_digital_consumer_lifecycle/README.md)**  
-**[View UC6 Pilot Implementation →](../implementation-guides/06_digital_consumer_lifecycle_management/PILOT.md)**
 
 ---
 
@@ -69,15 +64,9 @@ Each use case directory contains:
 - **Data Models and Standards:** Entities, identifiers, and standards referenced
 - **Related Use Cases:** Connections to other IES use cases
 
----
-
-## Pilot Implementations
-
-For pilot-specific details (scope, timeline, participants, demo plans), see the [Implementation Guides](../implementation-guides/) directory.
 
 ---
 
 ## Related Directories
 
 - **[Architecture](../architecture/)** - Core IES architecture concepts and building blocks
-- **[Implementation Guides](../implementation-guides/)** - Pilot-specific implementation details
