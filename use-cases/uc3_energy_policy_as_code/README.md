@@ -143,616 +143,268 @@ IES applies because policy execution spans many organizations and platforms, whe
 
 ---
 
-## Primitives & API Spec
+## Primitives & Data Model (v0.2)
 
-### Common envelope
+UC3 standardizes a **single self-contained artifact**: the **Policy Pack**.  
+Earlier UC3 drafts described `PolicyRecord` + `EffectivePolicyObject (EPO)` and a heavy `JurisdictionFilter`. Those are now **deprecated** in favor of a simpler, verifiable **PolicyPack** file with a stable envelope and a pluggable payload.
 
-#### Envelope schema (key → type)
+### PolicyPack (unit of truth)
+
+A Policy Pack is a versioned, portable file that can be:
+- **read** (envelope metadata),
+- **matched** to a context (structured jurisdiction filter),
+- **executed deterministically** (payload + declared inputs/outputs),
+- **conformance-tested** (mandatory test vectors),
+- **audited** (clause map + execution trace),
+- **trusted** (attestation over pack hash).
+
+#### Skeleton (conceptual)
+```
+PolicyPack
+├── envelope          ← IES-defined, universal, mandatory
+│   ├── identity      ← what is this pack?
+│   ├── provenance    ← who created/attested it?
+│   ├── jurisdiction  ← where / to whom does it apply?
+│   ├── lifecycle     ← when is it effective? what does it replace?
+│   └── source        ← which human-readable instrument is it derived from?
+│
+├── payload           ← pluggable, varies by policy type/profile
+│   ├── profile       ← which IES profile does this follow? (or "custom")
+│   ├── inputs        ← declared: what does an executor need?
+│   ├── rules         ← computable logic (profile-specific structure)
+│   └── outputs       ← declared: what does the executor produce?
+│
+├── test_vectors      ← mandatory (inputs → expected outputs)
+├── clause_map        ← optional but recommended (link back to legal text)
+└── attestation       ← mandatory for production packs (signature over pack hash)
+```
+
+#### Top-level structure (minimum)
 ```json
 {
-  "header": "object",
-  "body": "object"
+  "ies_policy_pack": "1.0",
+  "envelope": { "...": "..." },
+  "payload": { "...": "..." },
+  "test_vectors": [ { "...": "..." } ]
 }
 ```
 
-### CommonHeader (shared by ALL top-level primitives)
-All top-level primitives in this spec MUST use the following common header.  
-Only the **body** changes by primitive.
+---
 
-#### CommonHeader schema (exactly as required; key → type)
+### Layer 1: Envelope (IES-defined, universal)
+
+The envelope is readable by any system **without** understanding the payload. It is stable across all policy types.
+
+#### Envelope fields (high level)
+- `identity`: `pack_id`, `version`, `name`, `pack_type`
+- `provenance`: `author` (who encoded), `issuing_authority` (who issued the order)
+- `jurisdiction`: structured applicability filter (see below)
+- `lifecycle`: `effective_from`, `effective_to`, `status`, `supersedes`, `transition_note`
+- `source`: `instrument_type`, `instrument_reference`, `source_url`, `issuance_date`
+
+---
+
+### Jurisdiction (structured applicability filter)
+
+`jurisdiction` is **not** a flat string + free-form bag. It is a structured object with composable dimensions:
+
+- **Geography**: `jurisdiction_code` + `jurisdiction_type` (+ optional `jurisdiction_label`)
+- **Entities** (optional but recommended): typed list such as DISCOM/TRANSCO/Regulator/etc.
+- **Network context** (optional): voltage levels, segment, feeder ids, optional GeoJSON boundary
+- **Applicability tags** (optional): domain-specific key-value filters (escape hatch)
+
+A pack matches a context **iff every populated dimension matches**; unpopulated dimensions mean “applies to all”.
+
+#### Jurisdiction schema (shape)
 ```json
 {
-  "policy_name": "string, required",
-  "policy_record_id": "string, required, system-generated",
-  "issuing_authority": "string, required",
-  "jurisdiction": "JurisdictionFilter, required",
-  "instrument_type": "enum: Tariff Order | Notification | Circular | Regulation | Other",
-  "instrument_reference": "string, required",
-  "issuance_date": "date, required",
-  "effective_from": "date, required",
-  "effective_to": "date or 'until revised', required",
-  "status": "enum: Draft | In consultation | Active | Retired",
-  "source_url": "string, required",
-  
-  "signing_officer": "string, optional",
-  "legal_references": ["array of strings, optional, e.g. 'Section 42, Electricity Act 2003'"],
-  "supersedes": {
-    "policy_record_id": "string, optional",
-    "policy_name": "string, optional"
+  "jurisdiction_code": "IN.KA",
+  "jurisdiction_label": "Karnataka",
+  "jurisdiction_type": "state",
+  "entities": [
+    { "entity_code": "BESCOM", "entity_type": "utility", "entity_label": "..." }
+  ],
+  "network_context": {
+    "voltage_levels": ["LT"],
+    "network_segment": "distribution",
+    "feeder_ids": ["..."],
+    "geo_boundary": { "type": "Polygon", "coordinates": [ ... ] }
   },
-  "transition_rules": "string or object, optional",
-  "last_updated": "date, optional"
-}
-```
-
-#### JurisdictionFilter (composable applicability filters)
-`jurisdiction` MUST be represented as **filters** (not only a flat list). This allows policies to apply to:
-- **Geographies** (state/district/utility area/custom polygons), and
-- **Target audiences / consumer segments** (category/slab/eligibility rules).
-
-##### Schema (key → type)
-```json
-{
-  "geography": "GeoFilter, required",
-  "consumer_segment": "ConsumerSegmentFilter, optional",
-  "expression": "object (JSON-LD expression), optional"
-}
-```
-
-**Notes**
-- `expression` is an optional **policy expression** field for advanced applicability (e.g., combined constraints), expressed as a JSON-friendly, programmable form. JSON-LD is a recommended option for plug-and-play expression possibilities.
-
----
-
-#### GeoFilter
-Represents where a policy applies. MUST support GeoJSON; MAY also carry schema.org-aligned location metadata.
-
-##### Schema (key → type)
-```json
-{
-  "geojson": "object (GeoJSON Feature or FeatureCollection), required",
-  "schema_org_location": "object (schema.org Place/AdministrativeArea), optional"
-}
-```
-
-**Minimum supported GeoJSON shapes**
-- `Feature` with `geometry.type` in: `Point | Polygon | MultiPolygon`
-- `FeatureCollection` of the above
-
----
-
-#### ConsumerSegmentFilter
-Represents who the policy applies to (consumer segment / eligibility).
-
-##### Schema (key → type)
-```json
-{
-  "category": "string, optional (e.g., 'LT_domestic'|'HT_industrial'|...)",
-  "slab_or_eligibility": "object, optional (e.g., sanctioned_load ranges, consumption band, subsidy eligibility, etc.)",
-  "voltage_level": "string?, optional",
-  "metering": "array<string>?, optional",
-  "expression": "object (JSON-LD expression), optional"
-}
-```
-
-
-**Rules**
-- Top-level objects MUST be `{ header: CommonHeader, body: ... }`.
-- Anything that is **tariff-specific / state-specific / utility-specific** lives **inside `body`** (IES does not standardize every tariff table).
-- Nested types inside `body` (e.g., `TariffPlan`, ToD overlays, dynamic signals) are **body-only** and MUST NOT include `header`.
-
----
-
-### PolicyRecord
-**Purpose:** registry metadata for discovery + provenance; points to effective versions (EPO artifacts).
-
-#### Schema (key → type)
-```json
-{
-  "header": "CommonHeader",
-  "body": {
-    "published_effective_versions": "array<PublishedEffectiveVersion>"
+  "applicability_tags": {
+    "category": "LT_domestic",
+    "supply_type": "single_phase"
   }
 }
 ```
 
-**PublishedEffectiveVersion (key → type)**
+---
+
+### Layer 2: Payload (pluggable, profile-driven)
+
+IES defines the **contract**, not a universal rule language.
+
+#### Payload contract (always present)
 ```json
 {
-  "policy_pack_version_id": "string",
-  "version": "string (e.g., '1.0.0')",
-  "effective_from": "date",
-  "effective_to": "date or 'until revised'",
-  "artifact": {
-    "media_type": "string (e.g., 'application/json')",
-    "url": "string",
-    "hash": "string? (e.g., 'sha256:...')"
-  }
+  "profile": { "profile_id": "ies:tariff:v1|...|custom", "profile_version": "..." },
+  "inputs":  { "declared_inputs": [ { "name": "...", "type": "...", "unit": "...", "required": true } ] },
+  "rules":   { "description": "profile-specific structure" },
+  "outputs": { "declared_outputs": [ { "name": "...", "type": "...", "unit": "..." } ] }
 }
 ```
 
-#### Example
+If no published profile fits, authors can use `profile_id: "custom"` with any JSON structure **but must still** declare inputs/outputs and provide test vectors.
+
+---
+
+### Layer 2a: Tariff Profile (`ies:tariff:v1`)
+
+The first IES-published payload profile is **tariff**. It composes tariffs from component types rather than forcing one universal tariff table.
+
+#### Tariff `rules` (shape)
 ```json
 {
-  "header": {
-    "policy_name": "FY 2025-26 Tariff — LT Domestic",
-    "policy_record_id": "IN.XX.SERC.TARIFF.2025-26.LT_DOMESTIC",
-    "issuing_authority": "XX State Electricity Regulatory Commission",
-    "jurisdiction": {
-      "geography": {
-        "geojson": {
-          "type": "Feature",
-          "properties": { "label": "XX (illustrative boundary)" },
-          "geometry": { "type": "Polygon", "coordinates": [[[0,0],[0,1],[1,1],[1,0],[0,0]]] }
-        },
-        "schema_org_location": { "@type": "AdministrativeArea", "name": "XX" }
-      },
-      "consumer_segment": {
-        "category": "LT_domestic"
-      }
+  "components": [
+    {
+      "component_id": "fixed_charge",
+      "type": "fixed",
+      "basis": "per_month",
+      "amount_inr": 120,
+      "clause_ref": "..."
     },
-    "instrument_type": "Tariff Order",
-    "instrument_reference": "Tariff Order for FY 2025-26",
-    "issuance_date": "2025-03-31",
-    "effective_from": "2025-04-01",
-    "effective_to": "2026-03-31",
-    "status": "Active",
-    "source_url": "https://example.org/serc-xx/tariff-order-2025-26.pdf",
-    "signing_officer": "Secretary, XX SERC",
-    "legal_references": ["Section 42, Electricity Act 2003"],
-    "supersedes": {
-      "policy_record_id": "IN.XX.SERC.TARIFF.2024-25.LT_DOMESTIC",
-      "policy_name": "FY 2024-25 Tariff — LT Domestic"
-    },
-    "transition_rules": "New rates apply from 01-Apr-2025 for all bills with consumption after this date.",
-    "last_updated": "2025-04-02"
-  },
-  "body": {
-    "published_effective_versions": [
-      {
-        "policy_pack_version_id": "PPV-IN.XX.SERC.TARIFF.2025-26.LT_DOMESTIC-0001",
-        "version": "1.0.0",
-        "effective_from": "2025-04-01",
-        "effective_to": "2026-03-31",
-        "artifact": {
-          "media_type": "application/json",
-          "url": "https://registry.example.org/v1/epos/EPO-IN.XX.SERC.TARIFF.2025-26.LT_DOMESTIC.v1.json",
-          "hash": "sha256:EXAMPLE_EPO_HASH"
-        }
-      }
-    ]
-  }
-}
-```
-
----
-
-### EffectivePolicyObject (EPO)
-**Purpose:** minimal executable policy payload for apps (billing / plan selection / settlement).
-
-#### Schema (key → type)
-```json
-{
-  "header": "CommonHeader",
-  "body": {
-    "pricing_model": "TariffPlan | ToDOverlay | DynamicPriceSignal",
-    "policy_expression": "object (JSON-LD expression), optional",
-    "clause_mapping": "array<ClauseRef>?",
-    "test_vectors": "array<TestVector>?"
-  }
-}
-```
-
-**Note on tariff records:** the *actual tariff tables* (slabs, charges, ToD slots, event rates) are represented as **body models** below.  
-IES keeps these models generic enough to cover many policies, without forcing a bespoke top-level header field per tariff parameter.
-
-**ClauseRef (key → type)**
-```json
-{
-  "clause_id": "string",
-  "label": "string?",
-  "source_url": "string?",
-  "notes": "string?"
-}
-```
-
-**TestVector (key → type)**
-```json
-{
-  "name": "string",
-  "inputs": "object",
-  "expected": "object"
-}
-```
-
-#### Example
-```json
-{
-  "header": {
-    "policy_name": "FY 2025-26 Tariff — LT Domestic",
-    "policy_record_id": "IN.XX.SERC.TARIFF.2025-26.LT_DOMESTIC",
-    "issuing_authority": "XX State Electricity Regulatory Commission",
-    "jurisdiction": {
-      "geography": {
-        "geojson": {
-          "type": "Feature",
-          "properties": { "label": "XX (illustrative boundary)" },
-          "geometry": { "type": "Polygon", "coordinates": [[[0,0],[0,1],[1,1],[1,0],[0,0]]] }
-        },
-        "schema_org_location": { "@type": "AdministrativeArea", "name": "XX" }
-      },
-      "consumer_segment": {
-        "category": "LT_domestic"
-      }
-    },
-    "instrument_type": "Tariff Order",
-    "instrument_reference": "Tariff Order for FY 2025-26",
-    "issuance_date": "2025-03-31",
-    "effective_from": "2025-04-01",
-    "effective_to": "2026-03-31",
-    "status": "Active",
-    "source_url": "https://example.org/serc-xx/tariff-order-2025-26.pdf",
-    "legal_references": ["Section 42, Electricity Act 2003"],
-    "last_updated": "2025-04-02"
-  },
-  "body": {
-    "pricing_model": {
-      "plan_type": "tariff_plan",
-      "consumer_applicability": {
-        "category": "LT_domestic",
-        "voltage_level": "LT",
-        "metering": ["single_phase", "smart_optional"]
-      },
-      "components": {
-        "fixed_charge": { "basis": "per_month", "amount_inr": 120 },
-        "energy_charge": {
-          "type": "slabbed",
-          "unit": "INR/kWh",
-          "slabs": [
-            { "from_kwh": 0, "to_kwh": 100, "rate": 4.50 },
-            { "from_kwh": 101, "to_kwh": 200, "rate": 6.00 },
-            { "from_kwh": 201, "to_kwh": null, "rate": 7.20 }
-          ]
-        }
-      },
-      "overlays": []
-    },
-    "clause_mapping": [
-      { "clause_id": "TARIFF-LT-DOM-ENERGY-01", "label": "Energy charges (slabs)", "source_url": "https://example.org/serc-xx/tariff-order-2025-26.pdf" }
-    ],
-    "test_vectors": [
-      {
-        "name": "LT domestic 250 kWh",
-        "inputs": { "kwh": 250 },
-        "expected": { "fixed_charge_inr": 120, "energy_charge_inr": 100*4.5 + 100*6.0 + 50*7.2 }
-      }
-    ]
-  }
-}
-```
-
----
-
-### TariffPlan
-**Purpose:** fixed/demand/energy components. Energy charges can be flat or slabbed.  
-**IES note:** tariff-specific slabs/charges are in `body` and differ by policy; IES does not define per-state slab tables at the platform level.
-
-#### Schema (key → type)
-```json
-{
-  "plan_type": "string = 'tariff_plan'",
-  "consumer_applicability": {
-    "category": "string",
-    "voltage_level": "string?",
-    "metering": "array<string>?"
-  },
-  "components": {
-    "fixed_charge": "FixedCharge?",
-    "demand_charge": "DemandCharge?",
-    "energy_charge": "EnergyCharge"
-  },
-  "overlays": "array<ToDOverlay>?"
-}
-```
-
-**FixedCharge**
-```json
-{
-  "basis": "string (e.g., 'per_month'|'per_connection')",
-  "amount_inr": "number"
-}
-```
-
-**DemandCharge (optional)**
-```json
-{
-  "basis": "string (e.g., 'per_kW'|'per_kVA')",
-  "rate_inr": "number",
-  "billing_demand_rule": "string?"
-}
-```
-
-**EnergyCharge**
-```json
-{
-  "type": "string = 'flat'|'slabbed'",
-  "unit": "string (e.g., 'INR/kWh')",
-  "rate": "number? (required if flat)",
-  "slabs": "array<{from_kwh:number, to_kwh:number|null, rate:number}>? (required if slabbed)"
-}
-```
-
-#### Example
-```json
-{
-  "plan_type": "tariff_plan",
-  "consumer_applicability": { "category": "LT_domestic", "voltage_level": "LT" },
-  "components": {
-    "fixed_charge": { "basis": "per_month", "amount_inr": 120 },
-    "energy_charge": {
+    {
+      "component_id": "energy_charge",
       "type": "slabbed",
+      "input_variable": "consumption_kwh",
       "unit": "INR/kWh",
+      "slab_mode": "incremental|telescopic",
       "slabs": [
-        { "from_kwh": 0, "to_kwh": 100, "rate": 4.50 },
-        { "from_kwh": 101, "to_kwh": 200, "rate": 6.00 },
-        { "from_kwh": 201, "to_kwh": null, "rate": 7.20 }
-      ]
+        { "from": 0, "to": 100, "rate": 4.50 },
+        { "from": 101, "to": 200, "rate": 6.00 },
+        { "from": 201, "to": null, "rate": 7.20 }
+      ],
+      "clause_ref": "..."
     }
-  },
-  "overlays": []
-}
-```
-
----
-
-### ToDOverlay
-**Purpose:** slot-based adjustment applied to a component (typically energy charge).
-
-#### Schema (key → type)
-```json
-{
-  "overlay_type": "string = 'tod'",
-  "applies_to_component": "string? (e.g., 'energy_charge')",
-  "time_zone": "string? (e.g., 'Asia/Kolkata')",
-  "time_slots": "array<{name:string, from:string(HH:MM), to:string(HH:MM)}>",
-  "adjustment_mode": "string = 'multiplier'|'adder'|'percentage'",
-  "adjustments": "array<{slot:string, mode:string, value:number}>",
-  "applicability_conditions": "object?"
-}
-```
-
-#### Example
-```json
-{
-  "overlay_type": "tod",
-  "applies_to_component": "energy_charge",
-  "time_zone": "Asia/Kolkata",
-  "time_slots": [
-    { "name": "peak_evening", "from": "18:00", "to": "22:00" },
-    { "name": "solar_hours", "from": "09:00", "to": "17:00" }
   ],
-  "adjustment_mode": "multiplier",
-  "adjustments": [
-    { "slot": "peak_evening", "mode": "multiplier", "value": 1.10 },
-    { "slot": "solar_hours", "mode": "multiplier", "value": 0.90 }
+  "overlays": [
+    {
+      "overlay_id": "tod_evening_peak",
+      "type": "tod",
+      "applies_to": "energy_charge",
+      "time_zone": "Asia/Kolkata",
+      "slots": [ { "name": "peak_evening", "from": "18:00", "to": "22:00" } ],
+      "adjustments": [ { "slot": "peak_evening", "mode": "multiplier", "value": 1.10 } ],
+      "conditions": { "requires_metering": ["smart", "tod"] },
+      "clause_ref": "..."
+    }
   ],
-  "applicability_conditions": { "requires_metering": ["smart", "tod"] }
-}
-```
-
----
-
-### DynamicPriceSignal
-**Purpose:** time-series pricing (day-ahead, real-time, event-based) bound to a base tariff.
-
-#### Schema (key → type)
-```json
-{
-  "plan_type": "string = 'dynamic_price_signal'",
-  "signal": {
-    "signal_kind": "string = 'day_ahead'|'real_time'|'critical_peak_event'",
-    "granularity_minutes": "number",
-    "currency": "string",
-    "unit": "string",
-    "time_zone": "string?",
-    "points": "array<{ts:string(date-time), value:number}>?"
-  },
-  "binding_rule": {
-    "apply_to": "string",
-    "merge_strategy": "string = 'overlay'|'replace'",
-    "base_tariff_policy_record_id": "string?"
-  }
-}
-```
-
-#### Example
-```json
-{
-  "plan_type": "dynamic_price_signal",
-  "signal": {
-    "signal_kind": "day_ahead",
-    "granularity_minutes": 60,
-    "currency": "INR",
-    "unit": "INR/kWh",
-    "time_zone": "Asia/Kolkata",
-    "points": [
-      { "ts": "2026-02-01T00:00:00+05:30", "value": 6.25 },
-      { "ts": "2026-02-01T01:00:00+05:30", "value": 5.90 }
-    ]
-  },
-  "binding_rule": {
-    "apply_to": "energy_charge",
-    "merge_strategy": "overlay",
-    "base_tariff_policy_record_id": "IN.XX.SERC.TARIFF.2025-26.LT_DOMESTIC"
-  }
-}
-```
-
----
-
-### API spec (simplified)
-
-#### Discovery
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/.well-known/ies/policy-registry` | endpoints + supported schemas |
-
-#### Beckn protocol interface (reuse Beckn; no new protocol)
-
-Policy discovery and resolution SHOULD be implemented using standard Beckn **Discovery** APIs (search → on_search) and (optionally) **Item detail** APIs (select → on_select). This keeps the interaction compatible with Beckn gateways/registries and allows multiple policy registries to participate without bespoke integration.
-
-**Beckn roles**
-- **BAP**: Policy Consumer App (utility system, market platform, auditor tool, etc.)
-- **BPP**: Policy Registry Provider (publishes policy catalogs + policy packs)
-- **BG (optional)**: Beckn Gateway for discovery broadcast/routing
-- **Registry (optional)**: Beckn Registry for participant lookup
-
-##### API surface (Beckn)
-| Beckn API | Direction | Purpose |
-|---|---|---|
-| `search` | BAP → BG/BPP | Discover policies matching filters (jurisdiction, segment, kind, effective date) |
-| `on_search` | BPP → BAP (via BG if used) | Return a catalog of matching policies (as items) |
-| `select` *(optional)* | BAP → BPP | Request the full policy record / policy pack for a chosen policy item |
-| `on_select` *(optional)* | BPP → BAP | Return the chosen policy with requested resolution (link or embedded pack) |
-
-> Notes:
-> - **Applicability filters** (GeoJSON + consumer segment) are carried as structured data inside Beckn **Tags** on `message.intent` (for search) and on returned `item.tags` (for on_search). This avoids breaking Beckn interoperability while supporting richer filters than the base schema.
-> - If a network requires it, the same “detail” resolution can be modeled via `init/on_init`, but `select/on_select` is usually sufficient for “view item details” flows.
-
----
-
-##### Beckn `search` request (policy discovery)
-```json
-{
-  "context": {
-    "domain": "energy.policy",
-    "country": "IND",
-    "city": "std:080",
-    "action": "search",
-    "core_version": "1.0.0",
-    "bap_id": "policy-consumer.example.org",
-    "bap_uri": "https://policy-consumer.example.org/beckn",
-    "transaction_id": "3c1b5e1e-4b8f-4b2b-9b44-2e0c1a5a8c11",
-    "message_id": "8e43c8d8-62d0-4b47-9ab0-0d9a4c1c0b7f",
-    "timestamp": "2026-02-03T10:30:00Z",
-    "ttl": "PT30S"
-  },
-  "message": {
-    "intent": {
-      "item": {
-        "descriptor": { "name": "Tariff Order" },
-        "tags": [
-          {
-            "descriptor": { "name": "policy_filters" },
-            "list": [
-              { "descriptor": { "code": "kind" }, "value": "Tariff Order" },
-              { "descriptor": { "code": "effective_on" }, "value": "2026-02-01" },
-              { "descriptor": { "code": "issuing_authority" }, "value": "KERC" },
-
-              { "descriptor": { "code": "jurisdiction.geography.geojson" }, "value": "{...GeoJSON Feature/FeatureCollection...}" },
-              { "descriptor": { "code": "jurisdiction.geography.schema_org_location" }, "value": "{ "@type": "AdministrativeArea", "name": "Karnataka" }" },
-
-              { "descriptor": { "code": "jurisdiction.consumer_segment.category" }, "value": "LT_domestic" },
-              { "descriptor": { "code": "jurisdiction.consumer_segment.slab_or_eligibility" }, "value": "{ "sanctioned_load_kw": { "lte": 2.0 } }" },
-
-              { "descriptor": { "code": "jurisdiction.expression" }, "value": "{...JSON-LD expression...}" }
-            ]
-          }
-        ]
-      }
+  "surcharges": [
+    {
+      "surcharge_id": "electricity_duty",
+      "type": "percentage",
+      "applies_to": ["energy_charge"],
+      "value": 0.05,
+      "label": "Electricity Duty @ 5%",
+      "clause_ref": "..."
     }
-  }
+  ]
 }
 ```
 
 ---
 
-##### Beckn `on_search` response (catalog of policies)
+### Layer 3: Test vectors (mandatory)
+
+A pack without test vectors is just a data file. Test vectors define conformance and remove ambiguity around slab boundaries, rounding, surcharge order, etc.
+
 ```json
 {
-  "context": {
-    "domain": "energy.policy",
-    "country": "IND",
-    "city": "std:080",
-    "action": "on_search",
-    "core_version": "1.0.0",
-    "bpp_id": "policy-registry.example.org",
-    "bpp_uri": "https://policy-registry.example.org/beckn",
-    "transaction_id": "3c1b5e1e-4b8f-4b2b-9b44-2e0c1a5a8c11",
-    "message_id": "b7cc2f7b-3af2-4e71-9e6d-7d70f3d5d1d0",
-    "timestamp": "2026-02-03T10:30:01Z"
-  },
-  "message": {
-    "catalog": {
-      "providers": [
-        {
-          "id": "kerc-policy-registry",
-          "descriptor": { "name": "KERC Policy Registry" },
-          "items": [
-            {
-              "id": "KERC-TO-2025-001",
-              "descriptor": { "name": "KERC Tariff Order FY2025-26" },
-              "tags": [
-                {
-                  "descriptor": { "name": "policy_meta" },
-                  "list": [
-                    { "descriptor": { "code": "policy_record_id" }, "value": "KERC-TO-2025-001" },
-                    { "descriptor": { "code": "instrument_type" }, "value": "Tariff Order" },
-                    { "descriptor": { "code": "instrument_reference" }, "value": "KERC-TO-2025-26/1234" },
-                    { "descriptor": { "code": "effective_from" }, "value": "2025-04-01" },
-                    { "descriptor": { "code": "effective_to" }, "value": "until revised" },
-                    { "descriptor": { "code": "source_url" }, "value": "https://kerc.karnataka.gov.in/..." },
-
-                    { "descriptor": { "code": "policy_pack.format" }, "value": "application/ld+json" },
-                    { "descriptor": { "code": "policy_pack.url" }, "value": "https://policy-registry.example.org/packs/KERC-TO-2025-001.jsonld" },
-                    { "descriptor": { "code": "policy_pack.digest" }, "value": "sha256:..." }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
+  "test_vectors": [
+    {
+      "label": "LT domestic — 150 kWh, no ToD",
+      "inputs": { "consumption_kwh": 150 },
+      "expected_outputs": { "total_charge_inr": 925.50 }
     }
+  ]
+}
+```
+
+---
+
+### Layer 4: Clause map (optional but recommended)
+
+Links computable parts back to specific clauses/pages/rows in the source instrument for audit/dispute resolution.
+
+```json
+{
+  "clause_map": [
+    { "clause_ref": "TARIFF-LT-DOM-ENERGY-01", "label": "Energy charge slabs", "source": "..." }
+  ]
+}
+```
+
+---
+
+### Attestation (mandatory for production packs)
+
+Attestation is the trust mechanism: signature over the pack hash by an authorized party.
+
+```json
+{
+  "attestation": {
+    "attested_by": { "name": "...", "actor_id": "...", "role": "Pack Attestor" },
+    "timestamp": "2025-04-02T10:00:00+05:30",
+    "pack_hash": { "algorithm": "sha256", "value": "..." },
+    "signature": { "algorithm": "Ed25519", "value": "...", "public_key_ref": "..." }
   }
 }
 ```
 
 ---
 
-##### Beckn `select` / `on_select` (optional policy pack resolution)
-Use this when the BAP needs the **full** policy record / policy pack (instead of just metadata).
+### Execution trace / receipt (runtime output, not part of the pack)
 
-**`select` request**: choose `item.id` and add a tag such as `resolution = policy_pack | full_record` and `embed = true|false`.
+Implementations SHOULD emit a trace for every deterministic evaluation to support auditability and reproducibility.
 
-**`on_select` response**: return the `order.items[0]` with either:
-- `policy_pack.url` (recommended for large packs), or
-- an embedded `policy_pack` payload in tags (only if size permits).
+At minimum, a trace includes:
+- `pack_reference` (pack_id, version, pack_hash),
+- `inputs_provided`,
+- `outputs_produced`,
+- optional per-component breakdown with `clause_ref`,
+- optional signature by the executor.
 
+---
 
-#### Signals
+### APIs (simplified, optional)
+
+UC3 does **not** mandate a single discovery protocol. A registry (or any distribution channel) can serve Policy Packs; recipients can verify and run them offline.
+
+If a network needs a discovery interface, a minimal surface is:
+
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/v1/signals/{policy_pack_version_id}?from=…&to=…` | fetch dynamic price points |
+| GET | `/.well-known/ies/policy-registry` | endpoints + supported pack schemas/profiles |
+| GET | `/v1/packs/{pack_id}/{version}` | fetch a specific Policy Pack |
+| GET | `/v1/packs?jurisdiction_code=…&pack_type=…&effective_on=…` | optional filtered discovery (implementation-defined) |
+| POST | `/v1/validate-pack` | run schema + test vector validation (conformance kit endpoint) |
+| POST | `/v1/execute` | deterministic evaluation (optional, if offering execution as a service) |
 
-#### Simulation (recommended)
+Dynamic tariff **signals** (if used) can be exposed separately:
+
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/v1/simulate-bill` | compute bill breakdown |
+| GET | `/v1/signals/{pack_id}?from=…&to=…` | fetch time-series points bound to a pack/profile |
 
-#### Error envelope
+Error envelope:
 ```json
 {
   "error": {
     "code": "POLICY_NOT_FOUND",
     "message": "No policy matched the query",
-    "details": { "policy_record_id": "…", "date": "…" }
+    "details": { "pack_id": "…", "date": "…" }
   }
 }
 ```
-
----
-
 ## Implementation Guide
 
 For pilot-specific implementation details, user journeys, timeline, and demo plan, see:  
