@@ -115,13 +115,12 @@ erDiagram
     }
     ConsumerEnergyCredential {
         string id PK
-        string consumer FK
-        string premise FK
-        string connection FK
-        string meter
+        array source_credentials FK
         string der_installation FK
+        string connection FK
         string issued_by
         string status
+        object consent
         object attestation
     }
     TelemetryPayload {
@@ -162,20 +161,32 @@ sequenceDiagram
     Installer->>DISCOM: Submit DER installation data
     DISCOM->>Registry: POST /uc4/v1/register
     Registry-->>DISCOM: on_register (accepted)
-    DISCOM->>Consumer: Issue ConsumerEnergyCredential
-    Note right of Consumer: Credential attests:<br/>Consumer → Premise →<br/>Connection → Meter → DER
+    DISCOM->>Consumer: Issue underlying VCs (UtilityCustomer, Generation, etc.)
+    DISCOM->>Registry: Issue ConsumerEnergyCredential (links VCs to DER + grid)
+    Note right of Consumer: VCs attest consumer identity,<br/>generation capacity, storage, etc.<br/>ConsumerEnergyCredential links<br/>VCs → DER Installation → Grid
 
     Note over Aggregator,Registry: Verification (Journey 4)
     Aggregator->>DISCOM: POST /uc4/v1/verify
     DISCOM->>DISCOM: Check attestation signature
-    DISCOM->>DISCOM: Check revocation status
+    DISCOM->>DISCOM: Check revocation status (any W3C-compatible method)
     DISCOM->>DISCOM: Validate consent scope
-    DISCOM-->>Aggregator: on_verify (valid + claims)
+    DISCOM-->>Aggregator: on_verify (valid + claims + VC references)
     Aggregator->>Consumer: Enroll in flexibility programme
 ```
 
+**Relationship to DISCOM-Issued Verifiable Credentials:**
+
+DISCOMs issue individual W3C Verifiable Credentials (VCs) to consumers — UtilityCustomerCredential, ConsumptionProfileCredential, GenerationProfileCredential, StorageProfileCredential, and UtilityProgramEnrollmentCredential. These VCs are consumer-facing identity claims issued and revoked by the DISCOM using any W3C VC-compliant issuance service.
+
+The `ies:ConsumerEnergyCredential` is not a replacement for these VCs. It is a **linkage record** maintained in the UC4 registry that:
+1. References the underlying VCs by their identifiers
+2. Connects them to a specific DER installation and grid connection point
+3. Adds IES-level consent and attestation for programme participation
+
+This separation ensures that the VC layer (consumer-facing, DISCOM-issued, W3C-standard) and the registry layer (grid-facing, IES-native, operational) remain independently deployable.
+
 **Single Source of Truth:**
-The **attested Registry Entry** + **Consumer Energy Credential** + **telemetry linkage** — not a centralized database. Each utility maintains its own system of record. Interoperability is achieved through canonical schemas, standard APIs, and audit-ready receipts.
+The **attested Registry Entry** + **Consumer Energy Credential (with VC references)** + **telemetry linkage** — not a centralized database. Each utility maintains its own system of record. Interoperability is achieved through canonical schemas, standard APIs, and audit-ready receipts.
 
 ---
 
@@ -219,7 +230,7 @@ flowchart LR
 | Behind-the-meter decomposition | Net meter only; no generation/self-consumption split | Generation, export, import, self-consumption from inverter data | Telemetry payload schema + aggregation |
 | DT/feeder aggregate view | No communicating DT meters; no aggregation | Aggregated DER impact per DT, feeder, substation | Aggregation primitives + standard queries |
 | Identifier fragmentation | No persistent IDs across systems; duplicates common | Unique persistent IDs for installations/devices | Identifier standards + registry primitives |
-| Consumer-to-DER linkage | Weak/partial linkage; non-portable verification | Verifiable Consumer → Premise → Connection → Meter → DER linkage | Energy Credentials + consent + audit trail |
+| Consumer-to-DER linkage | Weak/partial linkage; non-portable verification | Verifiable Consumer → Premise → Connection → Meter → DER linkage via VC references | Energy Credentials (VC layer) + ConsumerEnergyCredential (linkage layer) + consent + audit trail |
 | M2M data consumption | MNRE M2M mandate routes inverter data to national servers; DISCOMs have no API to consume this data | Standard DISCOM-level telemetry ingestion API leveraging MNRE M2M data streams | Telemetry endpoints + canonical schema + validation gate |
 | Schedule preparation | No real-time DER data for schedule inputs; manual estimation | Accurate near-real-time DER generation data improves schedule quality | Visibility layer feeds better data into schedule preparation (exchange protocol defined separately) |
 | Validation and data quality | Errors found late; missing fields hard to detect | Validation at ingestion with structured error codes | Validation gate + conformance rules |
@@ -232,7 +243,7 @@ flowchart LR
 
 - **Canonical DER registry schemas:** Installation → AC Connection → Device hierarchy with standard fields
 - **Telemetry ingestion pipeline:** Standard schema for MNRE-mandated inverter M2M data ingestion at the DISCOM level, with validation and aggregation
-- **Consumer Energy Credentials:** Consumer → Premise → Connection → Meter → DER Asset linkage with consent and audit trail
+- **Consumer Energy Credentials:** VC-backed linkage from Consumer → Premise → Connection → Meter → DER Asset, with consent and audit trail
 - **Aggregation primitives:** Per-transformer, per-feeder, per-substation DER generation/export/import summaries
 - **Regulatory reporting schemas** with versioning and attestation
 - **Conformance kit:** Validator, test vectors, certification checklist
@@ -247,6 +258,7 @@ flowchart LR
 - Specific inverter hardware mandates or M2M protocol selection
 - Replacing DISCOM solar portals or MNRE national M2M servers
 - **M2M source adapters:** the bridge from MNRE's MQTT-based M2M data streams (or inverter cloud APIs) to the IES HTTP POST telemetry API is a TSP-built integration, not an IES specification. UC4 defines the canonical *output* format; source-side adapters are implementation-specific.
+- **VC issuance infrastructure:** the choice of W3C VC issuance service, DID method, and revocation registry platform is a DISCOM implementation decision, not an IES specification. UC4 defines conformance requirements for interoperability, not vendor selection.
 
 ---
 
@@ -254,9 +266,9 @@ flowchart LR
 
 | Stakeholder | Role | What they get | Impact |
 |---|---|---|---|
-| **DISCOMs** | Publish DER installation + linkage data; ingest telemetry | Standardised exchange, real-time DER visibility, reduced reporting burden | Faster settlement, DT protection, cleaner data |
+| **DISCOMs** | Publish DER installation + linkage data; ingest telemetry; issue VCs | Standardised exchange, real-time DER visibility, reduced reporting burden | Faster settlement, DT protection, cleaner data |
 | **System Operators (SLDC/RLDC)** | Consume aggregated DER views; coordinate settlement | Aggregated DER visibility and registry data | Better planning, accurate scheduling, faster settlement |
-| **Consumers/Prosumers** | Provide consent; hold portable consumer energy credentials | Portability and program participation | Easier participation, portability |
+| **Consumers/Prosumers** | Provide consent; hold portable W3C VCs | Portability and program participation | Easier participation, portability |
 | **Aggregators** | Verify credentials and DER capacity; manage portfolios | Reduced verification burden; scale onboarding | Lower cost, faster scaling |
 | **Technology Partners (TSPs)** | Build adapters, dashboards, telemetry ingesters | Standard schemas, conformance clarity, reduced bespoke work | Faster integration, reusable components |
 | **Regulators (SERC/CERC)** | Receive standardised, versioned submissions | Improved oversight and comparability | Better regulatory oversight |
@@ -361,6 +373,7 @@ On format or routing failure, replace `"ACK"` with `"NACK"` and include an `"err
 | `ERR_INSTALLATION_NOT_FOUND` | `telemetry`, `verify` | Referenced installation does not exist in the registry |
 | `ERR_INSTALLATION_SUSPENDED` | `telemetry`, `verify` | Installation status is `suspended` or `decommissioned` |
 | `ERR_CREDENTIAL_REVOKED` | `verify` | Credential status is `revoked` or `suspended` |
+| `ERR_VC_VERIFICATION_FAILED` | `verify` | One or more referenced VCs failed cryptographic or revocation checks |
 | `ERR_TIMESTAMP_OUT_OF_RANGE` | `telemetry` | Reading timestamps fall outside the declared `period` |
 | `ERR_DUPLICATE_SUBMISSION` | `register`, `telemetry` | A payload with the same `@id` has already been accepted |
 | `ERR_UNAUTHORIZED` | Any | Requester is not authorized for this action on this resource |
@@ -373,7 +386,7 @@ On format or routing failure, replace `"ACK"` with `"NACK"` and include an `"err
 | `update` | `on_update` | Update DER details, status, or device information |
 | `telemetry` | `on_telemetry` | Submit inverter M2M telemetry data (`ies:TelemetryPayload`) or pre-aggregated DER views (`ies:AggregatedDERView`) from data loggers |
 | `search` | `on_search` | Discover registered DERs, query telemetry, or fetch aggregated views |
-| `verify` | `on_verify` | Verify a Consumer Energy Credential (attestation, revocation status, consent scope) |
+| `verify` | `on_verify` | Verify a Consumer Energy Credential (attestation, revocation status, consent scope, and underlying VC validity) |
 | `report` | `on_report` | Submit regulatory reports with DER data |
 
 ---
@@ -382,7 +395,7 @@ On format or routing failure, replace `"ACK"` with `"NACK"` and include an `"err
 
 UC4 uses a compact IES-native JSON-LD vocabulary hosted at `https://ies.gov.in/vocab/uc4/v1`. Implementations may reference it by URL or inline it.
 
-> **Naming convention:** UC4 field names use `snake_case` throughout (matching the telemetry and registry domain). All vocabulary terms match the field names used in the primitive schemas exactly.
+> **Naming convention:** UC4 field names use `snake_case` throughout (matching the telemetry and registry domain). All vocabulary terms match the field names used in the primitive schemas exactly. DISCOM-issued W3C VCs use `camelCase` per their own JSON-LD contexts. The VC field mapping section below provides the canonical equivalences.
 
 > **`from` / `to` typing:** These fields are typed as `xsd:date` in the vocabulary. When a primitive requires dateTime precision (e.g., telemetry periods), the schema specifies `dateTime (ISO 8601)` and implementations should treat the value accordingly. The vocabulary type is the default; schema-level overrides take precedence.
 
@@ -427,6 +440,7 @@ UC4 uses a compact IES-native JSON-LD vocabulary hosted at `https://ies.gov.in/v
 
     "source":             "ies:source",
     "source_device":      { "@id": "ies:source_device",      "@type": "@id" },
+    "source_credentials": { "@id": "ies:source_credentials", "@container": "@set" },
 
     "aggregation_level":  "ies:aggregation_level",
     "aggregation_point":  { "@id": "ies:aggregation_point",  "@type": "@id" },
@@ -444,6 +458,29 @@ UC4 uses a compact IES-native JSON-LD vocabulary hosted at `https://ies.gov.in/v
   }
 }
 ```
+
+### VC Field Mapping
+<!-- EDIT 3: VC type mapping added -->
+
+UC4 registry primitives use `snake_case`. DISCOM-issued W3C VCs use `camelCase`. The following table provides the canonical field equivalences for cross-referencing between the two layers. Implementations performing cross-validation (e.g., confirming that a VC's stated capacity matches the registry entry) use this mapping.
+
+| UC4 Registry Field (snake_case) | W3C VC Field (camelCase) | VC Type(s) | Notes |
+|---|---|---|---|
+| `capacity_kw` | `capacityKW` | GenerationProfileCredential | Installed DC capacity |
+| `consumer` (actor ID) | `consumerNumber` | All VCs | UC4 uses IES actor URN; VCs use DISCOM consumer number. Cross-ref via registry lookup. |
+| `connection_type` | `connectionType` | ConsumptionProfileCredential | `single_phase` ↔ `Single-phase`; normalize on ingest |
+| `sanctioned_load_kw` | `sanctionedLoadKW` | ConsumptionProfileCredential | Same semantics, different casing |
+| `meter` (meter_id) | `meterNumber` | UtilityCustomerCredential, GenerationProfileCredential, StorageProfileCredential | Primary cross-reference key |
+| `manufacturer` | `manufacturer` | GenerationProfileCredential | Identical |
+| `model` | `modelNumber` | GenerationProfileCredential | `model` (UC4) ↔ `modelNumber` (VC) |
+| `rated_capacity_kw` | `capacityKW` | GenerationProfileCredential | Same value, different field name |
+| `storageCapacityKWh` (not in UC4 registry) | `storageCapacityKWh` | StorageProfileCredential | Carried in VC only; UC4 registry has `rated_capacity_kw` on the DERDevice |
+| `powerRatingKW` (not in UC4 registry) | `powerRatingKW` | StorageProfileCredential | Carried in VC only |
+| N/A | `premisesType` | ConsumptionProfileCredential | VC-only field; not replicated in UC4 registry |
+| N/A | `tariffCategoryCode` | ConsumptionProfileCredential | VC-only field; not replicated in UC4 registry |
+| N/A | `programName`, `programCode` | UtilityProgramEnrollmentCredential | VC-only field; UC4 does not track programme enrollment |
+
+> **Design principle:** Fields that describe the consumer's identity, tariff, and programme participation live in the VCs. Fields that describe the physical grid topology (DT, feeder, substation) and device telemetry linkage live in the UC4 registry. The `ies:ConsumerEnergyCredential` bridges the two by referencing VC identifiers and associating them with a registry entry.
 
 ---
 
@@ -726,9 +763,13 @@ Each primitive is a JSON-LD typed object that appears inside `message` in the st
 
 ---
 
+<!-- EDIT 1: ConsumerEnergyCredential redesigned as linkage record referencing VCs -->
+
 ### 5. `ies:ConsumerEnergyCredential`
 
-**Purpose:** a verifiable credential establishing the verified linkage chain from consumer identity through to the DER installation. Based on the W3C Verifiable Credentials model.
+**Purpose:** a linkage record that bridges DISCOM-issued W3C Verifiable Credentials to a specific DER installation and grid connection point. It does not duplicate the claims carried in the underlying VCs (consumer identity, generation capacity, storage attributes, etc.). Instead, it references those VCs by identifier and adds the IES-level consent, attestation, and grid-topology binding that the VCs do not carry.
+
+> **Relationship to W3C VCs:** DISCOMs issue individual VCs to consumers — UtilityCustomerCredential, ConsumptionProfileCredential, GenerationProfileCredential, StorageProfileCredential, and UtilityProgramEnrollmentCredential. These are consumer-held, W3C-standard credentials. The `ies:ConsumerEnergyCredential` is a registry-side object that says: "these VCs, taken together, describe the consumer and assets at this DER installation, connected to the grid at this point."
 
 #### Schema
 
@@ -737,11 +778,16 @@ Each primitive is a JSON-LD typed object that appears inside `message` in the st
   "@context":           "object | string (vocab URL)",
   "@id":                "string — stable URN, e.g. urn:ies:uc4:credential:{id}",
   "@type":              "ies:ConsumerEnergyCredential",
-  "consumer":           "string — IES actor ID of the consumer/prosumer",
-  "premise":            "string — premise identifier",
-  "connection":         "string — @id of the ies:ACConnection",
-  "meter":              "string — meter identifier",
+  "source_credentials": [
+    {
+      "vc_id":          "string — identifier of the DISCOM-issued W3C VC (urn:uuid:...)",
+      "vc_type":        "string — UtilityCustomerCredential | ConsumptionProfileCredential | GenerationProfileCredential | StorageProfileCredential | UtilityProgramEnrollmentCredential",
+      "issuer":         "string — DID or URL of the issuing DISCOM",
+      "issued_at":      "dateTime (ISO 8601)"
+    }
+  ],
   "der_installation":   "string — @id of the ies:DERInstallation",
+  "connection":         "string — @id of the ies:ACConnection",
   "issued_by":          "string — IES actor ID of the issuing authority (DISCOM)",
   "issued_at":          "dateTime (ISO 8601)",
   "consent": {
@@ -754,7 +800,7 @@ Each primitive is a JSON-LD typed object that appears inside `message` in the st
   "attestation": {
     "attestedBy":       "string — IES actor ID of the signing authority",
     "timestamp":        "dateTime (ISO 8601)",
-    "algorithm":        "string — e.g. Ed25519",
+    "algorithm":        "string — e.g. Ed25519, ECDSA",
     "signature":        "string — base64-encoded signature",
     "keyRef":           "string — URL of the public key"
   }
@@ -768,11 +814,22 @@ Each primitive is a JSON-LD typed object that appears inside `message` in the st
   "@context":           "https://ies.gov.in/vocab/uc4/v1",
   "@id":                "urn:ies:uc4:credential:MSEDCL-CEC-2026-00142",
   "@type":              "ies:ConsumerEnergyCredential",
-  "consumer":           "urn:ies:actor:consumer:MH-PUNE-4410012345",
-  "premise":            "urn:ies:premise:MH-PUNE-411038-PLOT-42",
-  "connection":         "urn:ies:uc4:ac:MSEDCL-PMSG-2026-00142-AC1",
-  "meter":              "MH-NET-2025-887432",
+  "source_credentials": [
+    {
+      "vc_id":          "urn:uuid:a1b2c3d4-5678-90ab-cdef-123456789012",
+      "vc_type":        "UtilityCustomerCredential",
+      "issuer":         "did:web:msedcl.maharashtra.gov.in",
+      "issued_at":      "2025-11-18T09:00:00Z"
+    },
+    {
+      "vc_id":          "urn:uuid:c3d4e5f6-7890-12ab-cdef-345678901234",
+      "vc_type":        "GenerationProfileCredential",
+      "issuer":         "did:web:msedcl.maharashtra.gov.in",
+      "issued_at":      "2025-11-20T10:30:00Z"
+    }
+  ],
   "der_installation":   "urn:ies:uc4:installation:MSEDCL-PMSG-2026-00142",
+  "connection":         "urn:ies:uc4:ac:MSEDCL-PMSG-2026-00142-AC1",
   "issued_by":          "urn:ies:actor:DISCOM-MSEDCL",
   "issued_at":          "2025-11-20T11:00:00Z",
   "consent": {
@@ -792,7 +849,9 @@ Each primitive is a JSON-LD typed object that appears inside `message` in the st
 }
 ```
 
-> **Revocation:** A credential's `status` can be changed to `suspended` or `revoked` via the `update` action (with `@type: "ies:ConsumerEnergyCredential"` in the message). Verifiers check this status during credential verification (see Journey 4). The full revocation model — including revocation lists, push notifications to relying parties, and revocation reason codes — is a post-pilot design concern.
+> **Adding VCs over time:** When a consumer adds battery storage after initial solar registration, the DISCOM issues a new StorageProfileCredential. The `ies:ConsumerEnergyCredential` is updated (via the `update` action) to add the new VC reference to `source_credentials`. The registry entry and grid linkage remain unchanged.
+
+> **Revocation:** A credential's `status` can be changed to `suspended` or `revoked` via the `update` action (with `@type: "ies:ConsumerEnergyCredential"` in the message). If an underlying VC is revoked by the DISCOM, the ConsumerEnergyCredential should also be updated. Verifiers check both the ConsumerEnergyCredential status and the underlying VC status during verification (see Journey 4). The full revocation model — including revocation lists, push notifications to relying parties, and revocation reason codes — is a post-pilot design concern.
 
 ---
 
@@ -875,7 +934,7 @@ Four journeys illustrating the full UC4 flow:
 
 ### Journey 1 — DER Registration & Credential Creation
 
-**Scenario:** An installer submits a new PM Surya Ghar 3 kW rooftop solar installation in Pune for registration.
+**Scenario:** An installer submits a new PM Surya Ghar 3 kW rooftop solar installation in Pune for registration. The DISCOM has already issued the consumer's W3C VCs (UtilityCustomerCredential and GenerationProfileCredential).
 
 #### Step 1: Installer submits registration (`register`)
 
@@ -958,7 +1017,11 @@ Four journeys illustrating the full UC4 flow:
     "registration_status": "accepted",
     "installation":        "urn:ies:uc4:installation:MSEDCL-PMSG-2026-00142",
     "credential_issued":   "urn:ies:uc4:credential:MSEDCL-CEC-2026-00142",
-    "notes":               "Consumer Energy Credential issued. Installation active."
+    "source_credentials_linked": [
+      "urn:uuid:a1b2c3d4-5678-90ab-cdef-123456789012",
+      "urn:uuid:c3d4e5f6-7890-12ab-cdef-345678901234"
+    ],
+    "notes":               "Consumer Energy Credential issued with 2 VC references. Installation active."
   }
 }
 ```
@@ -1030,7 +1093,7 @@ Four journeys illustrating the full UC4 flow:
 
 ### Journey 3 — Credential Verification (Aggregator Enrollment)
 
-**Scenario:** An aggregator wants to enroll a prosumer's 3 kW rooftop solar installation into a flexibility programme. Before enrollment, the aggregator verifies the Consumer Energy Credential to confirm the consumer-to-DER linkage is valid.
+**Scenario:** An aggregator wants to enroll a prosumer's 3 kW rooftop solar installation into a flexibility programme. Before enrollment, the aggregator verifies the Consumer Energy Credential to confirm the consumer-to-DER linkage is valid and the underlying VCs are authentic.
 
 #### Step 1: Aggregator requests credential verification (`verify`)
 
@@ -1081,13 +1144,31 @@ The aggregator sends a verification request to the DISCOM for the credential ass
       "issued_at":           "2025-11-20T11:00:00Z",
       "consent_valid_until": "2027-11-20T10:00:00Z",
       "attestation_verified": true,
-      "notes":               "Credential valid. Installation active. Consumer consent covers programme participation."
+      "source_credential_checks": [
+        {
+          "vc_id":     "urn:uuid:a1b2c3d4-5678-90ab-cdef-123456789012",
+          "vc_type":   "UtilityCustomerCredential",
+          "proof":     "valid",
+          "revoked":   false,
+          "expired":   false,
+          "method":    "StatusList2021"
+        },
+        {
+          "vc_id":     "urn:uuid:c3d4e5f6-7890-12ab-cdef-345678901234",
+          "vc_type":   "GenerationProfileCredential",
+          "proof":     "valid",
+          "revoked":   false,
+          "expired":   false,
+          "method":    "StatusList2021"
+        }
+      ],
+      "notes":               "Credential valid. All source VCs verified. Installation active. Consumer consent covers programme participation."
     }
   }
 }
 ```
 
-The aggregator can now enroll the prosumer with confidence that: (a) the DER installation exists and is active, (b) the consumer-to-asset linkage is attested by the DISCOM, (c) consent covers programme participation, and (d) the credential has not been revoked.
+The aggregator can now enroll the prosumer with confidence that: (a) the DER installation exists and is active, (b) the consumer-to-asset linkage is attested by the DISCOM, (c) the underlying VCs (identity and generation capacity) are cryptographically valid and not revoked, (d) consent covers programme participation, and (e) the ConsumerEnergyCredential has not been revoked.
 
 ---
 
@@ -1120,7 +1201,7 @@ The UC4 interaction pattern maps to HTTP endpoints as follows. These are **illus
 
 | Method | Path | Action |
 |---|---|---|
-| `POST` | `/uc4/v1/verify` | `verify` — verify a Consumer Energy Credential (attestation, revocation status, consent scope) |
+| `POST` | `/uc4/v1/verify` | `verify` — verify a Consumer Energy Credential (attestation, revocation status, consent scope, and underlying VC validity) |
 
 ### Report endpoints
 
@@ -1157,7 +1238,7 @@ One DISCOM. One or two feeders. 25–30 loggers. Live dashboard. That is the suc
 
 | IES Actor Type | Pilot Participant | Role | Actions performed |
 |---|---|---|---|
-| **Network Utility** | DISCOM (pilot DISCOM) | `RegistryPublisher` + `TelemetryConsumer` — publishes DER registry data, ingests telemetry | `register`, `telemetry`, `search`, `verify` |
+| **Network Utility** | DISCOM (pilot DISCOM) | `RegistryPublisher` + `TelemetryConsumer` — publishes DER registry data, ingests telemetry, issues VCs | `register`, `telemetry`, `search`, `verify` |
 | **Technology Service Provider** | TSP (from EOI) | `SystemImplementer` — builds adapter, dashboard, and telemetry pipeline | Implements all submission and callback endpoints; integrates with DISCOM MDMS/systems |
 | **Authority** | SLDC (observer role in pilot) | `AggregationConsumer` — consumes aggregated DER views | `search` (query aggregated views) |
 | **Authority** | Regulator / SERC (observer role in pilot) | `Oversight` — monitors reporting quality and comparability | `on_report` (receive), `search` (query DER registry data) |
@@ -1172,6 +1253,7 @@ One DISCOM. One or two feeders. 25–30 loggers. Live dashboard. That is the suc
 |---|---|
 | **Data Adapter** | Reads DER installation data from DISCOM systems (solar portal, CIS, MDMS). Maps to `ies:DERInstallation` + `ies:ACConnection` + `ies:DERDevice` schemas. Handles consumer-to-DT linkage. |
 | **Registry Publisher** | POSTs DER registration payloads to `/uc4/v1/register`. Handles ACK. Processes `on_register` callbacks. Stores registry confirmations and issued credentials. |
+| **VC Issuance Integration** | Issues W3C VCs (UtilityCustomer, Generation, Storage, Consumption, ProgramEnrollment) using the DISCOM's chosen VC issuance service. Links issued VC identifiers to the ConsumerEnergyCredential. |
 | **Telemetry Ingester** | Receives MNRE-mandated inverter M2M data (from data loggers, MNRE M2M feeds, or inverter cloud APIs). Normalizes manufacturer-specific formats into `ies:TelemetryPayload` canonical schema. Correlates each data stream to a registered device via `m2m_id`. POSTs to `/uc4/v1/telemetry`. Handles validation responses. |
 | **Dashboard** | Displays aggregated DER generation/export/import per DT and feeder. Visualizes near-real-time data from `ies:AggregatedDERView` responses. Shows DT loading and reverse power flow alerts. |
 | **Callback Listener** | Exposes `/uc4/v1/on_register`, `/uc4/v1/on_telemetry`, `/uc4/v1/on_verify` endpoints to receive asynchronous responses. |
@@ -1182,7 +1264,7 @@ One DISCOM. One or two feeders. 25–30 loggers. Live dashboard. That is the suc
 |---|---|
 | **Actor Registry** | Canonical IES actor IDs for all pilot participants. Public key directory for signature verification. |
 | **Schema Validator** | Validates inbound DER registration and telemetry payloads against UC4 JSON schemas. Returns structured error codes on failure. |
-| **Test Vectors** | Sample `ies:DERInstallation` + `ies:TelemetryPayload` + `ies:AggregatedDERView` + `ies:ConsumerEnergyCredential` for TSPs to validate their adapter implementations. |
+| **Test Vectors** | Sample `ies:DERInstallation` + `ies:TelemetryPayload` + `ies:AggregatedDERView` + `ies:ConsumerEnergyCredential` (with VC references) for TSPs to validate their adapter implementations. |
 | **Aggregation Engine (reference implementation)** | Computes `ies:AggregatedDERView` from ingested telemetry — per DT, per feeder, per substation. Powers the dashboard queries. In production, DISCOMs/TSPs operate their own aggregation; the sandbox engine demonstrates the canonical computation and serves as a conformance reference. |
 | **Telemetry Store** | Persists validated telemetry payloads, indexed by installation, device, DT, and feeder. Supports time-range queries. |
 
@@ -1198,13 +1280,14 @@ Phase 1 — Problem Statement & Design
 
 Phase 2 — Build & Integration
   ├── TSP builds Data Adapter + Registry Publisher + Telemetry Ingester
+  ├── DISCOM integrates VC issuance with ConsumerEnergyCredential linkage
   ├── IES team builds Schema Validator + Aggregation Engine
   ├── Logger deployment on 1–2 feeders (25–30 loggers)
   └── Integration testing against sandbox test vectors
 
 Phase 3 — Live Demo & Pilot
   ├── Live dashboard with real inverter M2M data
-  ├── End-to-end flow: registration → telemetry → aggregation → dashboard
+  ├── End-to-end flow: registration → VC issuance → credential linkage → telemetry → aggregation → dashboard
   └── Gap list and roadmap for Phase 2 expansion
 ```
 
@@ -1228,7 +1311,8 @@ UC4 does not require a centralized DER database. A federated approach is achieve
 - Utilities maintain their own DER registries and systems of record
 - Canonical schemas ensure data is comparable without copying it to a central store
 - Standard APIs enable any authorized party to query or submit data
-- Consumer Energy Credentials provide portable, verifiable linkage without central identity stores
+- Consumer VCs provide portable, verifiable identity and asset claims without central identity stores
+- ConsumerEnergyCredentials provide verified grid linkage without requiring a centralized registry
 - Telemetry hashing ensures audit-readiness without requiring a centralized ledger
 - Aggregated views are computed from validated data, not from a single repository
 
@@ -1257,6 +1341,12 @@ UC4's approach for the pilot is **aggregator-mediated**: the aggregator knows th
 - **Batch submissions:** Implementations MAY support batch telemetry submission — an array of `ies:TelemetryPayload` and/or `ies:AggregatedDERView` objects in a single POST — for efficiency. The schema validator should accept both single-object and array payloads.
 - **Schema versioning:** Receivers encountering an unrecognized schema version SHOULD accept the message if the envelope is valid and MAY ignore unknown fields (forward compatibility). Breaking changes will increment the major version in the `@context` URL (e.g., `uc4/v2`).
 
+<!-- EDIT 2: Credential status method — platform-agnostic -->
+
+- **Credential status method (VC revocation):** UC4 is agnostic to the credential status mechanism used in underlying W3C VCs. DISCOMs may use `StatusList2021`, `RevocationList2020`, or any W3C VC-compatible status method for their issued VCs. The `credentialStatus` field in each VC must contain a publicly resolvable URL that returns a machine-readable revocation status — but the choice of registry platform, hosting infrastructure, and status list format is entirely a DISCOM implementation decision. UC4's `/uc4/v1/verify` endpoint checks revocation by resolving the `credentialStatus.id` URL in each referenced VC and reporting the result in `source_credential_checks`. **UC4 does not depend on any specific revocation registry platform.** A DISCOM hosting their own status list at their domain works. A DISCOM using a third-party registry works. The only requirement is that the URL resolves and returns a standards-compliant status response.
+
+- **VC issuance infrastructure independence:** UC4 does not prescribe the VC issuance service, DID method, or credential delivery mechanism used by DISCOMs. The only conformance requirements are: (a) issued VCs must be valid W3C Verifiable Credentials with JSON-LD contexts, (b) the `credentialStatus` URL must be publicly resolvable, (c) the VC identifier (`id` field) must be a globally unique URN that can be referenced in `source_credentials`. DISCOMs may use `did:web`, `did:key`, or any other DID method for issuer identity. The choice of issuance platform, key management, and credential delivery (portal download, email, DigiLocker, etc.) is outside UC4 scope.
+
 ---
 
 ## What UC4 Does NOT Do
@@ -1269,6 +1359,7 @@ UC4's approach for the pilot is **aggregator-mediated**: the aggregator knows th
 - Mandate centralized storage, ledger, or repository for DER data
 - Prescribe SLDC operational decisions or dispatch algorithms
 - Define inverter firmware requirements or installer certification programs
+- **Mandate a specific VC issuance platform, revocation registry, or DID infrastructure** — UC4 defines conformance requirements for interoperability, not vendor or platform selection
 
 ---
 
@@ -1276,7 +1367,8 @@ UC4's approach for the pilot is **aggregator-mediated**: the aggregator knows th
 
 - DER hierarchy: AEMO DER Register model (three-level hierarchy: Installation → AC Connection → Device)
 - Communication protocols: IEEE 2030.5 (SEP 2.0), IEC 61850-7-420 (informational)
-- Verifiable Credentials: W3C Verifiable Credentials Data Model (for Consumer Energy Credentials)
+- Verifiable Credentials: W3C Verifiable Credentials Data Model (for Consumer Energy Credentials and underlying DISCOM-issued VCs)
+- Credential Status: W3C StatusList2021 (recommended), or any W3C VC-compatible status method
 - Identifier standards: Unique persistent URNs for installations, devices, connections, and credentials
 - Consent management: DPDP Act 2023 compliant
 - JSON canonicalization: RFC 8785 (JSON Canonicalization Scheme) for payload hashing
