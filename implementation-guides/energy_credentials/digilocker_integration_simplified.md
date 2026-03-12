@@ -1,0 +1,356 @@
+# DigiLocker Integration — DISCOM Implementation Guide
+
+**India Energy Stack · UC1 Energy Credentials**  
+Version 0.1 · March 2026 · REC Limited / IES Programme
+
+---
+
+## What This Guide Covers
+
+Everything your DISCOM needs to do to integrate with DigiLocker so consumers can pull their IES Energy Credential into their DigiLocker account and share it as digital address proof.
+
+**Your integration surface is a single inbound API endpoint.** DigiLocker calls it. You respond. That is the entire DigiLocker integration. Everything else is setup and registration.
+
+---
+
+## Flow Overview
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Customer
+    participant DISCOM as DISCOM<br/>(Issuer)
+    participant IES as IES<br/>Credential Service
+    participant DL as DigiLocker<br/>(NeGD)
+    participant V as Third-Party<br/>Verifier
+
+    rect rgb(220, 230, 250)
+        Note over DISCOM, DL: Phase 0 · One-Time DISCOM Setup
+        DISCOM->>DL: Register on API Setu → get Issuer ID<br/>(e.g. in.gov.tpddl) + API Key
+        DISCOM->>IES: POST /credential/did/create → save issuer_did
+        DISCOM->>IES: POST /credential/schema/create → save schema_id
+        DISCOM->>DL: Register Pull URI endpoint on API Setu<br/>DocType=ENCON, UDF=consumer number
+        Note over DISCOM, DL: ⚠ Open: new ENCON doctype vs upgrade existing ELCBIL
+    end
+
+    rect rgb(220, 250, 230)
+        Note over C, DL: Phase 1 · Consumer-Initiated Pull
+        C->>DL: Open DigiLocker → Search ENCON<br/>Enter consumer number
+        DL->>DISCOM: POST {discom}/digilocker/pulluri<br/>PullURIRequest XML v3.0:<br/>DocType=ENCON, DigiLockerId, UDF1=consumerNumber<br/>x-digilocker-hmac header
+        DISCOM->>DISCOM: Verify HMAC · Look up consumer in CIS
+        DISCOM->>IES: POST /credential/credentials/issue<br/>fullName, fullAddress, consumerNumber,<br/>meterNumber, serviceConnectionDate, maskedIdNumber
+        IES-->>DISCOM: signed JSON-LD credential + credential_id
+        DISCOM->>IES: GET /credential/credentials/{id}?template={tpl_id}
+        IES-->>DISCOM: credential PDF (with signed QR code)
+        DISCOM-->>DL: PullURIResponse XML · Status=1<br/>URI=in.gov.tpddl-ENCON-{consumerNo}<br/>DocContent=base64 PDF<br/>DataContent=base64 XML · IssuedTo: name
+        DL->>DL: Validate name match · Store URI
+        DL-->>C: Credential accessible in Issued Documents<br/>"Electricity Connection – TPDDL"
+    end
+
+    rect rgb(250, 230, 225)
+        Note over C, V: Phase 2 · Consumer Shares Credential with Verifier
+        C->>V: Initiates service requiring address proof
+        V->>C: Redirect → DigiLocker OAuth<br/>GET /oauth2/1/authorize<br/>req_doctype=ENCON, purpose=verification<br/>code_challenge (PKCE S256)
+        C->>DL: Login · review consent screen · approve
+        DL-->>V: Redirect with auth_code
+        V->>DL: POST /oauth2/1/token<br/>code + client_secret + code_verifier
+        DL-->>V: access_token + scope
+        V->>DL: GET /oauth2/2/files/issued · Bearer token
+        DL-->>V: Issued docs list → extract ENCON URI
+        V->>DL: GET /oauth2/1/xml/{uri}
+        DL-->>V: Credential XML: fullAddress, fullName,<br/>consumerNumber, serviceConnectionDate · hmac header
+        V->>V: Verify HMAC · extract address proof fields
+        opt Independent W3C proof check
+            V->>IES: GET /credential/credentials/{id}/verify
+            IES-->>V: proof ✓  revoked: false  expired: false
+        end
+        V-->>C: Service granted / onboarding complete
+    end
+```
+
+---
+
+## Phase 0 · One-Time Setup
+
+### Step 1 — Register on API Setu as a DigiLocker Issuer
+
+Go to [https://apisetu.gov.in](https://apisetu.gov.in) and register your organisation as a document issuer. On successful registration you receive an `issuer_id` (e.g. `in.gov.tpddl`) and an `api_key`.
+
+> **If your DISCOM is already on DigiLocker:** contact NeGD/Chikan to retrieve your existing `issuer_id` and `api_key`. You do not re-register — you add the new ENCON document type to your existing account.
+
+---
+
+### Step 2 — Agree Document Type Code with NeGD
+
+Confirm `DocType` to be set to ENCON
+
+---
+
+### Step 3 — Set Up Your IES Issuer Identity
+
+Use the IES Postman Collection to run two one-time calls against the IES Credential Service: one to generate your DISCOM's Issuer DID, and one to register the Utility Customer credential schema. The IES team will walk you through both. Save the `issuer_did` and `schema_id` you get back — you will pass them in every credential issuance request at runtime.
+
+---
+
+### Step 4 — Build and Register the Pull URI Endpoint
+
+Build the endpoint described in Phase 1 below, then register it on API Setu:
+
+| Field | Value |
+|---|---|
+| Endpoint URL | `https://{your-domain}/digilocker/pulluri` |
+| HTTP Method | `POST` |
+| Content-Type | `application/xml` |
+| DocType | `ENCON` |
+| UDF1 Label | `Consumer Number` |
+
+Once registered, DigiLocker will call this endpoint whenever a consumer requests their ENCON document.
+
+---
+
+## Phase 1 · The Pull URI Endpoint
+
+This is the only endpoint your DISCOM builds and hosts. DigiLocker calls it; you look up the consumer, call IES to issue a signed credential, and return it in the response.
+
+```
+POST https://{your-domain}/digilocker/pulluri
+Content-Type: application/xml
+x-digilocker-hmac: <see authentication below>
+```
+
+---
+
+### Authentication — Verifying the Inbound HMAC
+
+**Verify the `x-digilocker-hmac` header before doing anything else. Reject requests that fail with HTTP 401.**
+
+DigiLocker computes the HMAC as:
+```
+HMAC = Base64( HMAC-SHA256( key=api_key, message=raw_request_body ) )
+```
+
+Verify it in your handler:
+
+```python
+import hmac, hashlib, base64
+
+def verify_digilocker_hmac(request_body: bytes, api_key: str, received_hmac: str) -> bool:
+    expected = base64.b64encode(
+        hmac.new(api_key.encode(), request_body, hashlib.sha256).digest()
+    ).decode()
+    return hmac.compare_digest(expected, received_hmac)  # constant-time — prevents timing attacks
+```
+
+---
+
+### Inbound Request — PullURIRequest XML
+
+```xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PullURIRequest ver="3.0"
+                ts="2026-03-12T10:30:00+05:30"
+                txn="TXN-20260312-001"
+                orgId="tpddl"
+                keyhash="sha256_of_apikey_and_ts">
+  <DocDetails>
+    <DocType>ENCON</DocType>
+    <DigiLockerId>7a3f9b2c-1e4d-4f8a-b6c2-0d5e8f1a2b3c</DigiLockerId>
+    <UDF1>TPDDL-2025-001234567</UDF1>     <!-- consumer number — your lookup key -->
+    <UID>d41d8cd98f00b204e980099ecf8427e</UID>  <!-- MD5 of Aadhaar, optional -->
+    <FullName>Priya Sharma</FullName>            <!-- optional -->
+  </DocDetails>
+</PullURIRequest>
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `ver` | Yes | Always `3.0` |
+| `ts` | Yes | Request timestamp — echo back in response |
+| `txn` | Yes | Transaction ID — echo back in response |
+| `orgId` | Yes | Your org ID from API Setu |
+| `keyhash` | Yes | SHA256 of `(api_key + ts)` — secondary integrity check |
+| `DocType` | Yes | `ENCON` |
+| `DigiLockerId` | Yes | 36-char UUID identifying the consumer's DigiLocker account |
+| `UDF1` | Yes | Consumer number — your primary CIS lookup key |
+| `UID` | No | MD5-hashed Aadhaar number |
+| `FullName` | No | Used by DigiLocker for name-match validation |
+
+---
+
+### Handler Logic
+
+```
+1. Read raw request body (keep raw bytes for HMAC verification)
+2. Verify x-digilocker-hmac → reject HTTP 401 if invalid
+3. Parse XML → extract UDF1 (consumer number)
+4. Look up consumer in your CIS / billing database
+5. If not found → return PullURIResponse Status=0 with error message
+6. Call IES Credential Service to issue and sign the credential
+7. Call IES Credential Service to retrieve the credential as a PDF
+8. Build and return PullURIResponse XML
+```
+
+**Steps 6 and 7 — calling IES:** pass the consumer's fields (name, address, meter number, service connection date, masked ID) to the IES issue endpoint and receive back a signed credential ID and a PDF. The IES team provides the endpoint URLs, API key, and Postman Collection. There is no DigiLocker-specific logic in these calls.
+
+---
+
+### Outbound Response — PullURIResponse XML
+
+This is what you return to DigiLocker. It must be well-formed XML with `Content-Type: application/xml`.
+
+**Success (Status=1):**
+
+```xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PullURIResponse ver="3.0"
+                 ts="2026-03-12T10:30:00+05:30"
+                 txn="TXN-20260312-001"
+                 orgId="tpddl">
+  <ResponseStatus Status="1"
+                  ts="2026-03-12T10:30:00+05:30"
+                  txn="TXN-20260312-001"/>
+  <DocDetails>
+    <DocType>ENCON</DocType>
+    <URI>in.gov.tpddl-ENCON-TPDDL-2025-001234567</URI>
+    <IssuedTo>
+      <Person name="Priya Sharma"/>
+    </IssuedTo>
+    <DocContent format="pdf">
+      JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZw==...
+    </DocContent>
+    <DataContent>
+      PD94bWwgdmVyc2lvbj0iMS4wIj8+PENyZWRlbnRpYWw+...
+    </DataContent>
+  </DocDetails>
+</PullURIResponse>
+```
+
+**Error (Status=0):**
+
+```xml
+<PullURIResponse ver="3.0" ts="2026-03-12T10:30:00+05:30"
+                 txn="TXN-20260312-001" orgId="tpddl">
+  <ResponseStatus Status="0"
+                  ts="2026-03-12T10:30:00+05:30"
+                  txn="TXN-20260312-001">
+    <ErrorMessage>Consumer number TPDDL-2025-999 not found</ErrorMessage>
+  </ResponseStatus>
+</PullURIResponse>
+```
+
+---
+
+#### `ResponseStatus`
+
+Echo back `ts` and `txn` from the request exactly as received.
+
+| Status | Meaning |
+|---|---|
+| `1` | Success — credential returned |
+| `0` | Error — include `<ErrorMessage>` with a plain-language reason |
+| `9` | Pending — credential issuance in progress (avoid; prefer synchronous response) |
+
+---
+
+#### `URI`
+
+A stable identifier for this credential within DigiLocker. DigiLocker uses it to index the document in the consumer's account, and verifiers use it to fetch the credential later. It must be deterministic for the same consumer number.
+
+```
+Format:   in.gov.{issuer_id}-{DocType}-{consumer_number}
+Example:  in.gov.tpddl-ENCON-TPDDL-2025-001234567
+```
+
+Rules: alphanumeric, hyphens, and dots only. Consumer number must be URL-safe (no spaces). Max 255 characters.
+
+---
+
+#### `IssuedTo`
+
+DigiLocker performs a name-match between the `name` attribute here and the name on the consumer's DigiLocker account before storing the document. If the match fails, the document is rejected.
+
+```xml
+<IssuedTo>
+  <Person name="Priya Sharma"/>
+</IssuedTo>
+```
+
+Use the name exactly as it appears in your CIS. 
+
+---
+
+#### `DocContent`
+
+The credential as a Base64-encoded PDF. This is the human-readable document the consumer sees in DigiLocker. It is the PDF returned by the IES Credential Service — it contains an embedded signed QR code for offline verification.
+
+```xml
+<DocContent format="pdf">
+  JVBERi0xLjQKJeLjz9MKMSAwIG9iago...
+</DocContent>
+```
+
+Simply Base64-encode the raw PDF bytes from the IES response and place them here.
+
+---
+
+#### `DataContent`
+
+The credential fields as a Base64-encoded XML document. This is the machine-readable payload verifiers parse when they fetch the credential via DigiLocker. It must contain all fields a verifier needs to confirm address proof without opening the PDF.
+
+Construct this XML, then Base64-encode the whole thing:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Credential>
+  <ConsumerNumber>TPDDL-2025-001234567</ConsumerNumber>
+  <FullName>Priya Sharma</FullName>
+  <MaskedIdNumber>XXXX-XXXX-4523</MaskedIdNumber>
+  <InstallationAddress>
+    <FullAddress>42, 3rd Cross, Shakti Nagar</FullAddress>
+    <City>New Delhi</City>
+    <District>North Delhi</District>
+    <State>Delhi</State>
+    <PostalCode>110007</PostalCode>
+  </InstallationAddress>
+  <MeterNumber>MET-2025-789456</MeterNumber>
+  <ServiceConnectionDate>2018-09-01</ServiceConnectionDate>
+  <CredentialId>cred:ies:a1b2c3d4-5678-90ab-cdef-123456789012</CredentialId>
+  <IssuerId>did:web:tpddl.gov.in</IssuerId>
+  <IssuanceDate>2026-03-12T10:30:00+05:30</IssuanceDate>
+</Credential>
+```
+
+`CredentialId` and `IssuerId` come from the IES issuance response. Include them — they allow verifiers to run an independent W3C proof check via IES if they choose to.
+
+---
+
+## DISCOM Checklist
+
+```
+Phase 0 — One-Time Setup
+────────────────────────────────────────────────────────────────────────────
+[ ] 1.  Confirm ENCON doctype code 
+[ ] 2.  Register on API Setu (or retrieve existing Issuer ID + API Key)
+[ ] 3.  Complete IES setup via Postman Collection (Issuer DID + schema)
+[ ] 4.  Build Pull URI endpoint
+[ ] 5.  Deploy to a publicly reachable HTTPS URL
+[ ] 6.  Register endpoint on API Setu (DocType=ENCON, UDF=consumer number)
+
+Phase 1 — Integration Testing
+────────────────────────────────────────────────────────────────────────────
+[ ] 7.  Test HMAC verification with a sample request from the IES team
+[ ] 8.  End-to-end test: DigiLocker sandbox calls Pull URI →
+        credential appears in test consumer DigiLocker account
+[ ] 9.  Verify DocContent PDF opens correctly and QR code is scannable
+[ ] 10. Verify DataContent XML contains all required credential fields
+[ ] 11. Confirm IssuedTo name-match passes DigiLocker validation
+
+```
+
+
+---
+
+## Support
+
+Implementation support: **India Energy Stack programme team**  
+DigiLocker / API Setu queries: coordinate via **Chikan (NeGD)** or [https://apisetu.gov.in](https://apisetu.gov.in)
