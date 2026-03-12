@@ -219,6 +219,62 @@ flowchart LR
     style DASH fill:#ddf,stroke:#333
 ```
 
+```mermaid
+sequenceDiagram
+    autonumber
+    participant INV as Inverter<br/>(M2M compliant)
+    participant LOG as Data Logger<br/>(on feeder)
+    participant TSP as TSP<br/>(Telemetry Ingester)
+    participant REG as IES Registry<br/>(Schema Validator)
+    participant AGG as Aggregation<br/>Engine
+    participant DASH as DISCOM<br/>Dashboard
+    participant DISCOM as DISCOM<br/>(Operations)
+    participant AGGR as Aggregator /<br/>Market Operator
+
+    rect rgb(224, 242, 241)
+    Note over INV,DASH: SEE — UC4 Scope (Registry + Telemetry + Verified Linkage)
+
+    INV->>LOG: MQTT telemetry push (5 min interval)
+    Note right of INV: Also pushes to<br/>MNRE national servers
+
+    LOG->>TSP: MQTT → HTTP bridge (TSP-built)
+
+    TSP->>REG: POST /uc4/v1/telemetry<br/>(ies:TelemetryPayload)
+    REG->>REG: Validate schema,<br/>check m2m_id → registered device
+    REG-->>TSP: ACK (transport)
+
+    REG->>AGG: Validated readings (per installation)
+    AGG->>AGG: Roll up per DT, feeder, substation<br/>(ies:AggregatedDERView)
+    AGG-->>TSP: on_telemetry callback<br/>(aggregation_ref)
+
+    AGG->>DASH: ies:AggregatedDERView<br/>(generation, export, import per DT)
+    DASH->>DASH: Display near-real-time DER visibility,<br/>DT loading, reverse power flow alerts
+    end
+
+    rect rgb(236, 239, 241)
+    Note over DISCOM,AGGR: SIGNAL — Enabled by See (visibility unlocks action)
+
+    DISCOM->>DISCOM: Identify overloaded DTs from dashboard<br/>Design ToD / export curtailment signals
+    DISCOM->>AGGR: Publish flexibility procurement signal
+
+    AGGR->>REG: POST /uc4/v1/verify<br/>(ConsumerEnergyCredential + source VCs)
+    REG->>REG: Check attestation, revocation,<br/>consent scope, underlying VC validity
+    REG-->>AGGR: on_verify<br/>(valid, capacity_kw, source_credential_checks)
+
+    AGGR->>AGGR: Enroll verified prosumers<br/>in flexibility programme
+    end
+
+    rect rgb(245, 245, 245)
+    Note over DISCOM,AGGR: SETTLE — Enabled by See (telemetry-backed settlement)
+
+    DISCOM->>DISCOM: Compute net metering credits<br/>using telemetry-backed generation data
+    DISCOM->>AGGR: Verified energy exchange records<br/>(generation, export, import per interval)
+    AGGR->>AGGR: P2P settlement, group net metering,<br/>DSM accounting
+
+    Note over DISCOM,AGGR: Result: Faster settlement cycles,<br/>fewer disputes, verifiable regulatory reporting
+    end
+```
+
 ---
 
 ## Before IES vs After IES (Value Delivered)
