@@ -1,7 +1,6 @@
 # DigiLocker Integration — DISCOM Implementation Guide
 
-**India Energy Stack · UC1 Energy Credentials**  
-Version 0.1 · March 2026 · REC Limited / IES Programme
+**India Energy Stack · Energy Credentials**  
 
 ---
 
