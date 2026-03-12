@@ -28,19 +28,19 @@ sequenceDiagram
         DISCOM->>DL: Register on API Setu → get Issuer ID<br/>(e.g. in.gov.tpddl) + API Key
         DISCOM->>IES: POST /credential/did/create → save issuer_did
         DISCOM->>IES: POST /credential/schema/create → save schema_id
-        DISCOM->>DL: Register Pull URI endpoint on API Setu<br/>DocType=ENCON, UDF=consumer number
+        DISCOM->>DL: Register Pull URI endpoint on API Setu<br/>DocType=ENCON, UDF1=consumer number , UDF2=registered mobile number
     end
 
     rect rgb(220, 250, 230)
         Note over C, DL: Phase 1 · Consumer-Initiated Pull
         C->>DL: Open DigiLocker → Search ENCON or Energy Credentials<br/>Enter consumer number
-        DL->>DISCOM: POST {discom}/digilocker/pulluri<br/>PullURIRequest XML v3.0:<br/>DocType=ENCON, DigiLockerId, UDF1=consumerNumber<br/>x-digilocker-hmac header
+        DL->>DISCOM: POST {discom}/digilocker/pulluri<br/>PullURIRequest XML v3.0:<br/>DocType=ENCON, DigiLockerId, UDF1=consumerNumber, UDF2=registeredMobileNumber<br/>x-digilocker-hmac header
         DISCOM->>DISCOM: Verify HMAC · Look up consumer in CIS
         DISCOM->>IES: POST /credential/credentials/issue<br/>fullName, fullAddress, consumerNumber,<br/>meterNumber, serviceConnectionDate, maskedIdNumber
         IES-->>DISCOM: signed JSON-LD credential + credential_id
         DISCOM->>IES: GET /credential/credentials/{id}?template={tpl_id}
         IES-->>DISCOM: credential PDF (with signed QR code)
-        DISCOM-->>DL: PullURIResponse XML · Status=1<br/>URI=in.gov.tpddl-ENCON-{consumerNo}<br/>DocContent=base64 PDF<br/>DataContent=base64 W3C VC JSON-LD · IssuedTo: name
+        DISCOM-->>DL: PullURIResponse XML · Status=1<br/>URI=in.gov.tpddl-ENCON-{consumerNo}<br/>DocContent=base64 PDF<br/>VcContent=base64 W3C VC JSON-LD · IssuedTo: name
         DL->>DL: Validate name match · Store URI
         DL-->>C: Credential accessible in Issued Documents<br/>"Electricity Connection – TPDDL"
     end
@@ -101,6 +101,7 @@ Build the endpoint described in Phase 1 below, then register it on API Setu:
 | Content-Type | `application/xml` |
 | DocType | `ENCON` |
 | UDF1 Label | `Consumer Number` |
+| UDF2 Label | `Registered Mobile Number` |
 
 Once registered, DigiLocker will call this endpoint whenever a consumer requests their ENCON document.
 
@@ -154,6 +155,7 @@ def verify_digilocker_hmac(request_body: bytes, api_key: str, received_hmac: str
     <DocType>ENCON</DocType>
     <DigiLockerId>7a3f9b2c-1e4d-4f8a-b6c2-0d5e8f1a2b3c</DigiLockerId>
     <UDF1>TPDDL-2025-001234567</UDF1>     <!-- consumer number — your lookup key -->
+    <UDF2>9876543210</UDF2>               <!-- registered mobile number — secondary verification -->
     <UID>d41d8cd98f00b204e980099ecf8427e</UID>  <!-- MD5 of Aadhaar, optional -->
     <FullName>Priya Sharma</FullName>            <!-- optional -->
   </DocDetails>
@@ -170,6 +172,7 @@ def verify_digilocker_hmac(request_body: bytes, api_key: str, received_hmac: str
 | `DocType` | Yes | `ENCON` |
 | `DigiLockerId` | Yes | 36-char UUID identifying the consumer's DigiLocker account |
 | `UDF1` | Yes | Consumer number — your primary CIS lookup key |
+| `UDF2` | Yes | Registered mobile number as per utility records — secondary verification |
 | `UID` | No | MD5-hashed Aadhaar number |
 | `FullName` | No | Used by DigiLocker for name-match validation |
 
@@ -180,7 +183,7 @@ def verify_digilocker_hmac(request_body: bytes, api_key: str, received_hmac: str
 ```
 1. Read raw request body (keep raw bytes for HMAC verification)
 2. Verify x-digilocker-hmac → reject HTTP 401 if invalid
-3. Parse XML → extract UDF1 (consumer number)
+3. Parse XML → extract UDF1 (consumer number) and UDF2 (registered mobile number)
 4. Look up consumer in your CIS / billing database
 5. If not found → return PullURIResponse Status=0 with error message
 6. Call IES Credential Service to issue and sign the credential
@@ -216,9 +219,56 @@ This is what you return to DigiLocker. It must be well-formed XML with `Content-
     <DocContent format="pdf">
       JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZw==...
     </DocContent>
-    <DataContent>
-      <!-- base64-encoded W3C Verifiable Credential JSON-LD (see DataContent section below) -->
+    <VcContent>
+      <!-- base64-encoded W3C Verifiable Credential JSON-LD -->
       eyJAY29udGV4dCI6WyJodHRwczovL3d3dy53My5vcmcvMjAxOC9jcmVkZW50aWFscy92MSIs...
+    </VcContent>
+    <VcType>
+      application/ld+json
+    </VcType>
+    <DataContent>
+      <!-- Base64-encoded XML certificate data (shown decoded below for clarity).
+           Encode the XML block as UTF-8 bytes → Base64 before embedding.
+           This carries the same credential fields as VcContent but in
+           DigiLocker-standard XML Certificate format, without the proof block. -->
+      <!--
+<?xml version="1.0" encoding="utf-8"?>
+<Certificate language="99"
+             name="Electricity Connection Certificate"
+             type="ENCON"
+             number="TPDDL-2025-001234567"
+             issueDate="12-03-2026"
+             status="A">
+  <IssuedBy>
+    <Organization name="TPDDL" type="NG">
+      <Address type="official"
+               line1="TPDDL Corporate Office"
+               vtc="New Delhi"
+               state="Delhi"
+               country="IN"/>
+    </Organization>
+  </IssuedBy>
+  <IssuedTo>
+    <Person name="Priya Sharma" gender="F">
+      <Address type="present"
+               line1="42, 3rd Cross, Shakti Nagar"
+               line2="North Delhi"
+               vtc="Delhi"
+               state="Delhi"
+               pin="110007"
+               country="IN"/>
+    </Person>
+  </IssuedTo>
+  <CertificateData>
+    <EnergyConnection consumerNumber="TPDDL-2025-001234567"
+                      meterNumber="MET-2025-789456"
+                      serviceConnectionDate="01-09-2018"
+                      maskedIdNumber="XXXX-XXXX-4523"/>
+  </CertificateData>
+  <Signature/>
+</Certificate>
+      -->
+      PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPENlcnRpZmljYXRlIG...
     </DataContent>
   </DocDetails>
 </PullURIResponse>
@@ -292,7 +342,7 @@ Simply Base64-encode the raw PDF bytes from the IES response and place them here
 
 ---
 
-#### `DataContent`
+#### `VcContent`
 
 The signed W3C Verifiable Credential as a Base64-encoded JSON-LD document. This is the machine-readable payload verifiers parse when they fetch the credential via DigiLocker. It carries the `proof` block from the IES Credential Service, which enables cryptographic verification without calling back to IES.
 
@@ -339,6 +389,62 @@ The `id`, `issuer`, `issuanceDate`, `expirationDate`, `credentialStatus`, `crede
 
 ---
 
+#### `DataContent`
+
+The credential data as a Base64-encoded XML document in DigiLocker's standard Certificate format. This is the machine-readable XML payload that DigiLocker-native consumers and requesters can parse using the common DLTS certificate schema. It carries the same credential fields as `VcContent` but **without the proof block** — the `Signature` element is left empty, as the cryptographic proof is carried in `VcContent`.
+
+Construct the XML below, then Base64-encode the UTF-8 bytes and place the result here.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Certificate language="99"
+             name="Electricity Connection Certificate"
+             type="ENCON"
+             number="{consumerNumber}"
+             issueDate="{DD-MM-YYYY}"
+             status="A">
+  <IssuedBy>
+    <Organization name="{issuerName}" type="NG">
+      <Address type="official"
+               vtc="{city}"
+               state="{state}"
+               country="IN"/>
+    </Organization>
+  </IssuedBy>
+  <IssuedTo>
+    <Person name="{fullName}" gender="{M/F/T}">
+      <Address type="present"
+               line1="{addressLine1}"
+               line2="{addressLine2}"
+               vtc="{city}"
+               state="{state}"
+               pin="{pincode}"
+               country="IN"/>
+    </Person>
+  </IssuedTo>
+  <CertificateData>
+    <EnergyConnection consumerNumber="{consumerNumber}"
+                      meterNumber="{meterNumber}"
+                      serviceConnectionDate="{DD-MM-YYYY}"
+                      maskedIdNumber="{maskedIdNumber}"/>
+  </CertificateData>
+  <Signature/>
+</Certificate>
+```
+
+**`EnergyConnection` attributes:**
+
+| Attribute | Source field | Description |
+|---|---|---|
+| `consumerNumber` | `credentialSubject.consumerNumber` | Consumer's unique account number with the DISCOM |
+| `meterNumber` | `credentialSubject.meterNumber` | Installed meter identifier |
+| `serviceConnectionDate` | `credentialSubject.serviceConnectionDate` | Date of service connection in DD-MM-YYYY format |
+| `maskedIdNumber` | `credentialSubject.maskedIdNumber` | Partially masked identity reference (e.g. Aadhaar last 4) |
+
+All field values come directly from the IES issuance response `credentialSubject`. The `<Signature/>` element is intentionally empty — the authoritative cryptographic proof is in `VcContent`.
+
+---
+
 ## DISCOM Checklist
 
 ```
@@ -349,7 +455,7 @@ Phase 0 — One-Time Setup
 [ ] 3.  Complete IES setup via Postman Collection (Issuer DID + schema)
 [ ] 4.  Build Pull URI endpoint
 [ ] 5.  Deploy to a publicly reachable HTTPS URL
-[ ] 6.  Register endpoint on API Setu (DocType=ENCON, UDF=consumer number)
+[ ] 6.  Register endpoint on API Setu (DocType=ENCON, UDF1=consumer number, UDF2=registered mobile number)
 
 Phase 1 — Integration Testing
 ────────────────────────────────────────────────────────────────────────────
@@ -357,8 +463,9 @@ Phase 1 — Integration Testing
 [ ] 8.  End-to-end test: DigiLocker sandbox calls Pull URI →
         credential appears in test consumer DigiLocker account
 [ ] 9.  Verify DocContent PDF opens correctly and QR code is scannable
-[ ] 10. Verify DataContent JSON-LD VC contains all required credential fields and a valid proof block
-[ ] 11. Confirm IssuedTo name-match passes DigiLocker validation
+[ ] 10. Verify VcContent JSON-LD VC contains all required credential fields and a valid proof block
+[ ] 11. Verify DataContent XML parses correctly and EnergyConnection attributes match VcContent credentialSubject fields
+[ ] 12. Confirm IssuedTo name-match passes DigiLocker validation
 
 ```
 
