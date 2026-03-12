@@ -30,7 +30,6 @@ sequenceDiagram
         DISCOM->>IES: POST /credential/did/create → save issuer_did
         DISCOM->>IES: POST /credential/schema/create → save schema_id
         DISCOM->>DL: Register Pull URI endpoint on API Setu<br/>DocType=ENCON, UDF=consumer number
-        Note over DISCOM, DL: ⚠ Open: new ENCON doctype vs upgrade existing ELCBIL
     end
 
     rect rgb(220, 250, 230)
