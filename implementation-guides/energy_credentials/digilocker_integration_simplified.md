@@ -34,7 +34,7 @@ sequenceDiagram
 
     rect rgb(220, 250, 230)
         Note over C, DL: Phase 1 · Consumer-Initiated Pull
-        C->>DL: Open DigiLocker → Search ENCON<br/>Enter consumer number
+        C->>DL: Open DigiLocker → Search ENCON or Energy Credentials<br/>Enter consumer number
         DL->>DISCOM: POST {discom}/digilocker/pulluri<br/>PullURIRequest XML v3.0:<br/>DocType=ENCON, DigiLockerId, UDF1=consumerNumber<br/>x-digilocker-hmac header
         DISCOM->>DISCOM: Verify HMAC · Look up consumer in CIS
         DISCOM->>IES: POST /credential/credentials/issue<br/>fullName, fullAddress, consumerNumber,<br/>meterNumber, serviceConnectionDate, maskedIdNumber
