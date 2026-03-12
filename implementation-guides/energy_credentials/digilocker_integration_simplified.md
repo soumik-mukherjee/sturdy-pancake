@@ -351,4 +351,4 @@ Phase 1 — Integration Testing
 ## Support
 
 Implementation support: **India Energy Stack programme team**  
-DigiLocker / API Setu queries: coordinate via IES team or [https://apisetu.gov.in](https://apisetu.gov.in)
+DigiLocker / API Setu queries: apisetu.support@digitalindia.gov.in [https://apisetu.gov.in](https://apisetu.gov.in)
