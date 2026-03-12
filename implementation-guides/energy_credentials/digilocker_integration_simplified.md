@@ -40,7 +40,7 @@ sequenceDiagram
         IES-->>DISCOM: signed JSON-LD credential + credential_id
         DISCOM->>IES: GET /credential/credentials/{id}?template={tpl_id}
         IES-->>DISCOM: credential PDF (with signed QR code)
-        DISCOM-->>DL: PullURIResponse XML · Status=1<br/>URI=in.gov.tpddl-ENCON-{consumerNo}<br/>DocContent=base64 PDF<br/>DataContent=base64 XML · IssuedTo: name
+        DISCOM-->>DL: PullURIResponse XML · Status=1<br/>URI=in.gov.tpddl-ENCON-{consumerNo}<br/>DocContent=base64 PDF<br/>DataContent=base64 W3C VC JSON-LD · IssuedTo: name
         DL->>DL: Validate name match · Store URI
         DL-->>C: Credential accessible in Issued Documents<br/>"Electricity Connection – TPDDL"
     end
@@ -217,7 +217,8 @@ This is what you return to DigiLocker. It must be well-formed XML with `Content-
       JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZw==...
     </DocContent>
     <DataContent>
-      PD94bWwgdmVyc2lvbj0iMS4wIj8+PENyZWRlbnRpYWw+...
+      <!-- base64-encoded W3C Verifiable Credential JSON-LD (see DataContent section below) -->
+      eyJAY29udGV4dCI6WyJodHRwczovL3d3dy53My5vcmcvMjAxOC9jcmVkZW50aWFscy92MSIs...
     </DataContent>
   </DocDetails>
 </PullURIResponse>
@@ -293,32 +294,48 @@ Simply Base64-encode the raw PDF bytes from the IES response and place them here
 
 #### `DataContent`
 
-The credential fields as a Base64-encoded XML document. This is the machine-readable payload verifiers parse when they fetch the credential via DigiLocker. It must contain all fields a verifier needs to confirm address proof without opening the PDF.
+The signed W3C Verifiable Credential as a Base64-encoded JSON-LD document. This is the machine-readable payload verifiers parse when they fetch the credential via DigiLocker. It carries the `proof` block from the IES Credential Service, which enables cryptographic verification without calling back to IES.
 
-Construct this XML, then Base64-encode the whole thing:
+Serialize the JSON below exactly as returned by the IES issuance response, then Base64-encode the UTF-8 bytes and place the result here. Do **not** strip or re-encode the `proof` block — doing so invalidates the signature.
 
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<Credential>
-  <ConsumerNumber>TPDDL-2025-001234567</ConsumerNumber>
-  <FullName>Priya Sharma</FullName>
-  <MaskedIdNumber>XXXX-XXXX-4523</MaskedIdNumber>
-  <InstallationAddress>
-    <FullAddress>42, 3rd Cross, Shakti Nagar</FullAddress>
-    <City>New Delhi</City>
-    <District>North Delhi</District>
-    <State>Delhi</State>
-    <PostalCode>110007</PostalCode>
-  </InstallationAddress>
-  <MeterNumber>MET-2025-789456</MeterNumber>
-  <ServiceConnectionDate>2018-09-01</ServiceConnectionDate>
-  <CredentialId>cred:ies:a1b2c3d4-5678-90ab-cdef-123456789012</CredentialId>
-  <IssuerId>did:web:tpddl.gov.in</IssuerId>
-  <IssuanceDate>2026-03-12T10:30:00+05:30</IssuanceDate>
-</Credential>
+```json
+{
+  "@context": [
+    "https://www.w3.org/2018/credentials/v1",
+    "https://anusree-j.github.io/vc_context/energy/utility-customer-context.json",
+    "https://w3id.org/security/suites/ed25519-2020/v1"
+  ],
+  "id": "did:rcw:4cbe939d-1d4e-4b98-8afc-8d79a1e1902a",
+  "type": ["VerifiableCredential", "UtilityCustomerCredential"],
+  "issuer": "did:rcw:89f057e1-ecb1-415c-ae8e-3c85a2a47896",
+  "issuanceDate": "2026-03-12T10:30:00.000Z",
+  "expirationDate": "2027-03-12T23:59:59.000Z",
+  "credentialStatus": {
+    "id": "https://dedi.global/dedi/query/did:web:tpddl.gov.in/VC_revocation_registry",
+    "type": "dediregistry"
+  },
+  "credentialSubject": {
+    "id": "did:rcw:customer-priya-sharma",
+    "type": "UtilityCustomerCredential",
+    "fullName": "Priya Sharma",
+    "issuerName": "TPDDL",
+    "fullAddress": "42, 3rd Cross, Shakti Nagar, North Delhi, Delhi 110007",
+    "meterNumber": "MET-2025-789456",
+    "consumerNumber": "TPDDL-2025-001234567",
+    "maskedIdNumber": "XXXX-XXXX-4523",
+    "serviceConnectionDate": "2018-09-01"
+  },
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "created": "2026-03-12T10:30:00Z",
+    "proofValue": "z5wQZugiEGc2tNyJJPih1WiMZgEwTeg9zueJLgUquVX1coRgbNd1Z4JLitz89JbavQNr3z6ZKr5H4ABAMCAqD1uhp",
+    "proofPurpose": "assertionMethod",
+    "verificationMethod": "did:rcw:89f057e1-ecb1-415c-ae8e-3c85a2a47896#key-0"
+  }
+}
 ```
 
-`CredentialId` and `IssuerId` come from the IES issuance response. Include them — they allow verifiers to run an independent W3C proof check via IES if they choose to.
+The `id`, `issuer`, `issuanceDate`, `expirationDate`, `credentialStatus`, `credentialSubject`, and `proof` fields all come directly from the IES issuance response. Pass them through verbatim. Verifiers can independently verify the proof offline using the `verificationMethod` key, or call `GET /credential/credentials/{id}/verify` on the IES Credential Service for a live revocation + expiry check.
 
 ---
 
@@ -340,7 +357,7 @@ Phase 1 — Integration Testing
 [ ] 8.  End-to-end test: DigiLocker sandbox calls Pull URI →
         credential appears in test consumer DigiLocker account
 [ ] 9.  Verify DocContent PDF opens correctly and QR code is scannable
-[ ] 10. Verify DataContent XML contains all required credential fields
+[ ] 10. Verify DataContent JSON-LD VC contains all required credential fields and a valid proof block
 [ ] 11. Confirm IssuedTo name-match passes DigiLocker validation
 
 ```
