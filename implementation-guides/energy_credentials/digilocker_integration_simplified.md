@@ -28,19 +28,19 @@ sequenceDiagram
         DISCOM->>DL: Register on API Setu → get Issuer ID<br/>(e.g. in.gov.tpddl) + API Key
         DISCOM->>IES: POST /credential/did/create → save issuer_did
         DISCOM->>IES: POST /credential/schema/create → save schema_id
-        DISCOM->>DL: Register Pull URI endpoint on API Setu<br/>DocType=ENCON, UDF1=consumer number , UDF2=registered mobile number
+        DISCOM->>DL: Register Pull URI endpoint on API Setu<br/>DocType=NYCER, UDF1=consumer number , UDF2=registered mobile number
     end
 
     rect rgb(220, 250, 230)
         Note over C, DL: Phase 1 · Consumer-Initiated Pull
-        C->>DL: Open DigiLocker → Search ENCON or Energy Credentials<br/>Enter consumer number
-        DL->>DISCOM: POST {discom}/digilocker/pulluri<br/>PullURIRequest XML v3.0:<br/>DocType=ENCON, DigiLockerId, UDF1=consumerNumber, UDF2=registeredMobileNumber<br/>x-digilocker-hmac header
+        C->>DL: Open DigiLocker → Search NYCER or Energy Credentials<br/>Enter consumer number
+        DL->>DISCOM: POST {discom}/digilocker/pulluri<br/>PullURIRequest XML v3.0:<br/>DocType=NYCER, DigiLockerId, UDF1=consumerNumber, UDF2=registeredMobileNumber<br/>x-digilocker-hmac header
         DISCOM->>DISCOM: Verify HMAC · Look up consumer in CIS
         DISCOM->>IES: POST /credential/credentials/issue<br/>fullName, fullAddress, consumerNumber,<br/>meterNumber, serviceConnectionDate, maskedIdNumber
         IES-->>DISCOM: signed JSON-LD credential + credential_id
         DISCOM->>IES: GET /credential/credentials/{id}?template={tpl_id}
         IES-->>DISCOM: credential PDF (with signed QR code)
-        DISCOM-->>DL: PullURIResponse XML · Status=1<br/>URI=in.gov.tpddl-ENCON-{consumerNo}<br/>DocContent=base64 PDF<br/>VcContent=base64 W3C VC JSON-LD · IssuedTo: name
+        DISCOM-->>DL: PullURIResponse XML · Status=1<br/>URI=in.gov.tpddl-NYCER-{consumerNo}<br/>DocContent=base64 PDF<br/>VcContent=base64 W3C VC JSON-LD · IssuedTo: name
         DL->>DL: Validate name match · Store URI
         DL-->>C: Credential accessible in Issued Documents<br/>"Electricity Connection – TPDDL"
     end
@@ -48,13 +48,13 @@ sequenceDiagram
     rect rgb(250, 230, 225)
         Note over C, V: Phase 2 · Consumer Shares Credential with Verifier
         C->>V: Initiates service requiring address proof
-        V->>C: Redirect → DigiLocker OAuth<br/>GET /oauth2/1/authorize<br/>req_doctype=ENCON, purpose=verification<br/>code_challenge (PKCE S256)
+        V->>C: Redirect → DigiLocker OAuth<br/>GET /oauth2/1/authorize<br/>req_doctype=NYCER, purpose=verification<br/>code_challenge (PKCE S256)
         C->>DL: Login · review consent screen · approve
         DL-->>V: Redirect with auth_code
         V->>DL: POST /oauth2/1/token<br/>code + client_secret + code_verifier
         DL-->>V: access_token + scope
         V->>DL: GET /oauth2/2/files/issued · Bearer token
-        DL-->>V: Issued docs list → extract ENCON URI
+        DL-->>V: Issued docs list → extract NYCER URI
         V->>DL: GET /oauth2/1/xml/{uri}
         DL-->>V: Credential XML: fullAddress, fullName,<br/>consumerNumber, serviceConnectionDate · hmac header
         V->>V: Verify HMAC · extract address proof fields
@@ -74,13 +74,13 @@ sequenceDiagram
 
 Go to [https://apisetu.gov.in](https://apisetu.gov.in) and register your organisation as a document issuer. On successful registration you receive an `issuer_id` (e.g. `in.gov.tpddl`) and an `api_key`.
 
-> **If your DISCOM is already on DigiLocker:** contact NeGD/Chikan to retrieve your existing `issuer_id` and `api_key`. You do not re-register — you add the new ENCON document type to your existing account.
+> **If your DISCOM is already on DigiLocker:** contact NeGD/Chikan to retrieve your existing `issuer_id` and `api_key`. You do not re-register — you add the new NYCER document type to your existing account.
 
 ---
 
 ### Step 2 — Agree Document Type Code with NeGD
 
-Confirm `DocType` to be set to ENCON
+Confirm `DocType` to be set to NYCER
 
 ---
 
@@ -99,11 +99,11 @@ Build the endpoint described in Phase 1 below, then register it on API Setu:
 | Endpoint URL | `https://{your-domain}/digilocker/pulluri` |
 | HTTP Method | `POST` |
 | Content-Type | `application/xml` |
-| DocType | `ENCON` |
+| DocType | `NYCER` |
 | UDF1 Label | `Consumer Number` |
 | UDF2 Label | `Registered Mobile Number` |
 
-Once registered, DigiLocker will call this endpoint whenever a consumer requests their ENCON document.
+Once registered, DigiLocker will call this endpoint whenever a consumer requests their NYCER document.
 
 ---
 
@@ -152,7 +152,7 @@ def verify_digilocker_hmac(request_body: bytes, api_key: str, received_hmac: str
                 orgId="tpddl"
                 keyhash="sha256_of_apikey_and_ts">
   <DocDetails>
-    <DocType>ENCON</DocType>
+    <DocType>NYCER</DocType>
     <DigiLockerId>7a3f9b2c-1e4d-4f8a-b6c2-0d5e8f1a2b3c</DigiLockerId>
     <UDF1>TPDDL-2025-001234567</UDF1>     <!-- consumer number — your lookup key -->
     <UDF2>9876543210</UDF2>               <!-- registered mobile number — secondary verification -->
@@ -169,7 +169,7 @@ def verify_digilocker_hmac(request_body: bytes, api_key: str, received_hmac: str
 | `txn` | Yes | Transaction ID — echo back in response |
 | `orgId` | Yes | Your org ID from API Setu |
 | `keyhash` | Yes | SHA256 of `(api_key + ts)` — secondary integrity check |
-| `DocType` | Yes | `ENCON` |
+| `DocType` | Yes | `NYCER` |
 | `DigiLockerId` | Yes | 36-char UUID identifying the consumer's DigiLocker account |
 | `UDF1` | Yes | Consumer number — your primary CIS lookup key |
 | `UDF2` | Yes | Registered mobile number as per utility records — secondary verification |
@@ -211,8 +211,8 @@ This is what you return to DigiLocker. It must be well-formed XML with `Content-
                   ts="2026-03-12T10:30:00+05:30"
                   txn="TXN-20260312-001"/>
   <DocDetails>
-    <DocType>ENCON</DocType>
-    <URI>in.gov.tpddl-ENCON-TPDDL-2025-001234567</URI>
+    <DocType>NYCER</DocType>
+    <URI>in.gov.tpddl-NYCER-TPDDL-2025-001234567</URI>
     <IssuedTo>
       <Person name="Priya Sharma"/>
     </IssuedTo>
@@ -235,7 +235,7 @@ This is what you return to DigiLocker. It must be well-formed XML with `Content-
 <?xml version="1.0" encoding="utf-8"?>
 <Certificate language="99"
              name="Electricity Connection Certificate"
-             type="ENCON"
+             type="NYCER"
              number="TPDDL-2025-001234567"
              issueDate="12-03-2026"
              status="A">
@@ -307,7 +307,7 @@ A stable identifier for this credential within DigiLocker. DigiLocker uses it to
 
 ```
 Format:   in.gov.{issuer_id}-{DocType}-{consumer_number}
-Example:  in.gov.tpddl-ENCON-TPDDL-2025-001234567
+Example:  in.gov.tpddl-NYCER-TPDDL-2025-001234567
 ```
 
 Rules: alphanumeric, hyphens, and dots only. Consumer number must be URL-safe (no spaces). Max 255 characters.
@@ -399,7 +399,7 @@ Construct the XML below, then Base64-encode the UTF-8 bytes and place the result
 <?xml version="1.0" encoding="utf-8"?>
 <Certificate language="99"
              name="Electricity Connection Certificate"
-             type="ENCON"
+             type="NYCER"
              number="{consumerNumber}"
              issueDate="{DD-MM-YYYY}"
              status="A">
@@ -450,12 +450,12 @@ All field values come directly from the IES issuance response `credentialSubject
 ```
 Phase 0 — One-Time Setup
 ────────────────────────────────────────────────────────────────────────────
-[ ] 1.  Confirm ENCON doctype code 
+[ ] 1.  Confirm NYCER doctype code 
 [ ] 2.  Register on API Setu (or retrieve existing Issuer ID + API Key)
 [ ] 3.  Complete IES setup via Postman Collection (Issuer DID + schema)
 [ ] 4.  Build Pull URI endpoint
 [ ] 5.  Deploy to a publicly reachable HTTPS URL
-[ ] 6.  Register endpoint on API Setu (DocType=ENCON, UDF1=consumer number, UDF2=registered mobile number)
+[ ] 6.  Register endpoint on API Setu (DocType=NYCER, UDF1=consumer number, UDF2=registered mobile number)
 
 Phase 1 — Integration Testing
 ────────────────────────────────────────────────────────────────────────────
