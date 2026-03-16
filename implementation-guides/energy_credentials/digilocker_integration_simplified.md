@@ -12,6 +12,10 @@ Everything your DISCOM needs to do to integrate with DigiLocker so consumers can
 
 ---
 
+## Pre Requisits
+- [Discom Credentials Onboarding (ppt)](https://fsrglobaladmin.sharepoint.com/:p:/s/FSRG/IQCpbMz0JfIvRb2ENnlZlC49AcRYpg4q9pXiDpDfvo7Q0kc?e=rv3Klt)
+- VC credenial and PDF created (see [postman collection to create credentials](https://fsrglobaladmin.sharepoint.com/:u:/s/FSRG/IQAOQcWtB6JzQobtt91va2oZAaNny8bhbkGh_cizrV5v0qc?e=pUUxti))
+
 ## Flow Overview
 
 ```mermaid
@@ -78,19 +82,16 @@ Go to [https://apisetu.gov.in](https://apisetu.gov.in) and register your organis
 
 ---
 
-### Step 2 — Agree Document Type Code with NeGD
 
-Confirm `DocType` to be set to NYCER
-
----
-
-### Step 3 — Set Up Your IES Issuer Identity
+### Step 2 — Set Up Your IES Issuer Identity
 
 Use the IES Postman Collection to run two one-time calls against the IES Credential Service: one to generate your DISCOM's Issuer DID, and one to register the Utility Customer credential schema. The IES team will walk you through both. Save the `issuer_did` and `schema_id` you get back — you will pass them in every credential issuance request at runtime.
 
 ---
 
-### Step 4 — Build and Register the Pull URI Endpoint
+### Step 3 — Build and Register the Pull URI Endpoint
+
+> **If your DISCOM is already on DigiLocker for ELBIL :** You can choose to use your existing URI endpoint for both ELBIL and NYCER.  If so - use the DocType in the request data.  See [Using a common URI for existing electricity bill (ELBIL) and the new credential (NYCER)](#using-a-common-uri-for-existing-electricity-bill-elbil-and-the-new-credential-nycer)
 
 Build the endpoint described in Phase 1 below, then register it on API Setu:
 
@@ -217,6 +218,7 @@ This is what you return to DigiLocker. It must be well-formed XML with `Content-
       <Person name="Priya Sharma"/>
     </IssuedTo>
     <DocContent format="pdf">
+      <!-- Base64-encoded version of the PDF-->
       JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZw==...
     </DocContent>
     <VcContent>
@@ -360,10 +362,6 @@ Serialize the JSON below exactly as returned by the IES issuance response, then 
   "issuer": "did:rcw:89f057e1-ecb1-415c-ae8e-3c85a2a47896",
   "issuanceDate": "2026-03-12T10:30:00.000Z",
   "expirationDate": "2027-03-12T23:59:59.000Z",
-  "credentialStatus": {
-    "id": "https://dedi.global/dedi/query/did:web:tpddl.gov.in/VC_revocation_registry",
-    "type": "dediregistry"
-  },
   "credentialSubject": {
     "id": "did:rcw:customer-priya-sharma",
     "type": "UtilityCustomerCredential",
@@ -445,6 +443,16 @@ All field values come directly from the IES issuance response `credentialSubject
 
 ---
 
+## Security Considerations
+
+In order to prevent only legitimate users from accessing credentials, appropriate security checks must be performed by the API.  Follow below recomendations.  These need to be configured in the DigiLocker API registration.
+
+- *Must* use the consumer identifier issued by DISCOM (as a UDF)
+- *Consider* additional fields such as registered mobile number or other details (as a UDF)
+- *Consider* AADHAAR match, AADHAAR name match
+- *Consider* OTP authentication flow.  Setup OTP as an optional UDF and follow the 2 step pull process
+ ---
+
 ## DISCOM Checklist
 
 ```
@@ -456,19 +464,43 @@ Phase 0 — One-Time Setup
 [ ] 4.  Build Pull URI endpoint
 [ ] 5.  Deploy to a publicly reachable HTTPS URL
 [ ] 6.  Register endpoint on API Setu (DocType=NYCER, UDF1=consumer number, UDF2=registered mobile number)
+[ ] 7.  Confirm security considerations are in place to provide access to legitimate users
 
 Phase 1 — Integration Testing
 ────────────────────────────────────────────────────────────────────────────
-[ ] 7.  Test HMAC verification with a sample request from the IES team
-[ ] 8.  End-to-end test: DigiLocker sandbox calls Pull URI →
+[ ] 8.  Test HMAC verification with a sample request from the IES team
+[ ] 9.  End-to-end test: DigiLocker sandbox calls Pull URI →
         credential appears in test consumer DigiLocker account
-[ ] 9.  Verify DocContent PDF opens correctly and QR code is scannable
-[ ] 10. Verify VcContent JSON-LD VC contains all required credential fields and a valid proof block
-[ ] 11. Verify DataContent XML parses correctly and EnergyConnection attributes match VcContent credentialSubject fields
-[ ] 12. Confirm IssuedTo name-match passes DigiLocker validation
+[ ] 10.  Verify DocContent PDF opens correctly and QR code is scannable
+[ ] 11. Verify VcContent JSON-LD VC contains all required credential fields and a valid proof block
+[ ] 12. Verify DataContent XML parses correctly and EnergyConnection attributes match VcContent credentialSubject fields
+[ ] 13. Confirm IssuedTo name-match passes DigiLocker validation
 
 ```
 
+## Example Code
+
+### Using a common URI for existing electricity bill (ELBIL) and the new credential (NYCER)
+
+If the same URI is used for both - the DocType can be used to make the distinction.
+
+Note: Key differences between NYCER and ELBIL return data
+- The credential NYCER requires VcData and VcType to be added.  
+- The PDF is the PDF equivalent to the VC
+
+```python
+@app.route('/digilocker/pulluri', methods=['POST'])
+def pull_uri():
+    xml_data = request.data
+    doc_type = parse_xml(xml_data, 'DocType') # Extract ENCON dynamically
+    
+    if doc_type == "ENCON":
+        # Run logic for Electricity Connection
+        return handle_encon_request(xml_data)
+    elif doc_type == "ELBIL":
+        # Run logic for Electricity Bill
+        return handle_bill_request(xml_data)
+```
 
 ---
 
