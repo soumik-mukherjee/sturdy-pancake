@@ -244,22 +244,22 @@ All data exchange — public or private — uses a standard outer structure.
 
 ## Data Types (Payload Profiles)
 
-IES Energy Data Exchange supports multiple payload profiles — each is a `message` body type within the common envelope. The existing UC2 and UC3 schemas are preserved as profiles.
+IES Energy Data Exchange supports multiple payload profiles — each is a `message` body type within the common envelope. 
 
 ### Profile Registry
 
-| Profile | Channel | Origin | Purpose |
+| Profile | Channel | Purpose |
 |---|---|---|---|
-| `ies:Request` | Private | UC2 | Regulator defines what dataset is required |
-| `ies:Filing` | Private | UC2 | DISCOM submits attested dataset against a request |
-| `ies:ValidationReport` | Private | UC2 | Deterministic validation result for a filing |
-| `ies:Receipt` | Both | Common | Acceptance/rejection proof binding content hash to parties |
-| `ies:Disclosure` | Public | UC2 | Public/restricted derived dataset from accepted filing |
-| `ies:PolicyRecord` | Public | UC3 | Registry metadata for policy discovery + version pointers |
-| `ies:EffectivePolicyObject` | Public | UC3 | Executable policy payload (tariff logic, test vectors) |
-| `ies:DirectoryEntry` | Public | Common | Entity/endpoint metadata for decentralised discovery |
-| `ies:ConsentArtefact` | Private | Common | Machine-readable, signed consent for data sharing |
-| `ies:DataAccessAgreement` | Private | Common | Codified access terms for brokered data exchange |
+| `ies:Request` | Private | Regulator defines what dataset is required |
+| `ies:Filing` | Private | DISCOM submits attested dataset against a request |
+| `ies:ValidationReport` | Private | Deterministic validation result for a filing |
+| `ies:Receipt` | Both | Acceptance/rejection proof binding content hash to parties |
+| `ies:Disclosure` | Public | Public/restricted derived dataset from accepted filing |
+| `ies:PolicyRecord` | Public | Registry metadata for policy discovery + version pointers |
+| `ies:EffectivePolicyObject` | Public | Executable policy payload (tariff logic, test vectors) |
+| `ies:DirectoryEntry` | Public | Entity/endpoint metadata for decentralised discovery |
+| `ies:ConsentArtefact` | Private | Machine-readable, signed consent for data sharing |
+| `ies:DataAccessAgreement` | Private | Codified access terms for brokered data exchange |
 
 ---
 
@@ -296,7 +296,7 @@ IES Energy Data Exchange supports multiple payload profiles — each is a `messa
 
 ### Policy as Code — Public Discovery Flow
 
-Policy packs are published to the public data exchange as `ies:PolicyRecord` objects. The schemas from UC3 are preserved in full (CommonHeader, JurisdictionFilter, GeoFilter, ConsumerSegmentFilter, PolicyRecord, EffectivePolicyObject, TariffPlan, ToDOverlay, DynamicPriceSignal).
+Policy packs are published to the public data exchange as `ies:PolicyRecord` objects. 
 
 ```mermaid
 sequenceDiagram
@@ -343,7 +343,7 @@ sequenceDiagram
 
 ### Transaction Protocol
 
-The private exchange uses the asynchronous request/callback pattern from UC2, generalised for all private data types.
+The private exchange uses the asynchronous request/callback pattern, generalised for all private data types.
 
 | Action | Callback | Purpose |
 |---|---|---|
@@ -379,7 +379,7 @@ sequenceDiagram
 
 ### Regulatory Data Exchange — Private Filing Flow
 
-The UC2 schemas (Request, Filing, ValidationReport, Receipt) operate within the private exchange.
+The following schemas operate within the private exchange.
 
 ```mermaid
 sequenceDiagram
@@ -453,11 +453,10 @@ For data shared with third parties (researchers, policymakers, market analysts),
 
 ---
 
-## Preserved Schemas
+## Schemas
 
-### From UC2 (Regulatory Data Exchange)
 
-The following schemas are preserved in full as payload profiles within the private data exchange:
+The following schemas explain the payload profiles within the private data exchange:
 
 - **`ies:Request`** — Regulator defines what dataset is required, for what period, by when, under which rulebook.
 - **`ies:Filing`** — DISCOM submits dataset payload (+ attachments) against a request, with integrity proof and version chain.
@@ -466,9 +465,8 @@ The following schemas are preserved in full as payload profiles within the priva
 - **`ies:Disclosure`** — Public/restricted derived dataset linked to an accepted filing. Published to public exchange when disclosure class permits.
 - **`ies:DatasetPayload`** — Observation-model payload with schema (dimensions + measures) and observations array.
 
-### From UC3 (Energy Policy as Code)
 
-The following schemas are preserved in full as payload profiles within the public data exchange:
+The following schemas explain the payload profiles within the public data exchange:
 
 - **`ies:PolicyRecord`** — Registry metadata with CommonHeader (including JurisdictionFilter with GeoJSON + ConsumerSegmentFilter) and pointers to effective versions.
 - **`ies:EffectivePolicyObject`** — Executable policy payload with pricing model, clause mapping, and test vectors.
