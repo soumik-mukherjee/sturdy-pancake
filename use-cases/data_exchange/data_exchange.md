@@ -199,40 +199,40 @@ All data exchange — public or private — uses a standard outer structure.
     "schema": "https://schema.org/",
     "xsd": "http://www.w3.org/2001/XMLSchema#",
 
-    "id": "@id",
+    "id": "@did",
     "type": "@type",
 
-    "issuer": { "@id": "ies:issuer", "@type": "@id" },
-    "regulator": { "@id": "ies:regulator", "@type": "@id" },
-    "requester": { "@id": "ies:requester", "@type": "@id" },
-    "custodian": { "@id": "ies:custodian", "@type": "@id" },
+    "issuer": { "@did": "ies:issuer", "@type": "@did" },
+    "regulator": { "@did": "ies:regulator", "@type": "@did" },
+    "requester": { "@did": "ies:requester", "@type": "@did" },
+    "custodian": { "@did": "ies:custodian", "@type": "@did" },
 
     "period": "ies:period",
-    "from": { "@id": "ies:from", "@type": "xsd:date" },
-    "to": { "@id": "ies:to", "@type": "xsd:date" },
+    "from": { "@did": "ies:from", "@type": "xsd:date" },
+    "to": { "@did": "ies:to", "@type": "xsd:date" },
     "granularity": "ies:granularity",
 
     "filingType": "ies:filingType",
-    "rulebook": { "@id": "ies:rulebook", "@type": "@id" },
+    "rulebook": { "@did": "ies:rulebook", "@type": "@did" },
     "rulebookVersion": "ies:rulebookVersion",
-    "deadline": { "@id": "ies:deadline", "@type": "xsd:dateTime" },
+    "deadline": { "@did": "ies:deadline", "@type": "xsd:dateTime" },
 
     "integrity": "ies:integrity",
     "payloadHash": "ies:payloadHash",
     "version": "ies:version",
-    "supersedes": { "@id": "ies:supersedes", "@type": "@id" },
+    "supersedes": { "@did": "ies:supersedes", "@type": "@did" },
 
     "disclosureClass": "ies:disclosureClass",
-    "derivedFrom": { "@id": "ies:derivedFrom", "@type": "@id" },
+    "derivedFrom": { "@did": "ies:derivedFrom", "@type": "@did" },
 
     "jurisdiction": "ies:jurisdiction",
     "consumerSegment": "ies:consumerSegment",
-    "effectiveFrom": { "@id": "ies:effectiveFrom", "@type": "xsd:date" },
-    "effectiveTo": { "@id": "ies:effectiveTo", "@type": "xsd:date" },
+    "effectiveFrom": { "@did": "ies:effectiveFrom", "@type": "xsd:date" },
+    "effectiveTo": { "@did": "ies:effectiveTo", "@type": "xsd:date" },
 
     "accessClass": "ies:accessClass",
-    "consentRef": { "@id": "ies:consentRef", "@type": "@id" },
-    "credentialRef": { "@id": "ies:credentialRef", "@type": "@id" },
+    "consentRef": { "@did": "ies:consentRef", "@type": "@did" },
+    "credentialRef": { "@did": "ies:credentialRef", "@type": "@did" },
 
     "payload": "ies:payload",
     "attachments": "ies:attachments"
@@ -249,7 +249,7 @@ IES Energy Data Exchange supports multiple payload profiles — each is a `messa
 ### Profile Registry
 
 | Profile | Channel | Purpose |
-|---|---|---|---|
+|---|---|---|
 | `ies:Request` | Private | Regulator defines what dataset is required |
 | `ies:Filing` | Private | DISCOM submits attested dataset against a request |
 | `ies:ValidationReport` | Private | Deterministic validation result for a filing |
@@ -269,7 +269,7 @@ IES Energy Data Exchange supports multiple payload profiles — each is a `messa
 
 ```json
 {
-  "@id": "string (URI/URN of entity)",
+  "@did": "string (URI/URN of entity)",
   "@type": "ies:DirectoryEntry",
   "name": "string",
   "entityType": "string (DISCOM | SERC | CERC | GENCO | Aggregator | TSP | ...)",
@@ -287,7 +287,7 @@ IES Energy Data Exchange supports multiple payload profiles — each is a `messa
   ],
   "publicKey": { "kid": "string", "kty": "string", "...": "JWK fields" },
   "attestation": {
-    "attestedBy": "string (@id of attesting authority)",
+    "attestedBy": "string (@did of attesting authority)",
     "attestedAt": "dateTime",
     "status": "active | suspended | revoked"
   }
@@ -407,10 +407,10 @@ For data shared with third parties (researchers, policymakers, market analysts),
 
 ```json
 {
-  "@id": "string (URI/URN)",
+  "@did": "string (URI/URN)",
   "@type": "ies:DataAccessAgreement",
-  "dataProvider": "string (@id)",
-  "dataAccessor": "string (@id)",
+  "dataProvider": "string (@did)",
+  "dataAccessor": "string (@did)",
   "accessorClass": "string (academic | government | commercial | civic)",
   "dataScope": {
     "dataTypes": ["string"],
@@ -427,7 +427,7 @@ For data shared with third parties (researchers, policymakers, market analysts),
   "effectiveTo": "date",
   "integrity": { "agreementHash": "string (sha256:...)" },
   "signatures": [
-    { "party": "string (@id)", "kid": "string", "sig": "string" }
+    { "party": "string (@did)", "kid": "string", "sig": "string" }
   ]
 }
 ```
