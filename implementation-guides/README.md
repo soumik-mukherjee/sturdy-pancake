@@ -8,7 +8,7 @@ For **generalized use case descriptions** (problem statements, user journeys, ar
 
 ## Implementation Guides
 
-### UC2 — Regulatory Data Exchange Pilot
+### UC2 — Energy Data Exchange Pilot
 **Pilot Target:** March 2026 (12-week implementation, 8-week operation)  
 **Participants:** 2–3 DISCOMs + 1 pilot SERC  
 **Key Deliverables:** Standardised schemas, validation gate, analytics interface, Regulatory GPT
