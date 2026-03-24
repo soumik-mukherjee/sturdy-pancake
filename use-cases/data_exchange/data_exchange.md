@@ -73,7 +73,7 @@ graph TB
 
 ### Public Data Exchange
 
-Public data is discoverable by anyone, verifiable by anyone, hosted at source.
+Public data is data containing no attributes with privacy or confidentiality implications — general-purpose datasets, regulatory aggregates, and data that is open by obligation or policy. It is discoverable by anyone, verifiable by anyone, hosted at source, and carries no access-gating or purpose-limiting controls. If a custodian requires access control or purpose constraints on a dataset, that dataset belongs in the private channel regardless of whether it contains consumer PII.
 
 ```mermaid
 sequenceDiagram
@@ -81,8 +81,10 @@ sequenceDiagram
     participant DeDi as Directory / DeDi
     participant Custodian as Data Custodian
 
-    Accessor->>DeDi: search(filters: jurisdiction, type, date)
-    DeDi-->>Accessor: catalog(matching records + endpoints + hashes)
+    Accessor->>DeDi: lookup(entity) → catalog URL
+    DeDi-->>Accessor: catalog URL + public key + attestation status
+    Accessor->>Custodian: GET /v1/catalog
+    Custodian-->>Accessor: catalog (dataset list + URLs + hashes + schema refs)
     Accessor->>Custodian: GET /v1/data/{record_id}
     Custodian-->>Accessor: data object + signature + hash
     Note over Accessor: Verify signature against<br/>public key from directory
@@ -95,7 +97,7 @@ sequenceDiagram
 - Participant directories (entity identity, endpoints, public keys, supported data types)
 - Certified equipment lists, revocation registries, tariff schedules
 
-**Discovery mechanism:** Custodians publish metadata records to decentralised directories. Directories expose standard search/query APIs. DeDi provides a cryptographically verifiable, on-chain layer for directory data — entity records, public keys, endpoints, attestation status. One search, multiple custodians.
+**Discovery mechanism:** Custodians register **once** in DeDi with a URL pointing to a self-maintained catalog file — a static, cacheable JSON document listing all their published datasets (each entry carrying a dataset URL, schema reference, hash, and license terms URL). There is no search API requirement for public data. Custodians own and update their catalog independently; DeDi is the single point of entry. DeDi provides a cryptographically verifiable, on-chain layer for entity records, public keys, endpoints, and attestation status. This model is intentionally simple: catalog files are static, can be cached or crawled by any indexing layer, and impose no API infrastructure obligation on custodians.
 
 **Trust model:** Content hashes over data objects, issuer digital signatures, public key lookup via directories. No central trust authority — verification is portable and deterministic.
 
@@ -103,7 +105,7 @@ sequenceDiagram
 
 ### Private Data Exchange
 
-Private data is access-controlled, consent-gated, transacted via API-based protocols.
+Private data is access-controlled, consent-gated, transacted via API-based protocols. Private data may contain sensitive consumer data or sensitive business data — though it need not. A custodian may route any dataset through the private channel if they require access control or usage terms, even when the data contains no consumer PII.
 
 ```mermaid
 sequenceDiagram
@@ -116,20 +118,28 @@ sequenceDiagram
 
     Requester->>Provider: POST /v1/confirm {filing/request + credential}
     Provider-->>Requester: ACK
-    Provider->>Requester: POST /v1/on_confirm {receipt + status}
+    Provider->>Requester: POST /v1/on_confirm {payloadHash + payloadUrl + receipt}
 
-    Note over Requester,Provider: Credential presented at each step.<br/>Receipt binds content hash + parties + timestamp.
+    Note over Requester,Provider: Credential presented at each step.<br/>Receipt binds content hash + parties + timestamp.<br/>Data fetched directly from payloadUrl.
 ```
 
 **What lives here:**
 - Regulatory filings (DISCOM → regulator submissions with validation, attestation, receipts)
-- Consumer-level data (meter data, billing, connection details — consent-gated)
+- Consumer-level data (meter data, billing, connection details — credential-issuance-first; API optional)
 - Restricted disclosures (shared with authorised requesters under defined policy)
 - Brokered datasets (research, planning — data stays at source, access terms codified, receipts generated)
 
 **Transaction protocol:** Asynchronous request/callback pattern. Standard packet envelope with context routing and correlation IDs. Immediate ACK/NACK for transport validation. Async business response via paired callback. Actions: `search/on_search`, `init/on_init`, `confirm/on_confirm`, `status/on_status`, `update/on_update`, `cancel/on_cancel`.
 
-**Access control:** Energy credentials (W3C Verifiable Credentials) gate every interaction. If data belongs to or is about a consumer, the consumer's credential and consent artefact govern access. Institutional access is governed by role-based credentials with purpose constraints.
+**Data transport:** Data does not travel through the protocol packet. The `on_confirm` or `on_status` callback carries two fields:
+1. **`payloadHash`** — the sha256 digest of the dataset, bound to the contract terms, so the requester can verify integrity against what was agreed.
+2. **`payloadUrl`** — a time-limited, dynamically generated, unpredictable URL from which the requester fetches the dataset directly from the custodian's endpoint.
+
+The `payloadUrl` MUST NOT be publicly accessible. The custodian MUST enforce authorization at the download endpoint — for example, by requiring the requester to present the `transaction_id` or a derived credential. This prevents data access by any party that scrapes or guesses the URL.
+
+**Access control:** Energy credentials (W3C Verifiable Credentials) gate every interaction. Institutional access is governed by role-based credentials with purpose constraints.
+
+**Consumer data access:** Consumer personal data (consumption history, meter data, billing records, consumer profile) follows a **credential-issuance-first** model. DISCOMs MUST issue these datasets as verifiable credentials delivered directly to the consumer — through their portal, app, DigiLocker push, or equivalent interface — at regular intervals (e.g., aligned to billing cycle) or on consumer demand. An API endpoint for the same data is **optional**; DISCOMs that choose to implement one (e.g., to support a third-party app ecosystem) MUST perform **off-channel authentication** of the consumer before releasing data. A credential reference alone is insufficient to authorise release: credentials are bearer artefacts and do not prove the presenting party is the data subject. Acceptable off-channel mechanisms include OTP, app-based challenge, or equivalent. If a DISCOM implements the API path, the request MUST also include a `consentRef` pointing to a valid, unexpired `ies:ConsentArtefact` specifying: what data, with whom, for what purpose, for how long, and revocation mechanism.
 
 **Brokered exchange:** For data shared with third parties (researchers, policymakers, market analysts), IES follows DDM-aligned principles: data remains at source, contributor retains control, access terms are codified per accessor class, and every transaction produces a receipt.
 
@@ -188,6 +198,8 @@ All data exchange — public or private — uses a standard outer structure.
 }
 ```
 
+**Schema version coexistence:** The architecture MUST NOT assume synchronous schema upgrades across all participants. When IES publishes a new schema version, old and new versions will coexist across the ecosystem for an extended period. Implementers MUST NOT hard-code schema versions in their integrations. Requesters MUST dynamically interrogate the `@context` and `@type` fields in the incoming packet and validate against the declared schema. This is what makes the architecture extensible without requiring centrally coordinated cutover events.
+
 ---
 
 ## JSON-LD Base Context (IES Data Exchange Vocabulary)
@@ -219,6 +231,7 @@ All data exchange — public or private — uses a standard outer structure.
 
     "integrity": "ies:integrity",
     "payloadHash": "ies:payloadHash",
+    "payloadUrl": "ies:payloadUrl",
     "version": "ies:version",
     "supersedes": { "@did": "ies:supersedes", "@type": "@did" },
 
@@ -244,7 +257,7 @@ All data exchange — public or private — uses a standard outer structure.
 
 ## Data Types (Payload Profiles)
 
-IES Energy Data Exchange supports multiple payload profiles — each is a `message` body type within the common envelope. 
+IES Energy Data Exchange supports multiple payload profiles — each is a `message` body type within the common envelope.
 
 ### Profile Registry
 
@@ -281,8 +294,9 @@ IES Energy Data Exchange supports multiple payload profiles — each is a `messa
     {
       "protocol": "string (ies-edx-v1 | beckn-v1 | ...)",
       "uri": "string",
+      "catalogUrl": "string (URL to the custodian's static dataset catalog)",
       "supportedDataTypes": ["ies:PolicyRecord", "ies:Disclosure", "..."],
-      "supportedActions": ["search", "on_search", "..."]
+      "supportedActions": ["on_search", "..."]
     }
   ],
   "publicKey": { "kid": "string", "kty": "string", "...": "JWK fields" },
@@ -296,7 +310,7 @@ IES Energy Data Exchange supports multiple payload profiles — each is a `messa
 
 ### Policy as Code — Public Discovery Flow
 
-Policy packs are published to the public data exchange as `ies:PolicyRecord` objects. 
+Policy packs are published to the public data exchange as `ies:PolicyRecord` objects.
 
 ```mermaid
 sequenceDiagram
@@ -304,8 +318,10 @@ sequenceDiagram
     participant Dir as Directory / DeDi
     participant Reg as Policy Registry (e.g., SERC)
 
-    App->>Dir: search(kind=Tariff Order, jurisdiction=Karnataka, effective_on=2026-02-01)
-    Dir-->>App: catalog(matching PolicyRecord entries + endpoints)
+    App->>Dir: lookup(SERC Karnataka) → catalog URL
+    Dir-->>App: catalog URL + public key + attestation status
+    App->>Reg: GET /v1/catalog
+    Reg-->>App: catalog (PolicyRecord entries + endpoints + hashes)
     App->>Reg: GET /v1/policy-packs/{policy_pack_version_id}
     Reg-->>App: EffectivePolicyObject (tariff logic + test vectors + attestation)
     Note over App: Verify signature, run test vectors,<br/>execute policy deterministically
@@ -321,8 +337,10 @@ sequenceDiagram
     participant Dir as Directory / DeDi
     participant SERC as Regulator (SERC)
 
-    Analyst->>Dir: search(type=Disclosure, filing_type=power_purchase_summary, period=FY2025-26)
-    Dir-->>Analyst: catalog(matching Disclosure entries + endpoints)
+    Analyst->>Dir: lookup(SERC) → catalog URL
+    Dir-->>Analyst: catalog URL + public key
+    Analyst->>SERC: GET /v1/catalog
+    SERC-->>Analyst: catalog (Disclosure entries + endpoints + hashes)
     Analyst->>SERC: GET /v1/disclosures/{disclosure_id}
     SERC-->>Analyst: Disclosure object (public payload + receipt link + hash verification)
 ```
@@ -331,8 +349,8 @@ sequenceDiagram
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/.well-known/ies/data-exchange` | Endpoints, supported data types, directory pointers |
-| POST | `/v1/search` | Discover data by filters (jurisdiction, type, date, segment) |
+| GET | `/.well-known/ies/data-exchange` | Endpoints, supported data types, DeDi registration pointer |
+| GET | `/v1/catalog` | Fetch the custodian's dataset catalog (static JSON; may also be served as a plain file) |
 | GET | `/v1/data/{record_id}` | Fetch a specific data object |
 | GET | `/v1/policy-packs/{version_id}` | Fetch a specific policy pack version |
 | GET | `/v1/disclosures/{disclosure_id}` | Fetch a specific disclosure |
@@ -349,10 +367,12 @@ The private exchange uses the asynchronous request/callback pattern, generalised
 |---|---|---|
 | `search` | `on_search` | Discover available requests, filings, datasets (as permitted by credential) |
 | `init` | `on_init` | Submit draft / pre-validate before commitment |
-| `confirm` | `on_confirm` | Submit attested data object for acceptance |
-| `status` | `on_status` | Check processing / acceptance status; fetch receipt pointer |
+| `confirm` | `on_confirm` | Submit attested data object for acceptance; receive payloadHash + payloadUrl |
+| `status` | `on_status` | Check processing / acceptance status; fetch receipt pointer or payloadUrl |
 | `update` | `on_update` | Submit superseding version (correction, amendment) |
 | `cancel` | `on_cancel` | Withdraw draft / invalidate in-flight submission |
+
+Data does not travel through the protocol packet. The `on_confirm` or `on_status` callback carries a `payloadHash` (sha256 digest of the dataset, for integrity verification) and a `payloadUrl` (time-limited, dynamically generated, authorization-enforced URL from which the requester fetches the data directly from the custodian). See [Data transport](#private-data-exchange) above.
 
 ### Credential-Gated Access
 
@@ -369,17 +389,13 @@ sequenceDiagram
     VR-->>Prov: valid | invalid
     alt Credential valid
         Prov-->>Req: ACK
-        Prov->>Req: POST /v1/on_confirm {receipt}
+        Prov->>Req: POST /v1/on_confirm {payloadHash + payloadUrl + receipt}
     else Credential invalid
         Prov-->>Req: NACK {error: AUTH_CREDENTIAL_INVALID}
     end
 ```
 
-**Consumer data access:** If the data being requested is about or belongs to a consumer, the request MUST include a `consentRef` pointing to a valid, unexpired `ies:ConsentArtefact`. The consent artefact specifies: what data, with whom, for what purpose, for how long, and revocation mechanism.
-
 ### Regulatory Data Exchange — Private Filing Flow
-
-The following schemas operate within the private exchange.
 
 ```mermaid
 sequenceDiagram
@@ -396,7 +412,7 @@ sequenceDiagram
 
     DISCOM->>SERC: POST /v1/confirm (attested filing)
     SERC-->>DISCOM: ACK
-    SERC->>DISCOM: POST /v1/on_confirm (Receipt: accepted/rejected)
+    SERC->>DISCOM: POST /v1/on_confirm (Receipt: accepted/rejected + payloadHash)
 
     Note over SERC: If accepted, SERC may derive<br/>a Disclosure object → Public Exchange
 ```
@@ -432,7 +448,7 @@ For data shared with third parties (researchers, policymakers, market analysts),
 }
 ```
 
-**Flow:** Accessor discovers data availability via public directory → requests access via private channel presenting credential + proposed terms → custodian evaluates and responds → upon agreement, accessor receives data via API with receipt.
+**Flow:** Accessor discovers data availability via public directory → requests access via private channel presenting credential + proposed terms → custodian evaluates and responds → upon agreement, accessor receives `payloadHash` + `payloadUrl` via receipt, fetches data directly from custodian endpoint.
 
 ### Private API Surface
 
@@ -446,15 +462,14 @@ For data shared with third parties (researchers, policymakers, market analysts),
 | POST | `/v1/cancel` | Withdraw / invalidate |
 | POST | `/v1/on_search` | Callback: search results |
 | POST | `/v1/on_init` | Callback: pre-validation result |
-| POST | `/v1/on_confirm` | Callback: acceptance receipt |
-| POST | `/v1/on_status` | Callback: status response |
+| POST | `/v1/on_confirm` | Callback: acceptance receipt + payloadHash + payloadUrl |
+| POST | `/v1/on_status` | Callback: status response + payloadUrl (if ready) |
 | POST | `/v1/on_update` | Callback: update acknowledgment |
 | POST | `/v1/on_cancel` | Callback: cancellation acknowledgment |
 
 ---
 
 ## Schemas
-
 
 The following schemas explain the payload profiles within the private data exchange:
 
@@ -464,7 +479,6 @@ The following schemas explain the payload profiles within the private data excha
 - **`ies:Receipt`** — Regulator acknowledgment binding acceptance status to the filing's `payloadHash`. (Also used in public exchange for disclosure provenance.)
 - **`ies:Disclosure`** — Public/restricted derived dataset linked to an accepted filing. Published to public exchange when disclosure class permits.
 - **`ies:DatasetPayload`** — Observation-model payload with schema (dimensions + measures) and observations array.
-
 
 The following schemas explain the payload profiles within the public data exchange:
 
@@ -489,14 +503,15 @@ graph TB
     end
 
     subgraph Public["Public Data Exchange"]
-        DeDi["Directories / DeDi<br/>(discovery + verification)"]
-        PubAPI["Public Retrieval APIs<br/>(GET endpoints)"]
+        DeDi["Directories / DeDi<br/>(single registration + catalog pointer)"]
+        PubAPI["Catalog + Public Retrieval APIs<br/>(GET endpoints, static files)"]
     end
 
     subgraph Private["Private Data Exchange"]
         PriAPI["Transaction APIs<br/>(async request/callback)"]
         CRED["Credential Verification"]
-        CONSENT["Consent Engine"]
+        CONSENT["Consent Engine + Off-channel Auth"]
+        DURL["Authorized Data URL<br/>(payloadHash + payloadUrl)"]
     end
 
     subgraph Common["Common Layer"]
@@ -506,17 +521,19 @@ graph TB
         CONF["Conformance Kit"]
     end
 
-    SERC -->|publishes metadata| DeDi
+    SERC -->|publishes catalog| PubAPI
     SERC -->|hosts disclosures| PubAPI
     PP -->|publishes policy packs| PubAPI
-    PP -->|publishes metadata| DeDi
+    PP -->|registers catalog URL| DeDi
     DISCOM -->|files data| PriAPI
     DISCOM -->|registers DERs| DeDi
+    DISCOM -->|issues consumer credentials| CO
     CO -->|presents credentials| CRED
     CO -->|grants consent| CONSENT
 
     PriAPI --> CRED
     PriAPI --> CONSENT
+    PriAPI --> DURL
     PriAPI --> RCPT
     PubAPI --> RCPT
 
@@ -534,7 +551,8 @@ Implementations MUST pass:
 2. **Schema conformance** — valid JSON-LD objects for each payload profile.
 3. **Credential conformance** — correct credential presentation, signature verification, revocation checking.
 4. **Receipt conformance** — receipt generation with correct content hashes and timestamp binding.
-5. **Test vector conformance** (for policy packs) — deterministic execution producing identical outputs for the same pack version and inputs.
+5. **Data transport conformance** — `payloadHash` present and verifiable; `payloadUrl` authorization-enforced at the download endpoint.
+6. **Test vector conformance** (for policy packs) — deterministic execution producing identical outputs for the same pack version and inputs.
 
 A conformance kit (validator + test vectors + reference payloads) will be published as part of the IES specification release.
 
@@ -547,6 +565,13 @@ A conformance kit (validator + test vectors + reference payloads) will be publis
 - Replace regulator portals, MIS systems, or vendor platforms
 - Define regulatory policy intent (only the machine-verifiable representation)
 - Operate as a data marketplace platform (IES defines the rails; implementations are federated)
+- Require API endpoints for consumer personal data (credential issuance to consumer is the default; API is optional)
+
+---
+
+## Open Schema Principle
+
+IES defines schemas for its anchor use cases (regulatory filings, meter data, policy packs, disclosures, consumer credentials). Beyond these, **the ecosystem may define and publish additional schemas** without requiring IES approval. Any schema used in an IES-based integration MUST be **openly published** — closed or proprietary schemas are not permitted for integrations that other parties depend on. Ecosystem-contributed schemas should be registered in the IES schema registry or an equivalent discoverable location so that implementers can discover and reuse them. IES does not act as a gatekeeper; it acts as a floor.
 
 ---
 
@@ -557,7 +582,7 @@ The Decentralised Data Marketplace (DDM) thesis from NFH/Beckn informs the broke
 - **Data remains at origin** — custodians host; no central aggregation.
 - **Contributor control** — custodians set access terms per accessor class.
 - **Market mechanisms** — differential pricing and licensing for commercial, academic, government access.
-- **Decentralised discovery** — DeDi and directory infrastructure for public data.
+- **Decentralised discovery** — DeDi and catalog infrastructure for public data.
 - **Receipts and provenance** — every transaction produces verifiable evidence.
 
 IES applies these principles to the energy sector context with sector-specific schemas, credential models, and conformance requirements. IES is not dependent on any single protocol for implementation; the specification defines the packet shape, semantic model, and interaction pattern — transport can be HTTP, message brokers, or other mechanisms.
