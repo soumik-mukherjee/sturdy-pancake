@@ -1,82 +1,72 @@
-# IES Implementation Guides (Pilot Scope)
+# IES Use Cases
 
-This directory contains **pilot-specific implementation guides** for the India Energy Stack (IES). Each implementation guide focuses on the pilot scope, timeline, participants, success metrics, and demo plans for a specific use case.
-
-For **generalized use case descriptions** (problem statements, user journeys, architecture), see the [Use Cases](../use-cases/) directory.
+This directory contains **generalized use case descriptions** for the India Energy Stack (IES). Each use case describes the problem statement, description, stakeholders, user journeys, and architecture overview independent of any specific pilot implementation.
 
 ---
 
-## Implementation Guides
+## Use Cases
 
-### UC2 — Energy Data Exchange Pilot
-**Pilot Target:** March 2026 (12-week implementation, 8-week operation)  
-**Participants:** 2–3 DISCOMs + 1 pilot SERC  
-**Key Deliverables:** Standardised schemas, validation gate, analytics interface, Regulatory GPT
+### UC2 — Regulatory Data Exchange
+**Standardised Submissions & Analytics Copilot**
 
-**[View UC2 Use Case Description →](../use-cases/uc2_regulatory_data_exchange/README.md)**
+Enables consistent, trustworthy, and timely submission of operational, commercial, and compliance datasets from DISCOMs to regulators (SERC/CERC).
 
----
-
-### UC3 — Energy Policy as Code Pilot
-**Pilot Target:** March 2026 (6-week pilot)  
-**Participants:** 1 policy owner team + 2–3 DISCOMs  
-**Key Deliverables:** One policy pack end-to-end, versioned execution, conformance kit
-
-**[View UC3 Use Case Description →](../use-cases/uc3_energy_policy_as_code/README.md)**
+**[Read UC2 Use Case →](./uc2_regulatory_data_exchange/README.md)**  
 
 ---
 
-### UC4 — DER Visibility Pilot
-**Pilot Target:** February 2026 (8-week pilot)  
-**Participants:** 2–3 pilot DISCOMs + 1 SLDC  
-**Key Deliverables:** DER registry, consumer credentials, schedule exchange APIs
+### UC3 — Energy Policy as Code
+**Machine-Readable Policy Packs and Deterministic Execution**
 
-**[View UC4 Use Case Description →](../use-cases/uc4_der_visibility/README.md)**
+Converts policies and programmes into machine-readable, versioned rulebooks ("policy packs") that systems can consume consistently.
 
----
-
-### UC5 — Consumer Side Flexibility Pilot
-**Pilot Target:** March 2026 (6-week pilot)  
-**Participants:** 1 DISCOM + ~1,000 consumers + app/aggregator  
-**Key Deliverables:** Program catalogue, dispatch events, verification, settlement
-
-**[View UC5 Use Case Description →](../use-cases/uc5_consumer_side_flexibility/README.md)**
+**[Read UC3 Use Case →](./uc3_energy_policy_as_code/README.md)**  
 
 ---
 
-### UC6 — Digital Consumer Lifecycle Management Pilot
-**Pilot Target:** March 2026 (8-week pilot)  
-**Participants:** 1 pilot DISCOM  
-**Key Deliverables:** Energy Credential issuance, versioned linkage, lifecycle updates
+### UC4 — DER Visibility
+**Standardised Registry & Commercial Data Exchange**
 
-**[View UC6 Use Case Description →](../use-cases/uc6_digital_consumer_lifecycle/README.md)**
+Enables standardised registration, consumer-to-asset linkage, and commercial data exchange for grid-connected DERs.
+
+**[Read UC4 Use Case →](./uc4_der_visibility/README.md)**  
+
+---
+
+### UC5 — Consumer Side Flexibility
+**Standardised Program Catalogue, Dispatch, Verification & Settlement**
+
+Enables a standard, end-to-end workflow for consumer-side flexibility including enrolment, dispatch, verification, and settlement.
+
+**[Read UC5 Use Case →](./uc5_consumer_side_flexibility/README.md)**  
+
+---
+
+### UC6 — Digital Consumer Lifecycle Management
+**Grid-connected Prosumer Onboarding & Authoritative Linkage**
+
+Defines the end-to-end digital workflow to onboard and activate a grid-connected prosumer with verifiable linkage between identity, premise, service connection, metering, and consent.
+
+**[Read UC6 Use Case →](./uc6_digital_consumer_lifecycle/README.md)**  
 
 ---
 
 ## Structure
 
-Each implementation guide contains:
-- **Pilot Scope:** What's in scope and out of scope for the pilot
-- **Pilot Definition:** Participants, scale, duration, data strategy
-- **Success Metrics:** Quantitative and qualitative success criteria
-- **Implementation Timeline:** Week-by-week deliverables and owners
-- **Demo Plan:** Demo narrative and minimum artifacts
-- **Technical Integration Points:** System integrations required
-- **Draft Data Models and APIs:** Example schemas and API endpoints
-- **Risk Mitigation:** Risks and mitigation strategies
-- **Next Steps:** Post-pilot scale-up plans
+Each use case directory contains:
+- **Problem Statement:** Detailed description of the problem being addressed
+- **Description:** Overview of the use case and key outcomes
+- **Applicability of IES:** How IES addresses this use case
+- **Stakeholders:** Who is involved and their roles
+- **Key Performance Indicators:** How success is measured
+- **User Journeys:** Step-by-step workflows
+- **Architecture Overview:** Diagrams and technical context
+- **Data Models and Standards:** Entities, identifiers, and standards referenced
+- **Related Use Cases:** Connections to other IES use cases
 
----
-
-## Note on Legacy README Files
-
-The original README.md files in each implementation guide directory contain the full use case description combined with pilot details. New implementations should reference:
-1. **Use case description:** [../use-cases/](../use-cases/)
-2. **Pilot implementation:** PILOT.md files in this directory
 
 ---
 
 ## Related Directories
 
-- **[Use Cases](../use-cases/)** - Generalized use case descriptions
 - **[Architecture](../architecture/)** - Core IES architecture concepts and building blocks
