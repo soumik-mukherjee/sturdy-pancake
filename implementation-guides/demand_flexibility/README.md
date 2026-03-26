@@ -1,4 +1,4 @@
-# UC5 — Consumer Side Flexibility - Draft - To be finalized
+# Consumer Side Flexibility - Draft - To be finalized
 **Standardised Program Catalogue, Dispatch, Verification & Settlement**  
 **India Energy Stack (IES)**
 
@@ -20,7 +20,6 @@
 
 | Field | Value |
 |---|---|
-| **Use Case ID** | UC5 |
 | **Use Case Name** | Consumer Side Flexibility |
 | **Category** | Demand Response & Grid Services |
 | **Status** | Active |
@@ -154,9 +153,3 @@ IES provides the interoperability and trust primitives needed to make flexibilit
 - Consent management: DPDP Act 2023 compliant
 - Audit trail: Cryptographic receipts with trace IDs
 
----
-
-## Implementation Guide
-
-For pilot-specific implementation details, user journeys, timeline, and demo plan, see:  
-[UC5 Implementation Guide](../../implementation-guides/05_consumer_side_flexibility/PILOT.md)

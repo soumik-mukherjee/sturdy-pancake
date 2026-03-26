@@ -207,7 +207,7 @@ All data exchange — public or private — uses a standard outer structure.
 ```json
 {
   "@context": {
-    "ies": "https://ies.gov.in/vocab#",
+    "ies": "ies-url/vocab#",
     "schema": "https://schema.org/",
     "xsd": "http://www.w3.org/2001/XMLSchema#",
 

@@ -27,7 +27,7 @@ Public data is data containing no attributes with privacy or confidentiality imp
 - **Retrieval:** Once a catalog URL is resolved from DeDi, data is fetched directly from the custodian's endpoint. No central repository. Data stays at source; discovery is global.
 - **Trust:** Integrity via content hashes, issuer signatures, and version chains. Public registries hold issuer public keys for verification.
 
-Policy packs (from UC3), public disclosures (from UC2), and directory records all flow through this channel.
+Policy packs, public disclosures, and directory records all flow through this channel.
 
 ### Private Data Exchange
 
@@ -37,12 +37,12 @@ Private data is **access-controlled, consent-gated, and transacted via API-based
 
 **How it works:**
 
-- **API-Based Transactions:** IES defines an asynchronous request/callback protocol — a standard packet envelope with correlation IDs, immediate ACK/NACK, and async payload delivery via paired callbacks. This is the same pattern used in UC2 (search/on_search, confirm/on_confirm, etc.) and draws from established open-network transaction conventions. Data does not travel through the protocol packet; callbacks carry a **`payloadHash`** (sha256 digest for integrity verification) and a **`payloadUrl`** (time-limited, dynamically generated, authorization-enforced URL from which the requester fetches data directly from the custodian).
+- **API-Based Transactions:** IES defines an asynchronous request/callback protocol — a standard packet envelope with correlation IDs, immediate ACK/NACK, and async payload delivery via paired callbacks. This draws from established open-network transaction conventions (search/on_search, confirm/on_confirm, etc.). Data does not travel through the protocol packet; callbacks carry a **`payloadHash`** (sha256 digest for integrity verification) and a **`payloadUrl`** (time-limited, dynamically generated, authorization-enforced URL from which the requester fetches data directly from the custodian).
 - **Credential-Gated Access:** Energy credentials (W3C Verifiable Credentials) determine who can access what. Institutional data access is governed by role-based credentials (regulator role, auditor role, researcher role with purpose constraints).
 - **Consumer Data — Credential-Issuance-First:** Consumer personal data (consumption history, meter data, billing records, consumer profile) follows a distinct model. DISCOMs MUST issue these datasets as verifiable credentials delivered directly to the consumer — through their portal, app, DigiLocker, or equivalent interface — at regular intervals or on demand. An API endpoint for the same data is optional. DISCOMs that implement one MUST perform off-channel authentication of the consumer (OTP, app-based challenge, or equivalent) before releasing data; a credential reference alone is insufficient because credentials are bearer artefacts and do not prove the presenting party is the data subject.
 - **Brokered Exchange:** For data shared with third parties (researchers, policymakers, market analysts), IES inherits principles from the Decentralised Data Marketplace (DDM) framework: data remains at source, contributor retains control, access terms are codified, and transactions produce receipts. The custodian sets differential access terms by accessor class.
 
-Regulatory filings (from UC2), consumer data sharing, and restricted research access all flow through this channel.
+Regulatory filings, consumer data sharing, and restricted research access all flow through this channel.
 
 ### The Common Layer
 
@@ -89,7 +89,7 @@ IES defines schemas for its anchor use cases. Beyond these, the ecosystem may de
 
 ## Relationship to Existing Work
 
-The schemas developed for UC2 (Filing, Receipt, Disclosure, ValidationReport, Request) and UC3 (PolicyRecord, EffectivePolicyObject, TariffPlan, ToDOverlay, DynamicPriceSignal) are **preserved**. They become payload profiles within the unified data exchange envelope — different body types, same header and interaction grammar. The DDM thesis from NFH/Beckn informs the brokered exchange philosophy without making IES dependent on any single protocol implementation.
+The schemas developed for Regulatory Data Exchange (Filing, Receipt, Disclosure, ValidationReport, Request) and Energy Policy as Code (PolicyRecord, EffectivePolicyObject, TariffPlan, ToDOverlay, DynamicPriceSignal) are **preserved**. They become payload profiles within the unified data exchange envelope — different body types, same header and interaction grammar. The DDM thesis from NFH/Beckn informs the brokered exchange philosophy without making IES dependent on any single protocol implementation.
 
 ---
 

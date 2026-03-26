@@ -1,82 +1,56 @@
-# IES Implementation Guides (Pilot Scope)
+# IES Implementation Guides
 
-This directory contains **pilot-specific implementation guides** for the India Energy Stack (IES). Each implementation guide focuses on the pilot scope, timeline, participants, success metrics, and demo plans for a specific use case.
-
-For **generalized use case descriptions** (problem statements, user journeys, architecture), see the [Use Cases](../use-cases/) directory.
+This directory contains implementation guides for the India Energy Stack (IES). Each guide covers the problem statement, stakeholders, data models, interaction patterns, and API specifications for a specific energy sector domain.
 
 ---
 
-## Implementation Guides
+## Guides
 
-### UC2 — Energy Data Exchange Pilot
-**Pilot Target:** March 2026 (12-week implementation, 8-week operation)  
-**Participants:** 2–3 DISCOMs + 1 pilot SERC  
-**Key Deliverables:** Standardised schemas, validation gate, analytics interface, Regulatory GPT
+### Energy Data Exchange
+**Unified Public and Private Data Exchange Architecture**
 
-**[View UC2 Use Case Description →](../use-cases/uc2_regulatory_data_exchange/README.md)**
+Defines the unified architecture for data exchange across the power sector — covering both public data (policy packs, regulatory disclosures, DER registries, participant directories) and private data (regulatory filings, consumer data, brokered research access). Uses a common envelope, energy credentials, and an asynchronous request/callback protocol. Regulatory Data Exchange and Energy Policy as Code are both instances of this specification.
 
----
-
-### UC3 — Energy Policy as Code Pilot
-**Pilot Target:** March 2026 (6-week pilot)  
-**Participants:** 1 policy owner team + 2–3 DISCOMs  
-**Key Deliverables:** One policy pack end-to-end, versioned execution, conformance kit
-
-**[View UC3 Use Case Description →](../use-cases/uc3_energy_policy_as_code/README.md)**
+**[Read the Guide →](./data_exchange/)**
 
 ---
 
-### UC4 — DER Visibility Pilot
-**Pilot Target:** February 2026 (8-week pilot)  
-**Participants:** 2–3 pilot DISCOMs + 1 SLDC  
-**Key Deliverables:** DER registry, consumer credentials, schedule exchange APIs
+### DER Visibility
+**Standardised DER Registry, Telemetry Ingestion & Verified Asset-to-Grid Linkage**
 
-**[View UC4 Use Case Description →](../use-cases/uc4_der_visibility/README.md)**
+Establishes the standardised DER registry, MNRE M2M telemetry ingestion pipeline, and verified consumer-to-asset grid linkage for DISCOMs. Enables near-real-time generation visibility per transformer and feeder using inverter M2M data, underpinning scheduling, settlement, and flexibility programme participation.
 
----
-
-### UC5 — Consumer Side Flexibility Pilot
-**Pilot Target:** March 2026 (6-week pilot)  
-**Participants:** 1 DISCOM + ~1,000 consumers + app/aggregator  
-**Key Deliverables:** Program catalogue, dispatch events, verification, settlement
-
-**[View UC5 Use Case Description →](../use-cases/uc5_consumer_side_flexibility/README.md)**
+**[Read the Guide →](./der_visibility/)**
 
 ---
 
-### UC6 — Digital Consumer Lifecycle Management Pilot
-**Pilot Target:** March 2026 (8-week pilot)  
-**Participants:** 1 pilot DISCOM  
-**Key Deliverables:** Energy Credential issuance, versioned linkage, lifecycle updates
+### Consumer Side Flexibility
+**Standardised Program Catalogue, Dispatch, Verification & Settlement** *(Draft)*
 
-**[View UC6 Use Case Description →](../use-cases/uc6_digital_consumer_lifecycle/README.md)**
+Defines the end-to-end workflow for consumer-side demand response — programme discovery and publication, consumer and device enrolment with consent, dispatch event messaging, baseline and M&V, and settlement with an auditable evidence chain.
 
----
-
-## Structure
-
-Each implementation guide contains:
-- **Pilot Scope:** What's in scope and out of scope for the pilot
-- **Pilot Definition:** Participants, scale, duration, data strategy
-- **Success Metrics:** Quantitative and qualitative success criteria
-- **Implementation Timeline:** Week-by-week deliverables and owners
-- **Demo Plan:** Demo narrative and minimum artifacts
-- **Technical Integration Points:** System integrations required
-- **Draft Data Models and APIs:** Example schemas and API endpoints
-- **Risk Mitigation:** Risks and mitigation strategies
-- **Next Steps:** Post-pilot scale-up plans
+**[Read the Guide →](./demand_flexibility/)**
 
 ---
 
-## Note on Legacy README Files
+### P2P Energy Exchange
+**Intra-Discom and Inter-Discom Peer-to-Peer Energy Trading**
 
-The original README.md files in each implementation guide directory contain the full use case description combined with pilot details. New implementations should reference:
-1. **Use case description:** [../use-cases/](../use-cases/)
-2. **Pilot implementation:** PILOT.md files in this directory
+Specifications for peer-to-peer energy trading between prosumers within the same DISCOM (intra-discom) and across different DISCOMs (inter-discom).
+
+**[Read the Guide →](./p2p_energy_exchange/)**
+
+---
+
+### Energy Credentials — DigiLocker Integration
+**DISCOM Guide for Issuing Energy Credentials via DigiLocker**
+
+Implementation guide for DISCOMs to integrate with DigiLocker, enabling consumers to receive and share IES Energy Credentials (connection proof, generation profile, consumption profile) as verifiable digital documents.
+
+**[Read the Guide →](./energy_credentials/digilocker_integration_simplified.md)**
 
 ---
 
 ## Related Directories
 
-- **[Use Cases](../use-cases/)** - Generalized use case descriptions
-- **[Architecture](../architecture/)** - Core IES architecture concepts and building blocks
+- **[Architecture](../architecture/)** — Core IES architecture primitives and building blocks
