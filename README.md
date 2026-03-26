@@ -24,7 +24,7 @@ The [`implementation-guides/`](./implementation-guides/) directory contains use 
 |----------|-------------|
 | [Energy Data Exchange](./implementation-guides/data_exchange/) | Unified public and private data exchange — regulatory filings, policy packs, disclosures, and attested datasets |
 | [DER Visibility](./implementation-guides/der_visibility/) | Standardised DER registry, MNRE M2M telemetry ingestion, and verified asset-to-grid linkage for DISCOMs |
-| [Consumer Side Flexibility](./implementation-guides/demand_flexibility/) | End-to-end workflow for demand response — programme discovery, enrolment, dispatch, verification, and settlement |
+| [Demand Side Flexibility](./implementation-guides/demand_flexibility/) | End-to-end workflow for demand response — programme discovery, enrolment, dispatch, verification, and settlement |
 | [P2P Energy Exchange](./implementation-guides/p2p_energy_exchange/) | Intra-discom and inter-discom peer-to-peer energy trading specifications |
 | [Energy Credentials](./implementation-guides/energy_credentials/) | DISCOM integration guide for issuing and sharing energy credentials via DigiLocker |
 
