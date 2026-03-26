@@ -10,9 +10,7 @@
 - [Applicability of IES](#applicability-of-ies)
 - [Stakeholders](#stakeholders)
 - [Key Performance Indicators](#key-performance-indicators)
-- [Architecture Overview](#architecture-overview)
 - [Data Models and Standards](#data-models-and-standards)
-- [Implementation Guide](#implementation-guide)
 
 ---
 
