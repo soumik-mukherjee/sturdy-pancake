@@ -1,72 +1,56 @@
-# IES Use Cases
+# IES Implementation Guides
 
-This directory contains **generalized use case descriptions** for the India Energy Stack (IES). Each use case describes the problem statement, description, stakeholders, user journeys, and architecture overview independent of any specific pilot implementation.
-
----
-
-## Use Cases
-
-### UC2 — Regulatory Data Exchange
-**Standardised Submissions & Analytics Copilot**
-
-Enables consistent, trustworthy, and timely submission of operational, commercial, and compliance datasets from DISCOMs to regulators (SERC/CERC).
-
-**[Read UC2 Use Case →](./uc2_regulatory_data_exchange/README.md)**  
+This directory contains implementation guides for the India Energy Stack (IES). Each guide covers the problem statement, stakeholders, data models, interaction patterns, and API specifications for a specific energy sector domain.
 
 ---
 
-### UC3 — Energy Policy as Code
-**Machine-Readable Policy Packs and Deterministic Execution**
+## Guides
 
-Converts policies and programmes into machine-readable, versioned rulebooks ("policy packs") that systems can consume consistently.
+### Energy Data Exchange
+**Unified Public and Private Data Exchange Architecture**
 
-**[Read UC3 Use Case →](./uc3_energy_policy_as_code/README.md)**  
+Defines the unified architecture for data exchange across the power sector — covering both public data (policy packs, regulatory disclosures, DER registries, participant directories) and private data (regulatory filings, consumer data, brokered research access). Uses a common envelope, energy credentials, and an asynchronous request/callback protocol. Regulatory Data Exchange and Energy Policy as Code are both instances of this specification.
 
----
-
-### UC4 — DER Visibility
-**Standardised Registry & Commercial Data Exchange**
-
-Enables standardised registration, consumer-to-asset linkage, and commercial data exchange for grid-connected DERs.
-
-**[Read UC4 Use Case →](./uc4_der_visibility/README.md)**  
+**[Read the Guide →](./data_exchange/)**
 
 ---
 
-### UC5 — Consumer Side Flexibility
-**Standardised Program Catalogue, Dispatch, Verification & Settlement**
+### DER Visibility
+**Standardised DER Registry, Telemetry Ingestion & Verified Asset-to-Grid Linkage**
 
-Enables a standard, end-to-end workflow for consumer-side flexibility including enrolment, dispatch, verification, and settlement.
+Establishes the standardised DER registry, MNRE M2M telemetry ingestion pipeline, and verified consumer-to-asset grid linkage for DISCOMs. Enables near-real-time generation visibility per transformer and feeder using inverter M2M data, underpinning scheduling, settlement, and flexibility programme participation.
 
-**[Read UC5 Use Case →](./uc5_consumer_side_flexibility/README.md)**  
-
----
-
-### UC6 — Digital Consumer Lifecycle Management
-**Grid-connected Prosumer Onboarding & Authoritative Linkage**
-
-Defines the end-to-end digital workflow to onboard and activate a grid-connected prosumer with verifiable linkage between identity, premise, service connection, metering, and consent.
-
-**[Read UC6 Use Case →](./uc6_digital_consumer_lifecycle/README.md)**  
+**[Read the Guide →](./der_visibility/)**
 
 ---
 
-## Structure
+### Consumer Side Flexibility
+**Standardised Program Catalogue, Dispatch, Verification & Settlement** *(Draft)*
 
-Each use case directory contains:
-- **Problem Statement:** Detailed description of the problem being addressed
-- **Description:** Overview of the use case and key outcomes
-- **Applicability of IES:** How IES addresses this use case
-- **Stakeholders:** Who is involved and their roles
-- **Key Performance Indicators:** How success is measured
-- **User Journeys:** Step-by-step workflows
-- **Architecture Overview:** Diagrams and technical context
-- **Data Models and Standards:** Entities, identifiers, and standards referenced
-- **Related Use Cases:** Connections to other IES use cases
+Defines the end-to-end workflow for consumer-side demand response — programme discovery and publication, consumer and device enrolment with consent, dispatch event messaging, baseline and M&V, and settlement with an auditable evidence chain.
 
+**[Read the Guide →](./demand_flexibility/)**
+
+---
+
+### P2P Energy Exchange
+**Intra-Discom and Inter-Discom Peer-to-Peer Energy Trading**
+
+Specifications for peer-to-peer energy trading between prosumers within the same DISCOM (intra-discom) and across different DISCOMs (inter-discom).
+
+**[Read the Guide →](./p2p_energy_exchange/)**
+
+---
+
+### Energy Credentials — DigiLocker Integration
+**DISCOM Guide for Issuing Energy Credentials via DigiLocker**
+
+Implementation guide for DISCOMs to integrate with DigiLocker, enabling consumers to receive and share IES Energy Credentials (connection proof, generation profile, consumption profile) as verifiable digital documents.
+
+**[Read the Guide →](./energy_credentials/digilocker_integration_simplified.md)**
 
 ---
 
 ## Related Directories
 
-- **[Architecture](../architecture/)** - Core IES architecture concepts and building blocks
+- **[Architecture](../architecture/)** — Core IES architecture primitives and building blocks

@@ -1,4 +1,4 @@
-# UC5 — Consumer Side Flexibility - Draft - To be finalized
+# Consumer Side Flexibility - Draft - To be finalized
 **Standardised Program Catalogue, Dispatch, Verification & Settlement**  
 **India Energy Stack (IES)**
 
@@ -20,7 +20,6 @@
 
 | Field | Value |
 |---|---|
-| **Use Case ID** | UC5 |
 | **Use Case Name** | Consumer Side Flexibility |
 | **Category** | Demand Response & Grid Services |
 | **Status** | Active |

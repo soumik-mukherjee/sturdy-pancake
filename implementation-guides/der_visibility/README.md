@@ -1,4 +1,4 @@
-# UC4 — DER Visibility
+# DER Visibility
 **Standardised DER Registry, Telemetry Ingestion & Verified Asset-to-Grid Linkage**
 **India Energy Stack (IES)**
 
@@ -8,7 +8,6 @@
 
 | Field | Value |
 |---|---|
-| **Use Case ID** | UC4 |
 | **Use Case Name** | DER Visibility |
 | **Category** | Grid Operations & Planning |
 | **Outcome Theme** | Real-time DER generation visibility, verified asset-to-grid linkage, and distribution-level operational intelligence |
@@ -53,19 +52,19 @@ The Ministry of New and Renewable Energy (MNRE) mandates that all new grid-conne
 - **The data already flows.** M2M-compliant inverters are already transmitting to MNRE national servers.
 - **DISCOMs cannot access it.** There is no standard API, no DISCOM-level ingestion point, and no format specification for DISCOMs to consume this data for their own operational needs.
 
-UC4 bridges this gap. It does not replace the MNRE M2M mandate or its national-level data collection. Instead, UC4 defines:
+This guide bridges this gap. It does not replace the MNRE M2M mandate or its national-level data collection. Instead, IES DER Visibility defines:
 1. **A standard DISCOM-level telemetry ingestion API** — so DISCOMs can receive and validate the same inverter M2M data
 2. **A canonical telemetry schema** (`ies:TelemetryPayload`) — so the data arrives in a consistent, machine-verifiable format regardless of inverter manufacturer or M2M protocol
 3. **An aggregation layer** — so individual inverter data is rolled up per transformer, feeder, and substation for operational use
 4. **A verified linkage** — connecting each M2M data stream to a specific consumer, premise, connection, and DER installation via the registry and Consumer Energy Credential
 
-The MNRE M2M mandate provides the **data source**. UC4 provides the **DISCOM-level consumption standard**.
+The MNRE M2M mandate provides the **data source**. IES provides the **DISCOM-level consumption standard**.
 
 ---
 
-## UC4 in One Sentence
+## In One Sentence
 
-UC4 establishes a **standardised DER registry, telemetry ingestion pipeline, and verified asset-to-grid linkage** so DISCOMs can see what distributed energy resources are producing or consuming — per transformer, per feeder, near-real-time — using inverter M2M data as the generation data source where no dedicated meter exists.
+This use case establishes a **standardised DER registry, telemetry ingestion pipeline, and verified asset-to-grid linkage** so DISCOMs can see what distributed energy resources are producing or consuming — per transformer, per feeder, near-real-time — using inverter M2M data as the generation data source where no dedicated meter exists.
 
 ---
 
@@ -145,7 +144,7 @@ erDiagram
 ```
 
 **Why inverter M2M data as the generation source:**
-Where no dedicated generation meter exists (90%+ of rooftop solar below 20 kW), the inverter's own telemetry — generation, export, voltage, power factor — is the only available near-real-time data source. Thanks to the MNRE M2M mandate, this data is already being produced by compliant inverters across PM Surya Ghar installations. UC4 treats inverter M2M data as the generation proxy, validated against billing-cycle net meter reads where available. The M2M data stream from each inverter is linked to the DER registry via the device's `m2m_id` (the MNRE-assigned M2M identifier), closing the loop from data source to registered asset.
+Where no dedicated generation meter exists (90%+ of rooftop solar below 20 kW), the inverter's own telemetry — generation, export, voltage, power factor — is the only available near-real-time data source. Thanks to the MNRE M2M mandate, this data is already being produced by compliant inverters across PM Surya Ghar installations. This use case treats inverter M2M data as the generation proxy, validated against billing-cycle net meter reads where available. The M2M data stream from each inverter is linked to the DER registry via the device's `m2m_id` (the MNRE-assigned M2M identifier), closing the loop from data source to registered asset.
 
 ### Consumer Energy Credential Lifecycle
 
@@ -178,7 +177,7 @@ sequenceDiagram
 
 DISCOMs issue individual W3C Verifiable Credentials (VCs) to consumers — UtilityCustomerCredential, ConsumptionProfileCredential, GenerationProfileCredential, StorageProfileCredential, and UtilityProgramEnrollmentCredential. These VCs are consumer-facing identity claims issued and revoked by the DISCOM using any W3C VC-compliant issuance service.
 
-The `ies:ConsumerEnergyCredential` is not a replacement for these VCs. It is a **linkage record** maintained in the UC4 registry that:
+The `ies:ConsumerEnergyCredential` is not a replacement for these VCs. It is a **linkage record** maintained in the DER registry that:
 1. References the underlying VCs by their identifiers
 2. Connects them to a specific DER installation and grid connection point
 3. Adds IES-level consent and attestation for programme participation
@@ -192,15 +191,15 @@ The **attested Registry Entry** + **Consumer Energy Credential (with VC referenc
 
 ## See → Signal → Settle
 
-UC4's value chain follows three stages. Each stage requires the one before it:
+The value chain follows three stages. Each stage requires the one before it:
 
 | Stage | What it means | What it enables |
 |---|---|---|
-| **See** | Actual generation and EV load, near-real-time, per DT/feeder. MNRE-mandated inverter M2M data as the primary source, ingested via standardised UC4 telemetry APIs. Verified asset-to-grid linkage via registry + credentials. | Operational awareness: which DTs are overloaded, where is reverse power flow occurring, what is the actual DER contribution per feeder. |
+| **See** | Actual generation and EV load, near-real-time, per DT/feeder. MNRE-mandated inverter M2M data as the primary source, ingested via standardised IES telemetry APIs. Verified asset-to-grid linkage via registry + credentials. | Operational awareness: which DTs are overloaded, where is reverse power flow occurring, what is the actual DER contribution per feeder. |
 | **Signal** | Enabled by visibility. DISCOMs design load management programs, ToD signals, export curtailment signals, flexibility procurement signals. | Demand response, DER participation in flexibility markets, proactive DT protection, better scheduling accuracy. |
 | **Settle** | Enabled by visibility. Energy exchanges measured and verified within the month. Net metering credits, group net metering, peer-to-peer settlement, DSM accounting. | Faster settlement cycles, fewer disputes, regulatory reporting with verifiable data. |
 
-**IES UC4 focuses on the "See" layer** — the registry, telemetry ingestion, and verified linkage that make Signal and Settle possible. UC4 visibility data feeds into schedule preparation and settlement, but the schedule exchange protocol itself is defined separately.
+**IES focuses on the "See" layer** — the registry, telemetry ingestion, and verified linkage that make Signal and Settle possible. DER Visibility data feeds into schedule preparation and settlement, but the schedule exchange protocol itself is defined separately.
 
 ### Telemetry Data Flow (MNRE M2M → DISCOM → Dashboard)
 
@@ -313,8 +312,8 @@ sequenceDiagram
 - SLDC operational decisions and dispatch algorithms
 - Specific inverter hardware mandates or M2M protocol selection
 - Replacing DISCOM solar portals or MNRE national M2M servers
-- **M2M source adapters:** the bridge from MNRE's MQTT-based M2M data streams (or inverter cloud APIs) to the IES HTTP POST telemetry API is a TSP-built integration, not an IES specification. UC4 defines the canonical *output* format; source-side adapters are implementation-specific.
-- **VC issuance infrastructure:** the choice of W3C VC issuance service, DID method, and revocation registry platform is a DISCOM implementation decision, not an IES specification. UC4 defines conformance requirements for interoperability, not vendor selection.
+- **M2M source adapters:** the bridge from MNRE's MQTT-based M2M data streams (or inverter cloud APIs) to the IES HTTP POST telemetry API is a TSP-built integration, not an IES specification. IES defines the canonical *output* format; source-side adapters are implementation-specific.
+- **VC issuance infrastructure:** the choice of W3C VC issuance service, DID method, and revocation registry platform is a DISCOM implementation decision, not an IES specification. IES defines conformance requirements for interoperability, not vendor selection.
 
 ---
 
@@ -351,16 +350,16 @@ sequenceDiagram
 ## Architecture Diagrams
 
 ### Actors and Connections
-![UC4 Actors Diagram](../../implementation-guides/04_der_visibility/images/uc4-actors.svg)
+![DER Visibility Actors Diagram](../../implementation-guides/04_der_visibility/images/uc4-actors.svg)
 
 ### Sequence Flow
-![UC4 Sequence Flow](../../implementation-guides/04_der_visibility/images/uc4-sequence-flow.svg)
+![DER Visibility Sequence Flow](../../implementation-guides/04_der_visibility/images/uc4-sequence-flow.svg)
 
 ---
 
 ## Exchange Pattern
 
-All UC4 interactions follow an **asynchronous request / ACK / callback** pattern (same as UC2):
+All interactions follow an **asynchronous request / ACK / callback** pattern:
 
 1. The initiating party sends a request message and receives an **immediate ACK** (transport-level confirmation of receipt).
 2. The responding party processes the request and delivers the **business response** asynchronously via a callback.
@@ -370,7 +369,7 @@ This pattern is transport-agnostic. The reference implementation uses HTTP POST 
 
 ### Standard Message Envelope
 
-Every UC4 message uses the standard IES outer wrapper:
+Every message uses the standard IES outer wrapper:
 
 ```json
 {
@@ -436,7 +435,7 @@ On format or routing failure, replace `"ACK"` with `"NACK"` and include an `"err
 
 ### Actions
 
-| Action | Callback | UC4 intent |
+| Action | Callback | Intent |
 |---|---|---|
 | `register` | `on_register` | Submit a DER installation for registry entry creation |
 | `update` | `on_update` | Update DER details, status, or device information |
@@ -449,9 +448,9 @@ On format or routing failure, replace `"ACK"` with `"NACK"` and include an `"err
 
 ## IES Vocabulary (`@context`)
 
-UC4 uses a compact IES-native JSON-LD vocabulary hosted at `https://ies.gov.in/vocab/uc4/v1`. Implementations may reference it by URL or inline it.
+This use case uses a compact IES-native JSON-LD vocabulary hosted at `https://ies.gov.in/vocab/uc4/v1`. Implementations may reference it by URL or inline it.
 
-> **Naming convention:** UC4 field names use `snake_case` throughout (matching the telemetry and registry domain). All vocabulary terms match the field names used in the primitive schemas exactly. DISCOM-issued W3C VCs use `camelCase` per their own JSON-LD contexts. The VC field mapping section below provides the canonical equivalences.
+> **Naming convention:** Field names use `snake_case` throughout (matching the telemetry and registry domain). All vocabulary terms match the field names used in the primitive schemas exactly. DISCOM-issued W3C VCs use `camelCase` per their own JSON-LD contexts. The VC field mapping section below provides the canonical equivalences.
 
 > **`from` / `to` typing:** These fields are typed as `xsd:date` in the vocabulary. When a primitive requires dateTime precision (e.g., telemetry periods), the schema specifies `dateTime (ISO 8601)` and implementations should treat the value accordingly. The vocabulary type is the default; schema-level overrides take precedence.
 
@@ -518,25 +517,25 @@ UC4 uses a compact IES-native JSON-LD vocabulary hosted at `https://ies.gov.in/v
 ### VC Field Mapping
 <!-- EDIT 3: VC type mapping added -->
 
-UC4 registry primitives use `snake_case`. DISCOM-issued W3C VCs use `camelCase`. The following table provides the canonical field equivalences for cross-referencing between the two layers. Implementations performing cross-validation (e.g., confirming that a VC's stated capacity matches the registry entry) use this mapping.
+Registry primitives use `snake_case`. DISCOM-issued W3C VCs use `camelCase`. The following table provides the canonical field equivalences for cross-referencing between the two layers. Implementations performing cross-validation (e.g., confirming that a VC's stated capacity matches the registry entry) use this mapping.
 
-| UC4 Registry Field (snake_case) | W3C VC Field (camelCase) | VC Type(s) | Notes |
+| Registry Field (snake_case) | W3C VC Field (camelCase) | VC Type(s) | Notes |
 |---|---|---|---|
 | `capacity_kw` | `capacityKW` | GenerationProfileCredential | Installed DC capacity |
-| `consumer` (actor ID) | `consumerNumber` | All VCs | UC4 uses IES actor URN; VCs use DISCOM consumer number. Cross-ref via registry lookup. |
+| `consumer` (actor ID) | `consumerNumber` | All VCs | IES uses actor URN; VCs use DISCOM consumer number. Cross-ref via registry lookup. |
 | `connection_type` | `connectionType` | ConsumptionProfileCredential | `single_phase` ↔ `Single-phase`; normalize on ingest |
 | `sanctioned_load_kw` | `sanctionedLoadKW` | ConsumptionProfileCredential | Same semantics, different casing |
 | `meter` (meter_id) | `meterNumber` | UtilityCustomerCredential, GenerationProfileCredential, StorageProfileCredential | Primary cross-reference key |
 | `manufacturer` | `manufacturer` | GenerationProfileCredential | Identical |
-| `model` | `modelNumber` | GenerationProfileCredential | `model` (UC4) ↔ `modelNumber` (VC) |
+| `model` | `modelNumber` | GenerationProfileCredential | `model` (registry) ↔ `modelNumber` (VC) |
 | `rated_capacity_kw` | `capacityKW` | GenerationProfileCredential | Same value, different field name |
-| `storageCapacityKWh` (not in UC4 registry) | `storageCapacityKWh` | StorageProfileCredential | Carried in VC only; UC4 registry has `rated_capacity_kw` on the DERDevice |
-| `powerRatingKW` (not in UC4 registry) | `powerRatingKW` | StorageProfileCredential | Carried in VC only |
-| N/A | `premisesType` | ConsumptionProfileCredential | VC-only field; not replicated in UC4 registry |
-| N/A | `tariffCategoryCode` | ConsumptionProfileCredential | VC-only field; not replicated in UC4 registry |
-| N/A | `programName`, `programCode` | UtilityProgramEnrollmentCredential | VC-only field; UC4 does not track programme enrollment |
+| `storageCapacityKWh` (not in registry) | `storageCapacityKWh` | StorageProfileCredential | Carried in VC only; registry has `rated_capacity_kw` on the DERDevice |
+| `powerRatingKW` (not in registry) | `powerRatingKW` | StorageProfileCredential | Carried in VC only |
+| N/A | `premisesType` | ConsumptionProfileCredential | VC-only field; not replicated in registry |
+| N/A | `tariffCategoryCode` | ConsumptionProfileCredential | VC-only field; not replicated in registry |
+| N/A | `programName`, `programCode` | UtilityProgramEnrollmentCredential | VC-only field; not tracked in registry |
 
-> **Design principle:** Fields that describe the consumer's identity, tariff, and programme participation live in the VCs. Fields that describe the physical grid topology (DT, feeder, substation) and device telemetry linkage live in the UC4 registry. The `ies:ConsumerEnergyCredential` bridges the two by referencing VC identifiers and associating them with a registry entry.
+> **Design principle:** Fields that describe the consumer's identity, tariff, and programme participation live in the VCs. Fields that describe the physical grid topology (DT, feeder, substation) and device telemetry linkage live in the DER registry. The `ies:ConsumerEnergyCredential` bridges the two by referencing VC identifiers and associating them with a registry entry.
 
 ---
 
@@ -913,7 +912,7 @@ Each primitive is a JSON-LD typed object that appears inside `message` in the st
 
 ### Schedule Integration
 
-> UC4 visibility data (telemetry + aggregation) feeds into DISCOM schedule preparation for SLDC. The schedule exchange protocol itself — including day-ahead submissions, revisions, counter-schedules, and reconciliation — is defined separately. UC4's contribution to scheduling is providing accurate, near-real-time DER generation data that improves forecast quality.
+> DER Visibility data (telemetry + aggregation) feeds into DISCOM schedule preparation for SLDC. The schedule exchange protocol itself — including day-ahead submissions, revisions, counter-schedules, and reconciliation — is defined separately. DER Visibility's contribution to scheduling is providing accurate, near-real-time DER generation data that improves forecast quality.
 
 ---
 
@@ -984,7 +983,7 @@ Each primitive is a JSON-LD typed object that appears inside `message` in the st
 
 ## End-to-End Interaction Examples
 
-Four journeys illustrating the full UC4 flow:
+Four journeys illustrating the full DER Visibility flow:
 
 ---
 
@@ -1230,7 +1229,7 @@ The aggregator can now enroll the prosumer with confidence that: (a) the DER ins
 
 ## HTTP API Surface
 
-The UC4 interaction pattern maps to HTTP endpoints as follows. These are **illustrative reference paths**; implementations may vary.
+The interaction pattern maps to HTTP endpoints as follows. These are **illustrative reference paths**; implementations may vary.
 
 ### Well-known discovery
 
@@ -1319,7 +1318,7 @@ One DISCOM. One or two feeders. 25–30 loggers. Live dashboard. That is the suc
 | Capability | What it provides |
 |---|---|
 | **Actor Registry** | Canonical IES actor IDs for all pilot participants. Public key directory for signature verification. |
-| **Schema Validator** | Validates inbound DER registration and telemetry payloads against UC4 JSON schemas. Returns structured error codes on failure. |
+| **Schema Validator** | Validates inbound DER registration and telemetry payloads against IES JSON schemas. Returns structured error codes on failure. |
 | **Test Vectors** | Sample `ies:DERInstallation` + `ies:TelemetryPayload` + `ies:AggregatedDERView` + `ies:ConsumerEnergyCredential` (with VC references) for TSPs to validate their adapter implementations. |
 | **Aggregation Engine (reference implementation)** | Computes `ies:AggregatedDERView` from ingested telemetry — per DT, per feeder, per substation. Powers the dashboard queries. In production, DISCOMs/TSPs operate their own aggregation; the sandbox engine demonstrates the canonical computation and serves as a conformance reference. |
 | **Telemetry Store** | Persists validated telemetry payloads, indexed by installation, device, DT, and feeder. Supports time-range queries. |
@@ -1362,7 +1361,7 @@ The pilot data requirements follow four phases (from IES Data Requirements):
 
 ## Decentralization Position
 
-UC4 does not require a centralized DER database. A federated approach is achieved via:
+This use case does not require a centralized DER database. A federated approach is achieved via:
 
 - Utilities maintain their own DER registries and systems of record
 - Canonical schemas ensure data is comparable without copying it to a central store
@@ -1381,7 +1380,7 @@ Internationally, three models exist:
 - **Aggregator-mediated** (US, FERC Order 2222) — the aggregator knows which utility territory a DER is in (via the interconnection agreement) and registers directly with the RTO/ISO.
 - **Decentralized identity** (Energy Web Foundation) — assets and consumers hold DIDs; verifiers check credentials without querying a central registry.
 
-UC4's approach for the pilot is **aggregator-mediated**: the aggregator knows the DISCOM (from the consumer's premise/connection) and queries that DISCOM's `/.well-known/ies/uc4` endpoint. For multi-DISCOM scenarios beyond the pilot, a **lightweight registry-of-registries** (listing DISCOM endpoints by jurisdiction) may be needed. This is an open design question for post-pilot governance — not a protocol-level requirement.
+The approach for the pilot is **aggregator-mediated**: the aggregator knows the DISCOM (from the consumer's premise/connection) and queries that DISCOM's `/.well-known/ies/uc4` endpoint. For multi-DISCOM scenarios beyond the pilot, a **lightweight registry-of-registries** (listing DISCOM endpoints by jurisdiction) may be needed. This is an open design question for post-pilot governance — not a protocol-level requirement.
 
 ---
 
@@ -1389,7 +1388,7 @@ UC4's approach for the pilot is **aggregator-mediated**: the aggregator knows th
 
 - **IDs (`@id`)**: use URNs that are stable and globally unique. The recommended format is `urn:ies:uc4:{type}:{identifier}`. JSON-LD treats `@id` as a node identifier, enabling referencing without copying content.
 - **Telemetry hashing**: compute the hash over the **canonical JSON** of the `readings` array only (not the full TelemetryPayload object). This enables audit verification of individual telemetry submissions.
-- **MNRE M2M data as generation proxy**: where no dedicated generation meter exists, MNRE-mandated inverter M2M data serves as the generation data source. Each telemetry stream is linked to a registered device via the MNRE-assigned `m2m_id`. Validation against billing-cycle net meter reads provides cross-checks. UC4 does not replace the MNRE M2M mandate — it provides the DISCOM-level consumption standard for the data that the mandate produces.
+- **MNRE M2M data as generation proxy**: where no dedicated generation meter exists, MNRE-mandated inverter M2M data serves as the generation data source. Each telemetry stream is linked to a registered device via the MNRE-assigned `m2m_id`. Validation against billing-cycle net meter reads provides cross-checks. IES does not replace the MNRE M2M mandate — it provides the DISCOM-level consumption standard for the data that the mandate produces.
 - **MNRE M2M protocol stack (for TSP reference)**: the MNRE RMS guidelines specify MQTT (per IEC 20922) as the transport protocol, JSON message format, AES-256 over TLS/SSL encryption, M2M SIM-based connectivity (4G LTE Cat 1 or Wi-Fi), and Modbus/DLMS for local inverter polling. Default reporting interval is 5 minutes. TSPs building the Telemetry Ingester must bridge from this MQTT-based data stream to the IES HTTP POST API (`/uc4/v1/telemetry`). The bridge is TSP-built, not IES-specified.
 - **Pilot telemetry parameters**: the pilot uses **15-minute aggregation granularity** (matching Indian grid scheduling blocks), with M2M data arriving from loggers at **5-minute intervals**. Near-real-time for pilot purposes means data available for dashboard display within **5 minutes** of the M2M push.
 - **Privacy**: consumer data (identity, premise, location) is anonymizable in aggregated views. All personal data handling must comply with the DPDP Act 2023. Consent is captured in the Consumer Energy Credential.
@@ -1399,23 +1398,23 @@ UC4's approach for the pilot is **aggregator-mediated**: the aggregator knows th
 
 <!-- EDIT 2: Credential status method — platform-agnostic -->
 
-- **Credential status method (VC revocation):** UC4 is agnostic to the credential status mechanism used in underlying W3C VCs. DISCOMs may use `StatusList2021`, `RevocationList2020`, or any W3C VC-compatible status method for their issued VCs. The `credentialStatus` field in each VC must contain a publicly resolvable URL that returns a machine-readable revocation status — but the choice of registry platform, hosting infrastructure, and status list format is entirely a DISCOM implementation decision. UC4's `/uc4/v1/verify` endpoint checks revocation by resolving the `credentialStatus.id` URL in each referenced VC and reporting the result in `source_credential_checks`. **UC4 does not depend on any specific revocation registry platform.** A DISCOM hosting their own status list at their domain works. A DISCOM using a third-party registry works. The only requirement is that the URL resolves and returns a standards-compliant status response.
+- **Credential status method (VC revocation):** IES is agnostic to the credential status mechanism used in underlying W3C VCs. DISCOMs may use `StatusList2021`, `RevocationList2020`, or any W3C VC-compatible status method for their issued VCs. The `credentialStatus` field in each VC must contain a publicly resolvable URL that returns a machine-readable revocation status — but the choice of registry platform, hosting infrastructure, and status list format is entirely a DISCOM implementation decision. The `/uc4/v1/verify` endpoint checks revocation by resolving the `credentialStatus.id` URL in each referenced VC and reporting the result in `source_credential_checks`. **IES does not depend on any specific revocation registry platform.** A DISCOM hosting their own status list at their domain works. A DISCOM using a third-party registry works. The only requirement is that the URL resolves and returns a standards-compliant status response.
 
-- **VC issuance infrastructure independence:** UC4 does not prescribe the VC issuance service, DID method, or credential delivery mechanism used by DISCOMs. The only conformance requirements are: (a) issued VCs must be valid W3C Verifiable Credentials with JSON-LD contexts, (b) the `credentialStatus` URL must be publicly resolvable, (c) the VC identifier (`id` field) must be a globally unique URN that can be referenced in `source_credentials`. DISCOMs may use `did:web`, `did:key`, or any other DID method for issuer identity. The choice of issuance platform, key management, and credential delivery (portal download, email, DigiLocker, etc.) is outside UC4 scope.
+- **VC issuance infrastructure independence:** IES does not prescribe the VC issuance service, DID method, or credential delivery mechanism used by DISCOMs. The only conformance requirements are: (a) issued VCs must be valid W3C Verifiable Credentials with JSON-LD contexts, (b) the `credentialStatus` URL must be publicly resolvable, (c) the VC identifier (`id` field) must be a globally unique URN that can be referenced in `source_credentials`. DISCOMs may use `did:web`, `did:key`, or any other DID method for issuer identity. The choice of issuance platform, key management, and credential delivery (portal download, email, DigiLocker, etc.) is outside IES scope.
 
 ---
 
-## What UC4 Does NOT Do
+## What This Guide Does NOT Do
 
 - Replace DISCOM solar portals or internal installation workflows
 - Build or operate real-time SCADA, dispatch, or AGC systems
 - Mandate specific inverter hardware or M2M communication protocols
-- Replace MNRE national M2M servers or their data collection mandate (UC4 complements the MNRE M2M mandate by providing the DISCOM-level consumption layer)
+- Replace MNRE national M2M servers or their data collection mandate (IES complements the MNRE M2M mandate by providing the DISCOM-level consumption layer)
 - Define DSM calculation methodologies or dispute resolution procedures
 - Mandate centralized storage, ledger, or repository for DER data
 - Prescribe SLDC operational decisions or dispatch algorithms
 - Define inverter firmware requirements or installer certification programs
-- **Mandate a specific VC issuance platform, revocation registry, or DID infrastructure** — UC4 defines conformance requirements for interoperability, not vendor or platform selection
+- **Mandate a specific VC issuance platform, revocation registry, or DID infrastructure** — IES defines conformance requirements for interoperability, not vendor or platform selection
 
 ---
 
@@ -1431,13 +1430,13 @@ UC4's approach for the pilot is **aggregator-mediated**: the aggregator knows th
 
 ### International Precedents
 
-- **AEMO DER Register (Australia)** — three-level hierarchy (Installation → AC Connection → Device) adopted as UC4's data model structure
+- **AEMO DER Register (Australia)** — three-level hierarchy (Installation → AC Connection → Device) adopted as the DER Visibility data model structure
 - **UK Demand Flexibility Service** — credential-based enrolment model for DER flexibility programmes; informs ConsumerEnergyCredential design
-- **Germany Marktstammdatenregister (MaStR)** — mandatory national DER registration with unique identifiers; validates UC4's approach to persistent URN-based IDs
+- **Germany Marktstammdatenregister (MaStR)** — mandatory national DER registration with unique identifiers; validates IES's approach to persistent URN-based IDs
 
 ---
 
 ## Implementation Guide
 
 For pilot-specific implementation details, user journeys, timeline, and demo plan, see:
-[UC4 Implementation Guide](../../implementation-guides/04_der_visibility/PILOT.md)
+[DER Visibility Implementation Guide](../../implementation-guides/04_der_visibility/PILOT.md)
