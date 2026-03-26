@@ -1,4 +1,4 @@
-# Consumer Side Flexibility - Draft - To be finalized
+# Demand Flexibility - Draft - To be finalized
 **Standardised Program Catalogue, Dispatch, Verification & Settlement**  
 **India Energy Stack (IES)**
 
