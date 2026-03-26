@@ -135,8 +135,6 @@ sequenceDiagram
 1. **`payloadHash`** — the sha256 digest of the dataset, bound to the contract terms, so the requester can verify integrity against what was agreed.
 2. **`payloadUrl`** — a time-limited, dynamically generated, unpredictable URL from which the requester fetches the dataset directly from the custodian's endpoint.
 
-The `payloadUrl` MUST NOT be publicly accessible. The custodian MUST enforce authorization at the download endpoint — for example, by requiring the requester to present the `transaction_id` or a derived credential. This prevents data access by any party that scrapes or guesses the URL.
-
 **Access control:** Energy credentials (W3C Verifiable Credentials) gate every interaction. Institutional access is governed by role-based credentials with purpose constraints.
 
 **Consumer data access:** Consumer personal data (consumption history, meter data, billing records, consumer profile) follows a **credential-issuance-first** model. DISCOMs MUST issue these datasets as verifiable credentials delivered directly to the consumer — through their portal, app, DigiLocker push, or equivalent interface — at regular intervals (e.g., aligned to billing cycle) or on consumer demand. An API endpoint for the same data is **optional**; DISCOMs that choose to implement one (e.g., to support a third-party app ecosystem) MUST perform **off-channel authentication** of the consumer before releasing data. A credential reference alone is insufficient to authorise release: credentials are bearer artefacts and do not prove the presenting party is the data subject. Acceptable off-channel mechanisms include OTP, app-based challenge, or equivalent. If a DISCOM implements the API path, the request MUST also include a `consentRef` pointing to a valid, unexpired `ies:ConsentArtefact` specifying: what data, with whom, for what purpose, for how long, and revocation mechanism.
@@ -573,20 +571,5 @@ A conformance kit (validator + test vectors + reference payloads) will be publis
 
 IES defines schemas for its anchor use cases (regulatory filings, meter data, policy packs, disclosures, consumer credentials). Beyond these, **the ecosystem may define and publish additional schemas** without requiring IES approval. Any schema used in an IES-based integration MUST be **openly published** — closed or proprietary schemas are not permitted for integrations that other parties depend on. Ecosystem-contributed schemas should be registered in the IES schema registry or an equivalent discoverable location so that implementers can discover and reuse them. IES does not act as a gatekeeper; it acts as a floor.
 
----
-
-## Relationship to DDM
-
-The Decentralised Data Marketplace (DDM) thesis from NFH/Beckn informs the brokered exchange philosophy within private data exchange. Key inherited principles:
-
-- **Data remains at origin** — custodians host; no central aggregation.
-- **Contributor control** — custodians set access terms per accessor class.
-- **Market mechanisms** — differential pricing and licensing for commercial, academic, government access.
-- **Decentralised discovery** — DeDi and catalog infrastructure for public data.
-- **Receipts and provenance** — every transaction produces verifiable evidence.
-
-IES applies these principles to the energy sector context with sector-specific schemas, credential models, and conformance requirements. IES is not dependent on any single protocol for implementation; the specification defines the packet shape, semantic model, and interaction pattern — transport can be HTTP, message brokers, or other mechanisms.
-
----
 
 *India Energy Stack — Ministry of Power | REC Limited (Programme Nodal Agency) | FSR Global (Knowledge Partner)*
