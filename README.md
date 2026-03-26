@@ -30,18 +30,7 @@ The [`implementation-guides/`](./implementation-guides/) directory contains use 
 
 ### Architecture
 
-The [`architecture/`](./architecture/) directory documents the eight foundational primitives that underpin all IES use cases:
-
-| # | Primitive | Description |
-|---|-----------|-------------|
-| 1 | [Energy Resource](./architecture/01_Energy_resource.md) | Physical or logical entities — generation, storage, consumption, infrastructure |
-| 2 | [Energy Resource Address (ERA)](./architecture/02_Energy_Resource_Address.md) | Globally unique digital identifiers for energy resources |
-| 3 | [Energy Credentials](./architecture/03_Energy_Credentials.md) | W3C Verifiable Credentials attesting ownership, certification, and eligibility |
-| 4 | [Energy Registries](./architecture/04_Energy_registries.md) | Authoritative, machine-readable repositories that serve as the root of trust |
-| 5 | [Energy Intent](./architecture/05_Energy_Intent.md) | Digital representation of energy demand or requirements |
-| 6 | [Energy Catalogue](./architecture/06_Energy_catalogue.md) | Structured listings of available energy resources and offerings |
-| 7 | [Energy Contract](./architecture/07_Energy_Contract.md) | Formalised agreements that emerge when intents match catalogue offerings |
-| 8 | [Energy Policy as Code](./architecture/08_Energy_policy_as_code.md) | Machine-readable, versioned policy packs that systems can execute deterministically |
+The [`architecture/`](./architecture/) directory documents the eight foundational primitives that underpin all IES use cases.
 
 ## Related Repositories
 
