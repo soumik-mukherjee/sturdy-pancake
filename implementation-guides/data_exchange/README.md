@@ -39,7 +39,7 @@ IES Energy Data Exchange defines a unified architecture for **public** (verifiab
 
 The architecture defines core data structures and interaction patterns that can be used to build data exchange systems. It does not define a specific platform or service.  The common data structures allow for interoperability between different systems.  Data may be exchanged using differnt mechanisms such as verifiable credentials including data digests, tariff or other policy packages available over open directories, stream of realtime data exchange using open protocols like BECKN, MQTT or REST APIs + Webhooks.
 
-The data exchannge may happen over public directories or private inter party exchange.  Public directories allow for open data or catalogues to be posted by relevant authorities and consumed by anyone at any time without needing additional authorisation.  Private exchange requires participants to be authenticated and authorised to exchange data.  Public data could be used for data such as policy or triff definitions, open data, or data that is required to be shared publicly by regulation.  Private data could be used for data such as consumer data, grid data, or data that is required to be shared privately by regulation.
+The data exchange may happen over public directories or private inter party exchange.  Public directories allow for open data or catalogues to be posted by relevant authorities and consumed by anyone at any time without needing additional authorisation.  Private exchange requires participants to be authenticated and authorised to exchange data.  Public data could be used for data such as policy or triff definitions, open data, or data that is required to be shared publicly by regulation.  Private data exchange may be used for data such as consumer data, grid data, or data that is required to be shared privately by regulation.
 
 ```mermaid
 graph BT
@@ -97,13 +97,10 @@ sequenceDiagram
     participant DeDi as Directory / DeDi
     participant Custodian as Data Custodian
 
-    Accessor->>DeDi: lookup(entity) → catalog URL
-    DeDi-->>Accessor: catalog URL + public key + attestation status
-    Accessor->>Custodian: GET /v1/catalog
-    Custodian-->>Accessor: catalog (dataset list + URLs + hashes + schema refs)
-    Accessor->>Custodian: GET /v1/data/{record_id}
-    Custodian-->>Accessor: data object + signature + hash
-    Note over Accessor: Verify signature against<br/>public key from directory
+    Custodian->>DeDi: publish(document, public key)
+    Accessor->>DeDi: lookup(entity) → document URL
+    DeDi-->>Accessor: document URL + public key + attestation status
+    Accessor->>Custodian: Access data
 ```
 
 **What lives here:**
@@ -113,7 +110,11 @@ sequenceDiagram
 - Participant directories (entity identity, endpoints, public keys, supported data types)
 - Certified equipment lists, revocation registries, tariff schedules
 
-**Discovery mechanism:** Custodians register **once** in DeDi with a URL pointing to a self-maintained catalog file — a static, cacheable JSON document listing all their published datasets (each entry carrying a dataset URL, schema reference, hash, and license terms URL). There is no search API requirement for public data. Custodians own and update their catalog independently; DeDi is the single point of entry. DeDi provides a cryptographically verifiable, on-chain layer for entity records, public keys, endpoints, and attestation status. This model is intentionally simple: catalog files are static, can be cached or crawled by any indexing layer, and impose no API infrastructure obligation on custodians.
+**Upload mechanism:** Custodians upload their data to a self-maintained data store.  They register the data in DeDi with a URL pointing to the data store.  The DeDi entry includes the data's schema reference, hash, and license terms URL.  The DeDi entry is signed by the custodian establishing the root of trust.
+
+**Access mechanism:** Access to the data is granted by the custodian to the data accessor based on the license terms URL.  The data accessor can then access the data from the custodian's data store.  In some scenarios, custodians may chose to make the directory entry public, but deploy access control on the data access.  Where the data is small, for example a tariff package, the data may be included in the directory entry itself.
+
+**Discovery mechanism:** All public data is cacheable and accessible publicly.  To make the discovery of data easier - catalog files may be published by custodians in DeDi with URLs pointing to the catalog file.  This can be caches and indexed by any search and access mechanism such as web search or BECKN discovery.
 
 **Trust model:** Content hashes over data objects, issuer digital signatures, public key lookup via directories. No central trust authority — verification is portable and deterministic.
 
@@ -121,23 +122,27 @@ sequenceDiagram
 
 ### Private Data Exchange
 
-Private data is access-controlled, consent-gated, transacted via API-based protocols. Private data may contain sensitive consumer data or sensitive business data — though it need not. A custodian may route any dataset through the private channel if they require access control or usage terms, even when the data contains no consumer PII.
+Private data is access-controlled, consent-gated.  Private data may contain sensitive consumer data or sensitive business data — though it need not. A custodian may route any dataset through the private channel if they require access control or usage terms, even when the data contains no PII.  The access mechanism may be BECKN, REST APIs + webhooks, credential pull via credential wallets, MQTT or other mechanisms.  BECKN and credential wallets are the recommended access mechanisms, though alternative methods may be used as per need.  IES data standards are highly recommended to enable interoperability.  Discovery of private data exchange may be assisted via public data exchange mechanisms.
 
 ```mermaid
 sequenceDiagram
     participant Requester as Requester (e.g., Regulator)
     participant Provider as Provider (e.g., DISCOM)
 
-    Requester->>Provider: POST /v1/search {intent + credential}
-    Provider-->>Requester: ACK
-    Provider->>Requester: POST /v1/on_search {matching items}
+    Requester->>Provider: /search {intent}
+    Provider->>Requester: /on_search {matching items}
 
-    Requester->>Provider: POST /v1/confirm {filing/request + credential}
-    Provider-->>Requester: ACK
-    Provider->>Requester: POST /v1/on_confirm {payloadHash + payloadUrl + receipt}
+    Requester->>Provider: /confirm {filing/request + credential}
+    Provider->>Requester: /on_confirm {payloadHash + payloadUrl + receipt}
 
-    Note over Requester,Provider: Credential presented at each step.<br/>Receipt binds content hash + parties + timestamp.<br/>Data fetched directly from payloadUrl.
+    Provider->>Requester: /on_status {streaming data}
+    Provider->>Requester: /on_status {streaming data} ...
+    Provider->>Requester: /on_status {streaming data} ...
+    Provider->>Requester: /on_status {streaming data} ...
+
+    Note over Requester,Provider: Credential presented at confirmation.
 ```
+Above diagram shows steraming data exchange over BECKN network.  Data exchange as a credential is as a credential pull into a wallet.  REST APIs with webhooks or MQTT may also be used for data exchange where necessary.
 
 **What lives here:**
 - Regulatory filings (DISCOM → regulator submissions with validation, attestation, receipts)
@@ -145,15 +150,9 @@ sequenceDiagram
 - Restricted disclosures (shared with authorised requesters under defined policy)
 - Brokered datasets (research, planning — data stays at source, access terms codified, receipts generated)
 
-**Transaction protocol:** Asynchronous request/callback pattern. Standard packet envelope with context routing and correlation IDs. Immediate ACK/NACK for transport validation. Async business response via paired callback. Actions: `search/on_search`, `init/on_init`, `confirm/on_confirm`, `status/on_status`, `update/on_update`, `cancel/on_cancel`.
-
-**Data transport:** Data does not travel through the protocol packet. The `on_confirm` or `on_status` callback carries two fields:
-1. **`payloadHash`** — the sha256 digest of the dataset, bound to the contract terms, so the requester can verify integrity against what was agreed.
-2. **`payloadUrl`** — a time-limited, dynamically generated, unpredictable URL from which the requester fetches the dataset directly from the custodian's endpoint.
+**Transaction protocol:** BECKN transaction protocol, credential pull protocols like DigiLocker, REST APIs with webhooks or MQTT may also be used for data exchange where necessary.
 
 **Access control:** Energy credentials (W3C Verifiable Credentials) gate every interaction. Institutional access is governed by role-based credentials with purpose constraints.
-
-**Consumer data access:** Consumer personal data (consumption history, meter data, billing records, consumer profile) follows a **credential-issuance-first** model. DISCOMs MUST issue these datasets as verifiable credentials delivered directly to the consumer — through their portal, app, DigiLocker push, or equivalent interface — at regular intervals (e.g., aligned to billing cycle) or on consumer demand. An API endpoint for the same data is **optional**; DISCOMs that choose to implement one (e.g., to support a third-party app ecosystem) MUST perform **off-channel authentication** of the consumer before releasing data. A credential reference alone is insufficient to authorise release: credentials are bearer artefacts and do not prove the presenting party is the data subject. Acceptable off-channel mechanisms include OTP, app-based challenge, or equivalent. If a DISCOM implements the API path, the request MUST also include a `consentRef` pointing to a valid, unexpired `ies:ConsentArtefact` specifying: what data, with whom, for what purpose, for how long, and revocation mechanism.
 
 **Brokered exchange:** For data shared with third parties (researchers, policymakers, market analysts), IES follows DDM-aligned principles: data remains at source, contributor retains control, access terms are codified per accessor class, and every transaction produces a receipt.
 
