@@ -19,11 +19,11 @@
 
 The Indian power sector generates vast quantities of data — regulatory filings, tariff policies, consumer records, DER asset information, market transactions, operational telemetry. Today this data moves through fragmented, bespoke channels:
 
-1. **Regulatory filings** are document-first, re-created for each requester, with weak non-repudiation and version ambiguity.
-2. **Tariff policies** arrive as PDFs and are independently re-implemented by each vendor and DISCOM, creating interpretation drift.
-3. **Consumer data** is locked in institutional silos (CIS, MDMS, billing) with no portable, consent-governed sharing mechanism.
-4. **Public disclosures** (open data about tariffs, DER registries, certified equipment) lack standardised discovery and verification.
-5. **Research and planning data** is shared through ad-hoc bilateral arrangements with no standard access terms or audit trails.
+1. **Regulatory & Policy processes** are fundamentally **document-oriented**, leading to version **ambiguity** and significant **difficulties in automation**. Tariff policies arrive as PDFs and are independently re-implemented across the sector, creating interpretation drift.
+2. **Grid Observability is hindered** because **high-volume data** (telemetry, DER assets) cannot be easily shared with **Value Added Services (VAS)** to aid **observability and planning for grid optimization**. The **lack of data standards** prevents exchanging this data in a safe and reliable fashion.
+3. **Measurement Integrity is missing**, specifically **authentic measurements** that cannot be disputed. Without cryptographically verifiable data, it is impossible to reliably establish the **divergence of actuals from plans**, undermining accountability.
+4. **Customer data is lost in utilities**, trapped in institutional silos (CIS, MDMS, billing) with no portable, consent-governed mechanism to share it with consumers or authorized service providers.
+5. **Research and planning data** is shared through ad-hoc bilateral arrangements with no standard discovery, access terms, or audit trails.
 
 These are not five separate problems. They are one problem: the sector lacks a **unified data exchange specification** that differentiates public from private data, attaches trust proofs, and produces verifiable receipts — while keeping data at source.
 
@@ -31,44 +31,60 @@ These are not five separate problems. They are one problem: the sector lacks a *
 
 ## Energy Data Exchange in One Sentence
 
-IES Energy Data Exchange defines a unified architecture for **public** (discoverable, open, verifiable) and **private** (credential-gated, API-transacted, receipt-bound) data exchange across the power sector — using common envelopes, energy credentials, and interaction patterns that make Policy as Code, Regulatory Data Exchange, consumer data sharing, and brokered access all instances of the same specification.
+IES Energy Data Exchange defines a unified architecture for **public** (verifiable, open) and **private** (gated, consented) exchange — establishing the **data standards** and trust proofs required to transform fragmented telemetry into **trusted data** for **Value Added Services (VAS)**, grid optimization, and Policy as Code, all delivered through a single, repeatable specification.
 
 ---
 
 ## Architecture
 
+The architecture defines core data structures and interaction patterns that can be used to build data exchange systems. It does not define a specific platform or service.  The common data structures allow for interoperability between different systems.  Data may be exchanged using differnt mechanisms such as verifiable credentials including data digests, tariff or other policy packages available over open directories, stream of realtime data exchange using open protocols like BECKN, MQTT or REST APIs + Webhooks.
+
+The data exchannge may happen over public directories or private inter party exchange.  Public directories allow for open data or catalogues to be posted by relevant authorities and consumed by anyone at any time without needing additional authorisation.  Private exchange requires participants to be authenticated and authorised to exchange data.  Public data could be used for data such as policy or triff definitions, open data, or data that is required to be shared publicly by regulation.  Private data could be used for data such as consumer data, grid data, or data that is required to be shared privately by regulation.
+
 ```mermaid
-graph TB
-    subgraph EDX["IES Energy Data Exchange"]
-        direction TB
-        CL["Common Layer<br/>Envelope · Credentials · Receipts · JSON-LD"]
-
-        subgraph PUB["Public Data Exchange"]
-            direction LR
-            DIR["Directories / DeDi"]
-            PUBDATA["Policy Packs<br/>Public Disclosures<br/>DER Registries<br/>Participant Directories<br/>Tariff Schedules"]
-            DIR --- PUBDATA
-        end
-
-        subgraph PRI["Private Data Exchange"]
-            direction LR
-            API["API-Based Transactions<br/>(async request/callback)"]
-            PRIDATA["Regulatory Filings<br/>Consumer Data<br/>Restricted Disclosures<br/>Brokered Research Data"]
-            API --- PRIDATA
-        end
-
-        CL --> PUB
-        CL --> PRI
-    end
-
-    subgraph CRED["Energy Credentials"]
+graph BT
+    %% Level 3: Outcomes
+    subgraph Outcomes ["Trusted Outcomes"]
         direction LR
-        IC["Issuer Verification<br/>(public)"]
-        AC["Access Gating<br/>(private)"]
-        CC["Consumer Consent<br/>(private)"]
+        VAS["Value Added Services (VAS)"]
+        GO["Grid Optimization"]
+        PaC["Policy as Code"]
     end
 
-    EDX --> CRED
+    %% Level 2: Exchange Channels
+    subgraph Middle ["Exchange Mechanisms"]
+        direction TB
+        subgraph Public ["Public Exchange"]
+            direction LR
+            PT["Policy & Tariff Documents"]
+        end
+        subgraph Private ["Private Exchange"]
+            direction LR
+            VC["Verifiable Credentials"]
+            RT["Real-time Streams"]
+        end
+    end
+
+    %% Level 1: Foundation
+    subgraph Bottom ["Common Data Structures"]
+        direction LR
+        DS["IES Common Envelope · JSON-LD · Data Digests"]
+    end
+
+    %% Flow: Foundation upwards
+    Bottom --> Middle
+    Middle --> Outcomes
+
+    %% Styling
+    classDef outcomes fill:#f6ffed,stroke:#52c41a,stroke-width:2px;
+    classDef public fill:#e6f7ff,stroke:#1890ff,stroke-width:2px;
+    classDef private fill:#fff7e6,stroke:#ffa940,stroke-width:2px;
+    classDef structures fill:#f9f0ff,stroke:#722ed1,stroke-width:2px;
+
+    class Outcomes,VAS,GO,PaC outcomes;
+    class Public,PT public;
+    class Private,VC,RT private;
+    class Bottom,DS structures;
 ```
 
 ### Public Data Exchange
