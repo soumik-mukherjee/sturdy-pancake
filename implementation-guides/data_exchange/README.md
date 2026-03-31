@@ -181,6 +181,146 @@ To ensure trust and reliability, data objects may include additional attributes 
 *   **Data Quality**: Information regarding measurement accuracy, sensor health, or method of data acquisition (e.g., estimated vs. measured).
 *   **Processing Requirements**: Specific flags or metadata required for regulatory compliance or automated processing.
 
+#### Examples
+
+##### Energy generation report including some ouutage
+
+```json
+{
+  "objectType": "REPORT",
+  "reportName": "Daily_Meter_with_DR_Impact",
+  "eventID": "Afternoon_Peak_Shed",
+  "clientName": "Resident_VEN_44",
+  "resources": [
+    {
+      "resourceName": "SolarGeneration",
+      "intervals": [
+        { "id": 20, "intervalPeriod": { "start": "2026-03-24T10:00:00Z", "duration": "PT45M" }, 
+          "payloads": [{ "type": "USAGE", "values": [0.0] }, { "type": "DATA_QUALITY", "values": ["MISSING"] }] },
+        { "id": 28, "intervalPeriod": { "start": "2026-03-24T14:00:00Z", "duration": "PT30M" }, 
+          "payloads": [{ "type": "USAGE", "values": [3.50] }] }
+      ]
+    },
+    {
+      "resourceName": "GridExport",
+      "intervals": [
+        { "id": 20, "intervalPeriod": { "start": "2026-03-24T10:00:00Z", "duration": "PT45M" }, 
+          "payloads": [{ "type": "USAGE", "values": [0.0] }, { "type": "DATA_QUALITY", "values": ["MISSING"] }] },
+        { "id": 28, "intervalPeriod": { "start": "2026-03-24T14:00:00Z", "duration": "PT30M" }, 
+          "payloads": [{ "type": "USAGE", "values": [3.35] }] } 
+      ]
+    },
+    {
+      "resourceName": "GridImport",
+      "intervals": [
+        { "id": 20, "intervalPeriod": { "start": "2026-03-24T10:00:00Z", "duration": "PT45M" }, 
+          "payloads": [{ "type": "USAGE", "values": [0.0] }, { "type": "DATA_QUALITY", "values": ["MISSING"] }] },
+        { "id": 28, "intervalPeriod": { "start": "2026-03-24T14:00:00Z", "duration": "PT30M" }, 
+          "payloads": [{ "type": "USAGE", "values": [0.0] }] }
+      ]
+    }
+  ]
+}
+```
+
+##### Self auditable energy report with a virtual aggregator and dyanmic pricing
+
+```json
+{
+  "objectType": "REPORT",
+  "reportName": "Aggregated_Audit_Telemetry",
+  "eventID": "Peak_Price_Incentive_001",
+  "clientName": "Virtual_Aggregator_01",
+  "payloadDescriptors": [
+    {
+      "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "payloadType": "USAGE",
+      "readingType": "SUMMED",
+      "units": "KWH"
+    },
+    {
+      "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "payloadType": "PRICE",
+      "units": "KWH",
+      "currency": "INR"
+    }
+  ],
+  "resources": [
+    {
+      "resourceName": "AGGREGATED_REPORT",
+      "intervals": [
+        {
+          "id": 28,
+          "intervalPeriod": { "start": "2026-03-31T14:00:00Z", "duration": "PT1H" },
+          "payloads": [
+            { "type": "USAGE", "values": [22.50] },
+            { "type": "PRICE", "values": [12.00] }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceName": "METER_MASK_001",
+      "intervals": [
+        {
+          "id": 28,
+          "payloads": [
+            { "type": "USAGE", "values": [1.10] },
+            { "type": "PRICE", "values": [12.00] }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceName": "METER_MASK_002",
+      "intervals": [
+        {
+          "id": 28,
+          "payloads": [
+            { "type": "USAGE", "values": [0.65] },
+            { "type": "PRICE", "values": [12.00] }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceName": "METER_MASK_003",
+      "intervals": [
+        {
+          "id": 28,
+          "payloads": [
+            { "type": "USAGE", "values": [0.90] },
+            { "type": "PRICE", "values": [12.00] }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+##### Example of telescopic tariff definition
+
+```json
+{
+  "objectType": "PROGRAM",
+  "programName": "Residential_Slab_Tariff",
+  "attributes": [
+    {
+      "type": "TARIFF_STRUCTURE",
+      "values": ["TELESCOPIC"]
+    },
+    {
+      "type": "SLAB_DEFINITION",
+      "values": [
+        "0-100:4.50",
+        "101-200:6.00",
+        "201-plus:7.20"
+      ]
+    }
+  ]
+}
+```
+
 ### Common Layer
 
 Both public and private exchange share:
