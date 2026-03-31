@@ -321,404 +321,28 @@ To ensure trust and reliability, data objects may include additional attributes 
 }
 ```
 
-### Common Layer
+### Autorisation for private data exchange
 
-Both public and private exchange share:
+Private data exchange requires explicit authorisation before exchange of data.  Various authorisation schemes may be used based on the business requirements:
 
+* When exchanging data as a credential, for example when importing into DigiLocker, the creential pull and sharing shall follow the standard OIDC flows.  The credentials are signed by the issuer and can be verified by the verifier.
+* When exchanging the data over a private network, such as a BECKN network - the exchanging parties shall be known based on the network onboarding and may exchange data based on the trust established during onboarding.
+* When exchanging data over a public network, other authorisation mechanisms such as OAuth shall be used to establish trust.
 
-| Component | Purpose |
-|---|---|
-| **IES Common Envelope** | Standard outer packet structure: `{ context, message }` with routing, correlation IDs, timestamps |
-| **Energy Credentials** | Trust glue — issuer verification (public), access gating + consent (private) |
-| **Receipts** | Verifiable proof binding parties, content hashes, timestamps, outcome status |
-| **JSON-LD Semantics** | Data objects carry their own semantic context via `@context`; portable without shared databases |
-| **Conformance Kit** | Validators + test vectors ensuring interoperable implementations |
+Where necessary, the data is signed by the provider and provided under explicit and informed consent of the data owner.  Where aggregated data is necessary to be shared for grid management, the data shall be anonymised, aggregated, minimised or appropriately masked to protect the identity of the original data owner and the data shall be deemed to then be owned by the appropriate utility or grid operator.  The dyanmic data masking requirements and further data use or sharing shall be defined in the data sharing agreement.
 
----
+Sensitive data shall be shared over secure networks or appropriately secure channels.  Utilities shall follow the principle of sharing data to known outhorised recepient where possible rather than return to requestor model to ensure malicious actors cannot access sensitive data.
 
-## Common Envelope
-
-All data exchange — public or private — uses a standard outer structure.
-
-### Packet Schema
-
-```json
-{
-  "context": {
-    "domain": "string (e.g., 'energy.data', 'energy.regulatory', 'energy.policy')",
-    "action": "string (e.g., 'search', 'confirm', 'on_search', 'on_confirm')",
-    "country": "string (e.g., 'IND')",
-    "timestamp": "dateTime (ISO 8601)",
-    "transaction_id": "string (correlation across async pair)",
-    "message_id": "string (unique per message)",
-    "requester_id": "string (URI/URN of requesting party)",
-    "requester_uri": "string (callback endpoint)",
-    "provider_id": "string (URI/URN of providing party)",
-    "provider_uri": "string (endpoint)",
-    "ttl": "string (ISO 8601 duration)"
-  },
-  "message": {
-    "@context": "object|array (JSON-LD context)",
-    "@type": "string (IES data type)",
-    "...": "payload per data type"
-  }
-}
-```
-
-### Immediate ACK/NACK
-
-```json
-{
-  "context": { "transaction_id": "…", "message_id": "…" },
-  "message": {
-    "ack": { "status": "ACK | NACK" },
-    "error": { "code": "string?", "message": "string?" }
-  }
-}
-```
-
-**Schema version coexistence:** The architecture MUST NOT assume synchronous schema upgrades across all participants. When IES publishes a new schema version, old and new versions will coexist across the ecosystem for an extended period. Implementers MUST NOT hard-code schema versions in their integrations. Requesters MUST dynamically interrogate the `@context` and `@type` fields in the incoming packet and validate against the declared schema. This is what makes the architecture extensible without requiring centrally coordinated cutover events.
-
----
-
-## JSON-LD Base Context (IES Data Exchange Vocabulary)
-
-```json
-{
-  "@context": {
-    "ies": "ies-url/vocab#",
-    "schema": "https://schema.org/",
-    "xsd": "http://www.w3.org/2001/XMLSchema#",
-
-    "id": "@did",
-    "type": "@type",
-
-    "issuer": { "@did": "ies:issuer", "@type": "@did" },
-    "regulator": { "@did": "ies:regulator", "@type": "@did" },
-    "requester": { "@did": "ies:requester", "@type": "@did" },
-    "custodian": { "@did": "ies:custodian", "@type": "@did" },
-
-    "period": "ies:period",
-    "from": { "@did": "ies:from", "@type": "xsd:date" },
-    "to": { "@did": "ies:to", "@type": "xsd:date" },
-    "granularity": "ies:granularity",
-
-    "filingType": "ies:filingType",
-    "rulebook": { "@did": "ies:rulebook", "@type": "@did" },
-    "rulebookVersion": "ies:rulebookVersion",
-    "deadline": { "@did": "ies:deadline", "@type": "xsd:dateTime" },
-
-    "integrity": "ies:integrity",
-    "payloadHash": "ies:payloadHash",
-    "payloadUrl": "ies:payloadUrl",
-    "version": "ies:version",
-    "supersedes": { "@did": "ies:supersedes", "@type": "@did" },
-
-    "disclosureClass": "ies:disclosureClass",
-    "derivedFrom": { "@did": "ies:derivedFrom", "@type": "@did" },
-
-    "jurisdiction": "ies:jurisdiction",
-    "consumerSegment": "ies:consumerSegment",
-    "effectiveFrom": { "@did": "ies:effectiveFrom", "@type": "xsd:date" },
-    "effectiveTo": { "@did": "ies:effectiveTo", "@type": "xsd:date" },
-
-    "accessClass": "ies:accessClass",
-    "consentRef": { "@did": "ies:consentRef", "@type": "@did" },
-    "credentialRef": { "@did": "ies:credentialRef", "@type": "@did" },
-
-    "payload": "ies:payload",
-    "attachments": "ies:attachments"
-  }
-}
-```
-
----
-
-## Data Types (Payload Profiles)
-
-IES Energy Data Exchange supports multiple payload profiles — each is a `message` body type within the common envelope.
-
-### Profile Registry
-
-| Profile | Channel | Purpose |
-|---|---|---|
-| `ies:Request` | Private | Regulator defines what dataset is required |
-| `ies:Filing` | Private | DISCOM submits attested dataset against a request |
-| `ies:ValidationReport` | Private | Deterministic validation result for a filing |
-| `ies:Receipt` | Both | Acceptance/rejection proof binding content hash to parties |
-| `ies:Disclosure` | Public | Public/restricted derived dataset from accepted filing |
-| `ies:PolicyRecord` | Public | Registry metadata for policy discovery + version pointers |
-| `ies:EffectivePolicyObject` | Public | Executable policy payload (tariff logic, test vectors) |
-| `ies:DirectoryEntry` | Public | Entity/endpoint metadata for decentralised discovery |
-| `ies:ConsentArtefact` | Private | Machine-readable, signed consent for data sharing |
-| `ies:DataAccessAgreement` | Private | Codified access terms for brokered data exchange |
-
----
-
-## Public Data Exchange — Specifications
-
-### Directory Entry Schema
-
-```json
-{
-  "@did": "string (URI/URN of entity)",
-  "@type": "ies:DirectoryEntry",
-  "name": "string",
-  "entityType": "string (DISCOM | SERC | CERC | GENCO | Aggregator | TSP | ...)",
-  "jurisdiction": {
-    "geography": { "geojson": "object (GeoJSON)" },
-    "consumerSegment": "object?"
-  },
-  "endpoints": [
-    {
-      "protocol": "string (ies-edx-v1 | beckn-v1 | ...)",
-      "uri": "string",
-      "catalogUrl": "string (URL to the custodian's static dataset catalog)",
-      "supportedDataTypes": ["ies:PolicyRecord", "ies:Disclosure", "..."],
-      "supportedActions": ["on_search", "..."]
-    }
-  ],
-  "publicKey": { "kid": "string", "kty": "string", "...": "JWK fields" },
-  "attestation": {
-    "attestedBy": "string (@did of attesting authority)",
-    "attestedAt": "dateTime",
-    "status": "active | suspended | revoked"
-  }
-}
-```
+## Use case models
 
 ### Policy as Code — Public Discovery Flow
 
-Policy packs are published to the public data exchange as `ies:PolicyRecord` objects.
+Policy as code may be used to capture tariff policies including slab based billiing, time of day tariffs, deviation penalties, or other complex tariff structures.  Code may also be used to set requirements on report frequency, data quality, or other data exchange parameters.  Policy may be published by regulators, utilities, or other entities.  Policy may be consumed by apps, agents, or other entities.  Policy may be published in public data exchange or provided dynamically during private data exchange.
 
-```mermaid
-sequenceDiagram
-    participant App as Policy Consumer App
-    participant Dir as Directory / DeDi
-    participant Reg as Policy Registry (e.g., SERC)
-
-    App->>Dir: lookup(SERC Karnataka) → catalog URL
-    Dir-->>App: catalog URL + public key + attestation status
-    App->>Reg: GET /v1/catalog
-    Reg-->>App: catalog (PolicyRecord entries + endpoints + hashes)
-    App->>Reg: GET /v1/policy-packs/{policy_pack_version_id}
-    Reg-->>App: EffectivePolicyObject (tariff logic + test vectors + attestation)
-    Note over App: Verify signature, run test vectors,<br/>execute policy deterministically
-```
 
 ### Disclosure — Public Access Flow
 
-Disclosures are derived from accepted private filings and published to the public data exchange.
-
-```mermaid
-sequenceDiagram
-    participant Analyst as Data Accessor
-    participant Dir as Directory / DeDi
-    participant SERC as Regulator (SERC)
-
-    Analyst->>Dir: lookup(SERC) → catalog URL
-    Dir-->>Analyst: catalog URL + public key
-    Analyst->>SERC: GET /v1/catalog
-    SERC-->>Analyst: catalog (Disclosure entries + endpoints + hashes)
-    Analyst->>SERC: GET /v1/disclosures/{disclosure_id}
-    SERC-->>Analyst: Disclosure object (public payload + receipt link + hash verification)
-```
-
-### Discovery API (Public)
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/.well-known/ies/data-exchange` | Endpoints, supported data types, DeDi registration pointer |
-| GET | `/v1/catalog` | Fetch the custodian's dataset catalog (static JSON; may also be served as a plain file) |
-| GET | `/v1/data/{record_id}` | Fetch a specific data object |
-| GET | `/v1/policy-packs/{version_id}` | Fetch a specific policy pack version |
-| GET | `/v1/disclosures/{disclosure_id}` | Fetch a specific disclosure |
-
----
-
-## Private Data Exchange — Specifications
-
-### Transaction Protocol
-
-The private exchange uses the asynchronous request/callback pattern, generalised for all private data types.
-
-| Action | Callback | Purpose |
-|---|---|---|
-| `search` | `on_search` | Discover available requests, filings, datasets (as permitted by credential) |
-| `init` | `on_init` | Submit draft / pre-validate before commitment |
-| `confirm` | `on_confirm` | Submit attested data object for acceptance; receive payloadHash + payloadUrl |
-| `status` | `on_status` | Check processing / acceptance status; fetch receipt pointer or payloadUrl |
-| `update` | `on_update` | Submit superseding version (correction, amendment) |
-| `cancel` | `on_cancel` | Withdraw draft / invalidate in-flight submission |
-
-Data does not travel through the protocol packet. The `on_confirm` or `on_status` callback carries a `payloadHash` (sha256 digest of the dataset, for integrity verification) and a `payloadUrl` (time-limited, dynamically generated, authorization-enforced URL from which the requester fetches the data directly from the custodian). See [Data transport](#private-data-exchange) above.
-
-### Credential-Gated Access
-
-Every private exchange request MUST include a credential reference. The provider validates the credential before processing.
-
-```mermaid
-sequenceDiagram
-    participant Req as Requester
-    participant Prov as Provider
-    participant VR as Credential Verifier
-
-    Req->>Prov: POST /v1/confirm {data + credentialRef}
-    Prov->>VR: verify(credentialRef) → check signature, revocation, scope
-    VR-->>Prov: valid | invalid
-    alt Credential valid
-        Prov-->>Req: ACK
-        Prov->>Req: POST /v1/on_confirm {payloadHash + payloadUrl + receipt}
-    else Credential invalid
-        Prov-->>Req: NACK {error: AUTH_CREDENTIAL_INVALID}
-    end
-```
-
-### Regulatory Data Exchange — Private Filing Flow
-
-```mermaid
-sequenceDiagram
-    participant DISCOM
-    participant SERC as Regulator (SERC)
-
-    SERC->>DISCOM: POST /v1/search (active filing requests)
-    DISCOM-->>SERC: ACK
-    DISCOM->>SERC: POST /v1/on_search (list of open requests)
-
-    DISCOM->>SERC: POST /v1/init (draft filing for pre-validation)
-    SERC-->>DISCOM: ACK
-    SERC->>DISCOM: POST /v1/on_init (ValidationReport)
-
-    DISCOM->>SERC: POST /v1/confirm (attested filing)
-    SERC-->>DISCOM: ACK
-    SERC->>DISCOM: POST /v1/on_confirm (Receipt: accepted/rejected + payloadHash)
-
-    Note over SERC: If accepted, SERC may derive<br/>a Disclosure object → Public Exchange
-```
-
-### Brokered Data Exchange
-
-For data shared with third parties (researchers, policymakers, market analysts), IES defines a `DataAccessAgreement` profile.
-
-```json
-{
-  "@did": "string (URI/URN)",
-  "@type": "ies:DataAccessAgreement",
-  "dataProvider": "string (@did)",
-  "dataAccessor": "string (@did)",
-  "accessorClass": "string (academic | government | commercial | civic)",
-  "dataScope": {
-    "dataTypes": ["string"],
-    "jurisdiction": "JurisdictionFilter?",
-    "period": { "from": "date", "to": "date" }
-  },
-  "terms": {
-    "purpose": "string",
-    "retention": "string (ISO 8601 duration)",
-    "redistribution": "boolean",
-    "pricing": { "model": "free | tiered | negotiated", "amount": "number?", "currency": "string?" }
-  },
-  "effectiveFrom": "date",
-  "effectiveTo": "date",
-  "integrity": { "agreementHash": "string (sha256:...)" },
-  "signatures": [
-    { "party": "string (@did)", "kid": "string", "sig": "string" }
-  ]
-}
-```
-
-**Flow:** Accessor discovers data availability via public directory → requests access via private channel presenting credential + proposed terms → custodian evaluates and responds → upon agreement, accessor receives `payloadHash` + `payloadUrl` via receipt, fetches data directly from custodian endpoint.
-
-### Private API Surface
-
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/v1/search` | Discover available data (filtered by credential scope) |
-| POST | `/v1/init` | Pre-validate / draft submission |
-| POST | `/v1/confirm` | Submit attested data for acceptance |
-| POST | `/v1/status` | Check status / fetch receipt |
-| POST | `/v1/update` | Submit superseding version |
-| POST | `/v1/cancel` | Withdraw / invalidate |
-| POST | `/v1/on_search` | Callback: search results |
-| POST | `/v1/on_init` | Callback: pre-validation result |
-| POST | `/v1/on_confirm` | Callback: acceptance receipt + payloadHash + payloadUrl |
-| POST | `/v1/on_status` | Callback: status response + payloadUrl (if ready) |
-| POST | `/v1/on_update` | Callback: update acknowledgment |
-| POST | `/v1/on_cancel` | Callback: cancellation acknowledgment |
-
----
-
-## Schemas
-
-The following schemas explain the payload profiles within the private data exchange:
-
-- **`ies:Request`** — Regulator defines what dataset is required, for what period, by when, under which rulebook.
-- **`ies:Filing`** — DISCOM submits dataset payload (+ attachments) against a request, with integrity proof and version chain.
-- **`ies:ValidationReport`** — Deterministic validation result for a filing under a specific rulebook.
-- **`ies:Receipt`** — Regulator acknowledgment binding acceptance status to the filing's `payloadHash`. (Also used in public exchange for disclosure provenance.)
-- **`ies:Disclosure`** — Public/restricted derived dataset linked to an accepted filing. Published to public exchange when disclosure class permits.
-- **`ies:DatasetPayload`** — Observation-model payload with schema (dimensions + measures) and observations array.
-
-The following schemas explain the payload profiles within the public data exchange:
-
-- **`ies:PolicyRecord`** — Registry metadata with CommonHeader (including JurisdictionFilter with GeoJSON + ConsumerSegmentFilter) and pointers to effective versions.
-- **`ies:EffectivePolicyObject`** — Executable policy payload with pricing model, clause mapping, and test vectors.
-- **`ies:TariffPlan`** — Fixed/demand/energy components with slab-based or flat pricing.
-- **`ies:ToDOverlay`** — Time-of-day slot adjustments.
-- **`ies:DynamicPriceSignal`** — Time-series pricing (day-ahead, real-time, event-based).
-- **`ies:CommonHeader`** — Shared header with policy name, issuing authority, jurisdiction, instrument reference, effective dates, status, attestation fields.
-
----
-
-## End-to-End Architecture
-
-```mermaid
-graph TB
-    subgraph Custodians["Data Custodians (data stays here)"]
-        SERC["SERC / CERC"]
-        DISCOM["DISCOMs"]
-        PP["Policy Publishers"]
-        CO["Consumers (wallets)"]
-    end
-
-    subgraph Public["Public Data Exchange"]
-        DeDi["Directories / DeDi<br/>(single registration + catalog pointer)"]
-        PubAPI["Catalog + Public Retrieval APIs<br/>(GET endpoints, static files)"]
-    end
-
-    subgraph Private["Private Data Exchange"]
-        PriAPI["Transaction APIs<br/>(async request/callback)"]
-        CRED["Credential Verification"]
-        CONSENT["Consent Engine + Off-channel Auth"]
-        DURL["Authorized Data URL<br/>(payloadHash + payloadUrl)"]
-    end
-
-    subgraph Common["Common Layer"]
-        ENV["IES Envelope"]
-        JSONLD["JSON-LD Semantics"]
-        RCPT["Receipt Generation"]
-        CONF["Conformance Kit"]
-    end
-
-    SERC -->|publishes catalog| PubAPI
-    SERC -->|hosts disclosures| PubAPI
-    PP -->|publishes policy packs| PubAPI
-    PP -->|registers catalog URL| DeDi
-    DISCOM -->|files data| PriAPI
-    DISCOM -->|registers DERs| DeDi
-    DISCOM -->|issues consumer credentials| CO
-    CO -->|presents credentials| CRED
-    CO -->|grants consent| CONSENT
-
-    PriAPI --> CRED
-    PriAPI --> CONSENT
-    PriAPI --> DURL
-    PriAPI --> RCPT
-    PubAPI --> RCPT
-
-    Common --> Public
-    Common --> Private
-```
+Disclosures are derived from accepted private filings and published to the public data exchange.  The derivation may require data aggregation or anymisation to support dynamic data maskinhg requirements.  It is strongly recommened to capture these policies as policy objects that are published to the public data exchange.
 
 ---
 
@@ -754,3 +378,86 @@ IES defines schemas for its anchor use cases (regulatory filings, meter data, po
 
 
 *India Energy Stack — Ministry of Power | REC Limited (Programme Nodal Agency) | FSR Global (Knowledge Partner)*
+
+---
+# Appendix : Data exchange proposal for high frequency DERMS observation and control
+
+DERMS (Distributed Energy Resource Management System) is a system that manages the operation of distributed energy resources (DERs) in a power grid. It is used to monitor and control the operation of DERs in real-time to ensure grid stability and reliability.
+
+To implement high-frequency monitoring (second granularity) for DERMS while managing data load, we utilize Exception-Based Reporting (also known as "Report by Exception").
+
+In this model, the end resource only pushes a Report if the voltage or power exceeds a pre-defined deadband. Similarly, the DERMS only sends a Control Event if it needs to correct an out-of-tolerance state, such as a voltage spike.
+
+1. Schema Extensions for Tolerance-Based Monitoring
+We extend the payloadType and attributes to define the "Tolerance" or "Deadband" rules.
+
+New Payload Types:
+
+* *VOLTAGE_MONITOR*: High-frequency voltage reading.
+* *VOLTAGE_UPPER_LIMIT*: The threshold above which a control action is triggered.
+* *VOLTAGE_LOWER_LIMIT*: The threshold below which a control action is triggered.
+
+New Attributes:
+
+* *REPORT_DEADBAND*: The percentage change required to trigger a new report (e.g., 0.5%).
+* *SAMPLING_RATE*: Set to a high frequncy sych as 1S (1 second).
+
+2. The High-Frequency Control Event (DERMS to Inverter)
+This event defines the "Safe Zone." If the voltage stays between 235V and 245V, the Inverter follows its local curve. If it hits the limit, the DERMS sends a DISPATCH_SETPOINT to curtail generation immediately.
+
+```JSON
+{
+  "objectType": "EVENT",
+  "programID": "prog-derms-fast-2026",
+  "eventName": "Voltage_Regulation_Fast_Control",
+  "priority": 0,
+  "payloadDescriptors": [
+    { "objectType": "EVENT_PAYLOAD_DESCRIPTOR", "payloadType": "VOLTAGE_UPPER_LIMIT", "units": "VOLTS" },
+    { "objectType": "EVENT_PAYLOAD_DESCRIPTOR", "payloadType": "DISPATCH_SETPOINT", "units": "KW" }
+  ],
+  "attributes": [
+    { "type": "REPORT_DEADBAND", "values": [0.5] },
+    { "type": "SAMPLING_RATE", "values": ["1S"] }
+  ],
+  "intervals": [
+    {
+      "id": 500,
+      "intervalPeriod": { "start": "2026-03-31T15:40:00Z", "duration": "PT5M" },
+      "payloads": [
+        { "type": "VOLTAGE_UPPER_LIMIT", "values": [245.0] },
+        { "type": "DISPATCH_SETPOINT", "values": [0.0] }
+      ]
+    }
+  ]
+}
+```
+
+3. The Exception-Based Report (Inverter to DERMS)
+To avoid sending 3,600 readings per hour, the Inverter only reports when a violation occurs. In this example, the voltage spiked to 246.2V at 15:42:05.
+
+```JSON
+{
+  "objectType": "REPORT",
+  "reportName": "Voltage_Violation_Telemetry",
+  "eventID": "Voltage_Regulation_Fast_Control",
+  "payloadDescriptors": [
+    { "objectType": "REPORT_PAYLOAD_DESCRIPTOR", "payloadType": "VOLTAGE_MONITOR", "units": "VOLTS" },
+    { "objectType": "REPORT_PAYLOAD_DESCRIPTOR", "payloadType": "USAGE", "units": "KWH" }
+  ],
+  "resources": [
+    {
+      "resourceName": "INVERTER_MASK_01",
+      "intervals": [
+        {
+          "id": 8821,
+          "intervalPeriod": { "start": "2026-03-31T15:42:05.123Z", "duration": "PT1S" },
+          "payloads": [
+            { "type": "VOLTAGE_MONITOR", "values": [246.2] },
+            { "type": "DATA_QUALITY", "values": ["BAD"] }
+          ]
+        }
+      ]
+    }
+  ]
+} 
+```
