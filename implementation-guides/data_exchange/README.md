@@ -132,6 +132,7 @@ sequenceDiagram
     Requester->>Provider: /search {intent}
     Provider->>Requester: /on_search {matching items}
 
+    Note over Requester,Provider: Credential presented at confirmation.
     Requester->>Provider: /confirm {filing/request + credential}
     Provider->>Requester: /on_confirm {payloadHash + payloadUrl + receipt}
 
@@ -140,7 +141,6 @@ sequenceDiagram
     Provider->>Requester: /on_status {streaming data} ...
     Provider->>Requester: /on_status {streaming data} ...
 
-    Note over Requester,Provider: Credential presented at confirmation.
 ```
 Above diagram shows steraming data exchange over BECKN network.  Data exchange as a credential is as a credential pull into a wallet.  REST APIs with webhooks or MQTT may also be used for data exchange where necessary.
 
@@ -156,9 +156,35 @@ Above diagram shows steraming data exchange over BECKN network.  Data exchange a
 
 **Brokered exchange:** For data shared with third parties (researchers, policymakers, market analysts), IES follows DDM-aligned principles: data remains at source, contributor retains control, access terms are codified per accessor class, and every transaction produces a receipt.
 
+
+
+### Data Standards
+
+IES Data Exchange prioritizes interoperability by adopting and extending established international standards rather than defining bespoke formats. This ensures compatibility with global energy management systems and grid operational tools.
+
+*   **OpenADR 3.0**: IES adopts or extends OpenADR 3.0 definitions for flexibility signals, demand-side management, and event-based communications where applicable.
+*   **CIM Model**: For resource definitions, grid topology, and asset metadata, IES follows or extends the Common Information Model (IEC 61968/61970).
+
+#### Data Classification
+
+Data within the ecosystem is classified into three categories based on its frequency of change and delivery model:
+
+1.  **Static Data**: Defined once or updated infrequently. This includes program registrations, resource definitions, participant metadata, and tariff policy frameworks.
+2.  **Dynamic Data**: Information that changes frequently, typically exchanged as discrete events or continuous reports.
+    *   **Events**: Time-bound signals, commands, or contracts. Examples include price signals, load limit commands for demand flexibility, and P2P contract commitments.
+    *   **Reports**: Signals representing actual observed data, such as energy meter readings (actuals), voltages, and other telemetry.
+3.  **Hybrid Data**: Data that combines relatively stable definitions with floating or periodically updated parameters (e.g., a resource with a fixed capacity but dynamic availability state).
+
+#### Data Quality and Signal Attributes
+
+To ensure trust and reliability, data objects may include additional attributes to signal:
+*   **Data Quality**: Information regarding measurement accuracy, sensor health, or method of data acquisition (e.g., estimated vs. measured).
+*   **Processing Requirements**: Specific flags or metadata required for regulatory compliance or automated processing.
+
 ### Common Layer
 
 Both public and private exchange share:
+
 
 | Component | Purpose |
 |---|---|
