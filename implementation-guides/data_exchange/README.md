@@ -37,9 +37,9 @@ IES Energy Data Exchange defines a unified architecture for **public** (verifiab
 
 ## Architecture
 
-The architecture defines core data structures and interaction patterns that can be used to build data exchange systems. It does not define a specific platform or service.  The common data structures allow for interoperability between different systems.  Data may be exchanged using differnt mechanisms such as verifiable credentials including data digests, tariff or other policy packages available over open directories, stream of realtime data exchange using open protocols like BECKN, MQTT or REST APIs + Webhooks.
+The architecture defines core data structures and interaction patterns that can be used to build data exchange systems. It does not define a specific platform or service.  The common data structures allow for interoperability between different systems.  Data may be exchanged using different mechanisms such as verifiable credentials including data digests, tariff or other policy packages available over open directories, stream of realtime data exchange using open protocols like BECKN, MQTT or REST APIs + Webhooks.
 
-The data exchange may happen over public directories or private inter party exchange.  Public directories allow for open data or catalogues to be posted by relevant authorities and consumed by anyone at any time without needing additional authorisation.  Private exchange requires participants to be authenticated and authorised to exchange data.  Public data could be used for data such as policy or triff definitions, open data, or data that is required to be shared publicly by regulation.  Private data exchange may be used for data such as consumer data, grid data, or data that is required to be shared privately by regulation.
+The data exchange may happen over public directories or private inter party exchange.  Public directories allow for open data or catalogues to be posted by relevant authorities and consumed by anyone at any time without needing additional authorisation.  Private exchange requires participants to be authenticated and authorised to exchange data.  Public data could be used for data such as policy or tariff definitions, open data, or data that is required to be shared publicly by regulation.  Private data exchange may be used for data such as consumer data, grid data, or data that is required to be shared privately by regulation.
 
 ```mermaid
 graph BT
@@ -112,9 +112,9 @@ sequenceDiagram
 
 **Upload mechanism:** Custodians upload their data to a self-maintained data store.  They register the data in DeDi with a URL pointing to the data store.  The DeDi entry includes the data's schema reference, hash, and license terms URL.  The DeDi entry is signed by the custodian establishing the root of trust.
 
-**Access mechanism:** Access to the data is granted by the custodian to the data accessor based on the license terms URL.  The data accessor can then access the data from the custodian's data store.  In some scenarios, custodians may chose to make the directory entry public, but deploy access control on the data access.  Where the data is small, for example a tariff package, the data may be included in the directory entry itself.
+**Access mechanism:** Access to the data is granted by the custodian to the data accessor based on the license terms URL.  The data accessor can then access the data from the custodian's data store.  In some scenarios, custodians may choose to make the directory entry public, but deploy access control on the data access.  Where the data is small, for example a tariff package, the data may be included in the directory entry itself.
 
-**Discovery mechanism:** All public data is cacheable and accessible publicly.  To make the discovery of data easier - catalog files may be published by custodians in DeDi with URLs pointing to the catalog file.  This can be caches and indexed by any search and access mechanism such as web search or BECKN discovery.
+**Discovery mechanism:** All public data is cacheable and accessible publicly.  To make the discovery of data easier - catalog files may be published by custodians in DeDi with URLs pointing to the catalog file.  This can be cached and indexed by any search and access mechanism such as web search or BECKN discovery.
 
 **Trust model:** Content hashes over data objects, issuer digital signatures, public key lookup via directories. No central trust authority — verification is portable and deterministic.
 
@@ -144,7 +144,7 @@ sequenceDiagram
     Provider->>Requester: /on_status {streaming data} ...
 
 ```
-Above diagram shows steraming data exchange over BECKN network.  Data exchange as a credential is as a credential pull into a wallet.  REST APIs with webhooks or MQTT may also be used for data exchange where necessary.
+Above diagram shows streaming data exchange over BECKN network.  Data exchange as a credential is as a credential pull into a wallet.  REST APIs with webhooks or MQTT may also be used for data exchange where necessary.
 
 **What lives here:**
 - Regulatory filings (DISCOM → regulator submissions with validation, attestation, receipts)
@@ -327,24 +327,24 @@ To ensure trust and reliability, data objects may include additional attributes 
 
 Private data exchange requires explicit authorisation before exchange of data.  Various authorisation schemes may be used based on the business requirements:
 
-* When exchanging data as a credential, for example when importing into DigiLocker, the creential pull and sharing shall follow the standard OIDC flows.  The credentials are signed by the issuer and can be verified by the verifier.
+* When exchanging data as a credential, for example when importing into DigiLocker, the credential pull and sharing shall follow the standard OIDC flows.  The credentials are signed by the issuer and can be verified by the verifier.
 * When exchanging the data over a private network, such as a BECKN network - the exchanging parties shall be known based on the network onboarding and may exchange data based on the trust established during onboarding.
 * When exchanging data over a public network, other authorisation mechanisms such as OAuth shall be used to establish trust.
 
 Where necessary, the data is signed by the provider and provided under explicit and informed consent of the data owner.  Where aggregated data is necessary to be shared for grid management, the data shall be anonymised, aggregated, minimised or appropriately masked to protect the identity of the original data owner and the data shall be deemed to then be owned by the appropriate utility or grid operator.  The dyanmic data masking requirements and further data use or sharing shall be defined in the data sharing agreement.
 
-Sensitive data shall be shared over secure networks or appropriately secure channels.  Utilities shall follow the principle of sharing data to known outhorised recepient where possible rather than return to requestor model to ensure malicious actors cannot access sensitive data.
+Sensitive data shall be shared over secure networks or appropriately secure channels.  Utilities shall follow the principle of sharing data to known authorised recipient where possible rather than return to requestor model to ensure malicious actors cannot access sensitive data.
 
 ## Use case models
 
 ### Policy as Code — Public Discovery Flow
 
-Policy as code may be used to capture tariff policies including slab based billiing, time of day tariffs, deviation penalties, or other complex tariff structures.  Code may also be used to set requirements on report frequency, data quality, or other data exchange parameters.  Policy may be published by regulators, utilities, or other entities.  Policy may be consumed by apps, agents, or other entities.  Policy may be published in public data exchange or provided dynamically during private data exchange.
+Policy as code may be used to capture tariff policies including slab based billing, time of day tariffs, deviation penalties, or other complex tariff structures.  Code may also be used to set requirements on report frequency, data quality, or other data exchange parameters.  Policy may be published by regulators, utilities, or other entities.  Policy may be consumed by apps, agents, or other entities.  Policy may be published in public data exchange or provided dynamically during private data exchange.
 
 
 ### Disclosure — Public Access Flow
 
-Disclosures are derived from accepted private filings and published to the public data exchange.  The derivation may require data aggregation or anymisation to support dynamic data maskinhg requirements.  It is strongly recommened to capture these policies as policy objects that are published to the public data exchange.
+Disclosures are derived from accepted private filings and published to the public data exchange.  The derivation may require data aggregation or anonymisation to support dynamic data masking requirements.  It is strongly recommended to capture these policies as policy objects that are published to the public data exchange.
 
 ---
 
@@ -473,14 +473,14 @@ This event combines native PRICE and LIMIT signals with our new TRADE_COMMITMENT
 For DER visibility - 3 aspects are required:
 1. Catalogue of DER assets
 2. Telemetry data from resources related to energy and quality of operation
-3. Aggregate reports for anlysis and planning
+3. Aggregate reports for analysis and planning
 
 All these can be realised as cases of data exchange.  The 1st two uses need a private data exchange, while the 3rd may sometimes use a public data exchange.
 
 The list of DER assets and their details could be obtained via API end points.
 
 Consistent with OpenADR 3.0, this could be via below APIs
-* GET /resources - return a liost of all resources with high level details
+* GET /resources - return a list of all resources with high level details
 * GET /resources/{resourceId} - return details of a specific resource
 * POST /resources/{resourceId} - update details of a specific resource
 * DELETE /resources/{resourceId} - delete a specific resource
@@ -595,7 +595,7 @@ Here is an example of GET /resources/{resourceId}:
 
 The telemetry details can be seen as energy data exchange reports under a subscription model.  MQTT, REST API + Webhooks or BECKN could be used to deliver these reports.
 
-Aggregated reports over a defined perioud could be shared as a file exchange.  For example, a utility may publish a daily report of all DER generation in a region for the purposes of planning.
+Aggregated reports over a defined period could be shared as a file exchange.  For example, a utility may publish a daily report of all DER generation in a region for the purposes of planning.
 
 Here is an example of a report that shows aggregation, actual measurements and estimated values:
 
@@ -683,7 +683,7 @@ New Payload Types:
 New Attributes:
 
 * *REPORT_DEADBAND*: The percentage change required to trigger a new report (e.g., 0.5%).
-* *SAMPLING_RATE*: Set to a high frequncy sych as 1S (1 second).
+* *SAMPLING_RATE*: Set to a high frequency such as 1S (1 second).
 
 2. The High-Frequency Control Event (DERMS to Inverter)
 This event defines the "Safe Zone." If the voltage stays between 235V and 245V, the Inverter follows its local curve. If it hits the limit, the DERMS sends a DISPATCH_SETPOINT to curtail generation immediately.
