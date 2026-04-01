@@ -552,6 +552,190 @@ This event combines native PRICE and LIMIT signals with our new TRADE_COMMITMENT
   ]
 }
 ```
+---
+# Appendix : DER visibility related data exchange
+
+For DER visibility - 3 aspects are required:
+1. Catalogue of DER assets
+2. Telemetry data from resources related to energy and quality of operation
+3. Aggregate reports for anlysis and planning
+
+All these can be realised as cases of data exchange.
+
+The list of DER assets and their details could be obtained via API end points.
+
+Consistent with OpenADR 3.0, this could be via below APIs
+* GET /resources - return a liost of all resources with high level details
+* GET /resources/{resourceId} - return details of a specific resource
+* POST /resources/{resourceId} - update details of a specific resource
+* DELETE /resources/{resourceId} - delete a specific resource
+
+The resource addition and deletion could be done by the utilities.  The GET APIs can be supported for all necessary users.
+
+1. Users only see the resources they are entitled to see.  For example, some users may see only aggregated resources while others may see the individual resources.  Location information may be seen by only those entitled to see it, etc.
+
+2. An API approach supports a decentralised implementation and also allows for virtual resources to be easily observed.  Core APIs with real asset definitions could be implemented over registries, while value added services may define virtual resources over these APIs.
+
+```mermaid
+graph TD
+    %% Distribution Node
+    DN(("fa:fa-bolt<br/>Distribution Node"))
+
+    %% House 1: EV Charger & Car
+    subgraph H1 [House 1]
+        H1_Main["fa:fa-house<br/>Residential"]
+        EV_Charger["fa:fa-charging-station<br/>EV Charger"]
+        EV_Car["fa:fa-car<br/>Electric Vehicle"]
+        
+        H1_Main --- EV_Charger --- EV_Car
+    end
+
+    %% House 2: Solar & AC
+    subgraph H2 [House 2]
+        H2_Main["fa:fa-house<br/>Residential"]
+        Solar["fa:fa-solar-panel<br/>Solar Array"]
+        AC["fa:fa-snowflake<br/>Air Conditioning"]
+        
+        H2_Main --- Solar
+        H2_Main --- AC
+    end
+
+    %% House 3: Standard
+    subgraph H3 [House 3]
+        H3_Main["fa:fa-house<br/>Residential"]
+    end
+
+    %% Connections to Distribution Node
+    DN --- H1_Main
+    DN --- H2_Main
+    DN --- H3_Main
+
+    %% Styling
+    style DN fill:#f9f,stroke:#333,stroke-width:4px
+    style Solar fill:#ff9,stroke:#333
+    style EV_Car fill:#9f9,stroke:#333
+    style AC fill:#9ff,stroke:#333
+```
+
+
+Here is an example of GET /resources:
+
+```JSON
+[
+  {
+    "id": "res-inv-001",
+    "createdDateTime": "2026-03-31T10:00:00Z",
+    "modificationDateTime": "2026-03-31T10:00:00Z",
+    "objectType": "RESOURCE",
+    "resourceName": "Residential_Inverter_01",
+    "venID": "ven-house-12"
+  },
+  {
+    "id": "res-ev-002",
+    "createdDateTime": "2026-03-31T10:05:00Z",
+    "modificationDateTime": "2026-03-31T10:05:00Z",
+    "objectType": "RESOURCE",
+    "resourceName": "EVSE_Charger_Alpha",
+    "venID": "ven-house-12"
+  }
+]
+```
+
+Here is an example of GET /resources/{resourceId}:
+
+```JSON
+{
+  "id": "res-9988",
+  "createdDateTime": "2026-03-15T09:00:00Z",
+  "modificationDateTime": "2026-03-15T09:10:00Z",
+  "objectType": "RESOURCE",
+  "resourceName": "INVERTER_MASK_01",
+  "venID": "ven-4455",
+  "attributes": [
+    {
+      "type": "LOCATION",
+      "values": [12.9716, 77.5946]
+    },
+    {
+      "type": "MAX_POWER_EXPORT",
+      "values": [5.0]
+    },
+    {
+      "type": "DESCRIPTION",
+      "values": ["Residential PV Inverter with 1s telemetry capability"]
+    }
+  ]
+}
+``` 
+
+The telemetry details can be seen as energy data exchange reports under a subscription model.  MQTT, REST API + Webhooks or BECKN could be used to deliver these reports.
+
+Aggregated reports over a defined perioud could be shared as a file exchange.  For example, a utility may publish a daily report of all DER generation in a region for the purposes of planning.
+
+Here is an example of a report that shows aggregation, actual measurements and estimated values:
+
+```JSON
+{
+  "objectType": "REPORT",
+  "reportName": "Hybrid_Telemetry_Audit",
+  "clientName": "Virtual_Aggregator_01",
+  "payloadDescriptors": [
+    {
+      "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "payloadType": "USAGE",
+      "readingType": "SUMMED",
+      "units": "KWH"
+    },
+    {
+      "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "payloadType": "USAGE",
+      "readingType": "DIRECT_READ",
+      "units": "KWH"
+    }
+  ],
+  "resources": [
+    {
+      "resourceName": "TOTAL_COMMUNITY_LOAD",
+      "description": "Aggregated sum of 20 residential meters",
+      "intervals": [
+        {
+          "id": 101,
+          "intervalPeriod": { "start": "2026-04-01T14:00:00Z", "duration": "PT30M" },
+          "payloads": [
+            { "type": "USAGE", "values": [45.20] } 
+          ]
+        }
+      ]
+    },
+    {
+      "resourceName": "METER_MASK_001",
+      "description": "Actual real-time import telemetry",
+      "intervals": [
+        {
+          "id": 101,
+          "payloads": [
+            { "type": "USAGE", "values": [2.15] }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceName": "METER_MASK_002",
+      "description": "Estimated export due to local sensor timeout",
+      "intervals": [
+        {
+          "id": 101,
+          "payloads": [
+            { "type": "USAGE", "values": [0.85] },
+            { "type": "DATA_QUALITY", "values": ["ESTIMATED"] }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
 
 ---
 # Appendix : Data exchange proposal for high frequency DERMS observation and control
