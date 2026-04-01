@@ -538,20 +538,28 @@ Here is an example of GET /resources:
 ```JSON
 [
   {
-    "id": "res-inv-001",
+    "id": "res-h1-ev",
     "createdDateTime": "2026-03-31T10:00:00Z",
     "modificationDateTime": "2026-03-31T10:00:00Z",
     "objectType": "RESOURCE",
-    "resourceName": "Residential_Inverter_01",
-    "venID": "ven-house-12"
+    "resourceName": "H1_EV_Charger",
+    "venID": "ven-h1-res"
   },
   {
-    "id": "res-ev-002",
+    "id": "res-h2-solar",
     "createdDateTime": "2026-03-31T10:05:00Z",
     "modificationDateTime": "2026-03-31T10:05:00Z",
     "objectType": "RESOURCE",
-    "resourceName": "EVSE_Charger_Alpha",
-    "venID": "ven-house-12"
+    "resourceName": "H2_Solar_Array",
+    "venID": "ven-h2-res"
+  },
+  {
+    "id": "res-h2-ac",
+    "createdDateTime": "2026-03-31T10:07:00Z",
+    "modificationDateTime": "2026-03-31T10:07:00Z",
+    "objectType": "RESOURCE",
+    "resourceName": "H2_AC_Unit",
+    "venID": "ven-h2-res"
   }
 ]
 ```
@@ -560,12 +568,12 @@ Here is an example of GET /resources/{resourceId}:
 
 ```JSON
 {
-  "id": "res-9988",
+  "id": "res-h2-solar",
   "createdDateTime": "2026-03-15T09:00:00Z",
   "modificationDateTime": "2026-03-15T09:10:00Z",
   "objectType": "RESOURCE",
-  "resourceName": "INVERTER_MASK_01",
-  "venID": "ven-4455",
+  "resourceName": "H2_Solar_Array",
+  "venID": "ven-h2-res",
   "attributes": [
     {
       "type": "LOCATION",
@@ -603,15 +611,15 @@ Here is an example of a report that shows aggregation, actual measurements and e
     },
     {
       "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
-      "payloadType": "USAGE",
-      "readingType": "DIRECT_READ",
+      "payloadType": "GENERATION",
+      "readingType": "SUMMED",
       "units": "KWH"
     }
   ],
   "resources": [
     {
       "resourceName": "TOTAL_COMMUNITY_LOAD",
-      "description": "Aggregated sum of 20 residential meters",
+      "description": "Aggregated sum of 3 residential houses (H1, H2, H3)",
       "intervals": [
         {
           "id": 101,
@@ -623,8 +631,8 @@ Here is an example of a report that shows aggregation, actual measurements and e
       ]
     },
     {
-      "resourceName": "METER_MASK_001",
-      "description": "Actual real-time import telemetry",
+      "resourceName": "H1_EV_Charger",
+      "description": "Actual real-time charging telemetry",
       "intervals": [
         {
           "id": 101,
@@ -635,13 +643,13 @@ Here is an example of a report that shows aggregation, actual measurements and e
       ]
     },
     {
-      "resourceName": "METER_MASK_002",
-      "description": "Estimated export due to local sensor timeout",
+      "resourceName": "H2_Solar_Array",
+      "description": "Estimated solar export due to local sensor timeout",
       "intervals": [
         {
           "id": 101,
           "payloads": [
-            { "type": "USAGE", "values": [0.85] },
+            { "type": "GENERATION", "values": [0.85] },
             { "type": "DATA_QUALITY", "values": ["ESTIMATED"] }
           ]
         }
