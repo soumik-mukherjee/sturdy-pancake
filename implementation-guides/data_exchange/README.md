@@ -475,7 +475,7 @@ For DER visibility - 3 aspects are required:
 2. Telemetry data from resources related to energy and quality of operation
 3. Aggregate reports for anlysis and planning
 
-All these can be realised as cases of data exchange.
+All these can be realised as cases of data exchange.  The 1st two uses need a private data exchange, while the 3rd may sometimes use a public data exchange.
 
 The list of DER assets and their details could be obtained via API end points.
 
@@ -490,6 +490,8 @@ The resource addition and deletion could be done by the utilities.  The GET APIs
 1. Users only see the resources they are entitled to see.  For example, some users may see only aggregated resources while others may see the individual resources.  Location information may be seen by only those entitled to see it, etc.
 
 2. An API approach supports a decentralised implementation and also allows for virtual resources to be easily observed.  Core APIs with real asset definitions could be implemented over registries, while value added services may define virtual resources over these APIs.
+
+BECKN protocol could be used as well to realise the DER discovery.
 
 ```mermaid
 graph TD
