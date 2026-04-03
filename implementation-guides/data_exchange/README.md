@@ -485,11 +485,21 @@ Consistent with OpenADR 3.0, this could be via below APIs
 * POST /resources/{resourceId} - update details of a specific resource
 * DELETE /resources/{resourceId} - delete a specific resource
 
-The resource addition and deletion could be done by the utilities.  The GET APIs can be supported for all necessary users.
+The resource addition and deletion can be performed by utilities. The GET APIs are available to all authorized users to support resource discovery and visibility.
 
-1. Users only see the resources they are entitled to see.  For example, some users may see only aggregated resources while others may see the individual resources.  Location information may be seen by only those entitled to see it, etc.
+#### Federated Architecture
+A power distribution network can be seen as a tree, with higher-level grids composed of lower-level grids leading to final connections via a hierarchy of stations, sub-stations, transformers, etc. Resource discovery follows a similar architecture for federating discovery across the ecosystem. When returning a list of resources via `GET /resources`, a `RESOURCE_TREE` may be returned with details of the tree provider, allowing for a composable and decentralized architecture. This approach enables both real asset registries and value-added services (defining virtual resources) to be easily observed.
 
-2. An API approach supports a decentralised implementation and also allows for virtual resources to be easily observed.  Core APIs with real asset definitions could be implemented over registries, while value added services may define virtual resources over these APIs.
+#### Tree Levels
+The network tree can be visualized and addressed via levels originating from the root or from meter connections. DERs are typically positioned at level `+1` from meters, while other grid resources may be at `meter -1`, `-2`, etc. Access rights and observability may be restricted to specific level ranges within a tree or sub-tree.
+
+#### Data Security and Entitlements
+Users see only the resources and details they are entitled to see. For example, some users may see only aggregated resources while others see individual components. This is enforced via access credentials, typically issued by tree root owners (e.g., GRIDINDIA) expressing access to a specific sub-tree. 
+
+Key security principles include:
+*   **Credential Federation**: Tree owners may accept credentials from parent trees (e.g., DISCOMs accepting GRIDINDIA-issued credentials) based on established trust rules.
+*   **Access Constraints**: Credentials may limit access to a certain distance from the root or height from a leaf, or restrict visibility to specific tree levels.
+*   **Data Masking**: Access terms define what data is visible, including masking or other Data Identification Information (DII) requirements for privacy.
 
 BECKN protocol could be used as well to realise the DER discovery.
 
@@ -566,7 +576,47 @@ Here is an example of GET /resources:
 ]
 ```
 
+Example of Federated Resource Discovery (India National Grid)
+
+```JSON
+[
+  {
+    "id": "grid-india-root",
+    "createdDateTime": "2026-03-31T10:00:00Z",
+    "modificationDateTime": "2026-03-31T10:00:00Z",
+    "objectType": "RESOURCE",
+    "resourceName": "India_National_Grid",
+    "venID": "grid-india-01"
+  },
+  {
+    "objectType": "RESOURCE_TREE",
+    "treeName": "Northern_Regional_Grid",
+    "treeUrl": "https://api.nrldc.in/ies/v1/resources",
+    "owner": "NRLDC"
+  },
+  {
+    "objectType": "RESOURCE_TREE",
+    "treeName": "Southern_Regional_Grid",
+    "treeUrl": "https://api.srldc.in/ies/v1/resources",
+    "owner": "SRLDC"
+  },
+  {
+    "objectType": "RESOURCE_TREE",
+    "treeName": "Western_Regional_Grid",
+    "treeUrl": "https://api.wrldc.in/ies/v1/resources",
+    "owner": "WRLDC"
+  },
+  {
+    "objectType": "RESOURCE_TREE",
+    "treeName": "BESCOM_Distribution_Network",
+    "treeUrl": "https://api.bescom.co.in/ies/v1/resources",
+    "owner": "BESCOM"
+  }
+]
+```
+
 Here is an example of GET /resources/{resourceId}:
+
 
 ```JSON
 {
