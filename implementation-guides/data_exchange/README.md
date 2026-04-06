@@ -725,7 +725,7 @@ OpenADR allows arbitrary _Attributes_ to be defined for a _Resource_. The standa
 | `PHASE` | `["PHASE_A", etc]` | The electrical phase connection (e.g., Phase A, B, or C). |
 
 ### Regional Context (e.g., California CSIP / Rule 21)
-The following attributes are often mandated or suggested to support advanced grid management:
+The following attributes are often mandated or suggested to support advanced grid management at a macro level via OpenADR:
 
 | Attribute Type | Status | Context | Description |
 | :--- | :--- | :--- | :--- |
@@ -742,7 +742,34 @@ The following attributes are often mandated or suggested to support advanced gri
 > [!NOTE]
 > `W_MAX_LIMIT` and `OPERATIONAL_STATE` are dynamic attributes that reflect the real-time status of the resource.
 
+#### Fine grained visibility and control requirements
+IEEE 2030.5 allows for a more fine grained visibility and control of DERs.  This is detailed below:
 
+*DERCapability (Hardware Limits)*
+
+In OpenADR, you might just see MAX_POWER_EXPORT. IEEE 2030.5 expands this to define the physical "envelope" of the inverter:
+
+* _rtgMaxW / rtgMaxVA_ : Nameplate active and apparent power ratings.
+* _rtgMaxVar / rtgMaxVarNeg_: Max reactive power (absorbing and injecting).
+* _rtgMinPF_: Minimum power factor capability.
+* _rtgVNom_: Nominal voltage rating (critical for Rule 21 autonomous curves).
+* _rtgMaxChargeRateW_: For storage, the maximum rate at which the battery can charge.
+
+*DERStatus (Real-time Health)
+While OpenADR reports USAGE, IEEE 2030.5 provides detailed operational states required for grid safety:
+
+* _inverterStatus_: Enumerations for CONNECTED, OFF, FAULT, or STARTING_UP.
+* _genConnectStatus_: Specifically for the generator/PV side connection state.
+* _localControlModeStatus_: Indicates if the device is being controlled by the utility, the local owner, or an autonomous curve (e.g., LOCAL, REMOTE).
+* _alarmStatus_: A 32-bit bitmap that flags specific grid faults like OVER_VOLTAGE, UNDER_FREQUENCY, or VOLTAGE_IMBALANCE.
+
+*DERSettings (Active Configuration)*
+These represent the "active" ruleset the device is currently following, which OpenADR usually treats as an opaque "Event":
+
+* _setWMax_: The current active power limit (curtailment setpoint).
+* _setGradW_: The default ramp rate (how fast the device changes output).
+* _setSoftStartGradW_: The ramp rate used specifically when reconnecting after a grid fault.
+* _setVRef_: The active voltage setpoint used for Volt-Var regulation.
 
 ---
 # Appendix : Data exchange proposal for high frequency DERMS observation and control
