@@ -497,9 +497,9 @@ The network tree can be visualized and addressed via levels originating from the
 Users see only the resources and details they are entitled to see. For example, some users may see only aggregated resources while others see individual components. This is enforced via access credentials, typically issued by tree root owners (e.g., GRIDINDIA) expressing access to a specific sub-tree. 
 
 Key security principles include:
-*   **Credential Federation**: Tree owners may accept credentials from parent trees (e.g., DISCOMs accepting GRIDINDIA-issued credentials) based on established trust rules.
+*   **Credential Federation**: Tree owners may accept credentials from parent trees (e.g., DISCOMs accepting GRIDINDIA-issued credentials) based on established trust rules.  The trust rules may limit access to certain levels and enforce DII requirements for safety, while allowing for transparency and visibility to authorized users.
 *   **Access Constraints**: Credentials may limit access to a certain distance from the root or height from a leaf, or restrict visibility to specific tree levels.
-*   **Data Masking**: Access terms define what data is visible, including masking or other Data Identification Information (DII) requirements for privacy.
+*   **Data Masking**: Access terms define what data is visible, including masking or other Data Identification Information (DII) requirements for privacy.  The data visible is explictly allowed and not implicitly allowed.
 
 BECKN protocol could be used as well to realise the DER discovery.
 
