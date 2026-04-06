@@ -711,6 +711,38 @@ Here is an example of a report that shows aggregation, actual measurements and e
 }
 ```
 
+## Resource Details Requirements
+
+### OpenADR 3.0 Standard Attributes
+OpenADR allows arbitrary _Attributes_ to be defined for a _Resource_. The standard specifically defines the following core attributes:
+
+| Attribute Type | Expected Values | Description |
+| :--- | :--- | :--- |
+| `LOCATION` | `[lat, lon]` | Geographic coordinates following ISO 6709. |
+| `DESCRIPTION` | `["String"]` | Human-readable context for the resource. |
+| `MAX_POWER_EXPORT` | `[number]` | Maximum kW the resource can inject into the grid. |
+| `MAX_POWER_IMPORT` | `[number]` | Maximum kW the resource can draw from the grid. |
+| `PHASE` | `["PHASE_A", etc]` | The electrical phase connection (e.g., Phase A, B, or C). |
+
+### Regional Context (e.g., California CSIP / Rule 21)
+The following attributes are often mandated or suggested to support advanced grid management:
+
+| Attribute Type | Status | Context | Description |
+| :--- | :--- | :--- | :--- |
+| `LOCATION` | Mandatory | GPS Coordinates | Enables geospatial visibility and feeder mapping. |
+| `PHASE` | Mandatory | Connectivity | Vital for managing phase imbalance and local voltage. |
+| `MAX_POWER_EXPORT` | Mandatory | Nameplate Capacity | Physical safety limit defined in Interconnection Agreements. |
+| `FEEDER_ID` | Suggested | Grid Topology | Links the resource to utility CIM-based circuit models. |
+| `TRANSFORMER_ID` | Suggested | Local Topology | Used for managing secondary-side thermal constraints. |
+| `OPERATIONAL_STATE` | Mandatory | Monitoring | Indicates current connectivity (CONNECTED or DISCONNECTED). |
+| `W_MAX_LIMIT` | Required | Control | Dynamic active power limit (Watts) for demand management. |
+| `V_REF` | Required | Autonomous Functions | Nominal voltage reference used for Volt-Var curves. |
+| `SMART_INVERTER_MODEL` | Suggested | Compliance | Identifies hardware support for Phase 1, 2, or 3 functions. |
+
+> [!NOTE]
+> `W_MAX_LIMIT` and `OPERATIONAL_STATE` are dynamic attributes that reflect the real-time status of the resource.
+
+
 
 ---
 # Appendix : Data exchange proposal for high frequency DERMS observation and control
