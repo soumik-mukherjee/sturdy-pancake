@@ -48,7 +48,7 @@ graph BT
         direction LR
         VAS["Value Added Services (VAS)"]
         GO["Grid Optimization"]
-        PaC["Policy as Code"]
+        MRP["Machine-readable Policy"]
     end
 
     %% Level 2: Exchange Channels
@@ -81,7 +81,7 @@ graph BT
     classDef private fill:#fff7e6,stroke:#ffa940,stroke-width:2px;
     classDef structures fill:#f9f0ff,stroke:#722ed1,stroke-width:2px;
 
-    class Outcomes,VAS,GO,PaC outcomes;
+    class Outcomes,VAS,GO,MRP outcomes;
     class Public,PT public;
     class Private,VC,RT private;
     class Bottom,DS structures;
@@ -337,7 +337,7 @@ Sensitive data shall be shared over secure networks or appropriately secure chan
 
 ## Use case models
 
-### Policy as Code — Public Discovery Flow
+### Machine Readable Policy — Public Discovery Flow
 
 Policy as code may be used to capture tariff policies including slab based billing, time of day tariffs, deviation penalties, or other complex tariff structures.  Code may also be used to set requirements on report frequency, data quality, or other data exchange parameters.  Policy may be published by regulators, utilities, or other entities.  Policy may be consumed by apps, agents, or other entities.  Policy may be published in public data exchange or provided dynamically during private data exchange.
 
@@ -377,6 +377,29 @@ A conformance kit (validator + test vectors + reference payloads) will be publis
 ## Open Schema Principle
 
 IES defines schemas for its anchor use cases (regulatory filings, meter data, policy packs, disclosures, consumer credentials). Beyond these, **the ecosystem may define and publish additional schemas** without requiring IES approval. Any schema used in an IES-based integration MUST be **openly published** — closed or proprietary schemas are not permitted for integrations that other parties depend on. Ecosystem-contributed schemas should be registered in the IES schema registry or an equivalent discoverable location so that implementers can discover and reuse them. IES does not act as a gatekeeper; it acts as a floor.
+
+### A proposed path to open schema
+
+Key requirements:
+
+1. **Evolvability** — schemas should be designed to evolve over time without breaking existing implementations
+2. **Versioning** — schemas should be versioned to allow for backward compatibility
+3. **Coexistence of multiple versions** — multiple versions of schemas maybe in use simultaniously
+4. **Configurability** — for the same object type, different use cases may require different details to be shared.  Data needs to be minimised, aggregated or masked for security, privacy and efficiency reasons.
+5. **Extensibility** — schemas should be extensible to allow for new features to be added
+6. **Openness** — schemas should be openly published and available for use by any party
+
+
+#### Extensible Attribute Patterns
+
+IES adopts the extensible architecture proven in standards like OpenADR 3.0 and BECKN, focusing on well-defined object types (`PROGRAM`, `RESOURCE`, `EVENT`, `REPORT`) with a flexible metadata layer.
+
+*   **Flexible Attribute Sets**: While each object has a defined base structure, the schema allows for an arbitrary set of attributes. This ensures core specification stability while allowing specific implementations to carry necessary domain data.
+*   **Handling Unknown Attributes**: The specification defines a standard set of "must-understand" attributes. For attributes outside this set, clear rules are established for graceful handling — systems that do not recognise an attribute must preserve and pass it through, ensuring they do not break downstream automation.
+*   **Layered Definitions**: This approach allows specific deployments to add additional definitions and rules without impacting the base protocol. For example, specific regulatory regimes (like California's Rule 21) can define mandatory attribute sets for their jurisdiction while remaining conformant to the global specification.
+*   **BECKN Alignment**: BECKN tags follow a similar approach, providing a framework where additional attributes can be defined along with their usage rules.
+
+This framework provides the necessary flexibility to support diverse sector requirements while maintaining a single, repeatable interaction grammar.
 
 ---
 ## Additional Resources
