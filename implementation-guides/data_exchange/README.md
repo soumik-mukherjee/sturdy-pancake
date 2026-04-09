@@ -128,23 +128,45 @@ Private data is access-controlled, consent-gated.  Private data may contain sens
 
 ```mermaid
 sequenceDiagram
-    participant Requester as Requester (e.g., Regulator)
-    participant Provider as Provider (e.g., DISCOM)
+    participant Requester as Requester (e.g., DISCOM)
+    participant Provider as Provider (e.g., AMISP)
 
     Requester->>Provider: /search {intent}
     Provider->>Requester: /on_search {matching items}
 
     Note over Requester,Provider: Credential presented at confirmation.
     Requester->>Provider: /confirm {filing/request + credential}
-    Provider->>Requester: /on_confirm {payloadHash + payloadUrl + receipt}
+    Provider->>Requester: /on_confirm {receipt}
 
-    Provider->>Requester: /on_status {streaming data}
+    Provider->>Requester: /on_status {streaming data, for short data, this happens once}
     Provider->>Requester: /on_status {streaming data} ...
     Provider->>Requester: /on_status {streaming data} ...
     Provider->>Requester: /on_status {streaming data} ...
 
 ```
 Above diagram shows streaming data exchange over BECKN network.  Data exchange as a credential is as a credential pull into a wallet.  REST APIs with webhooks or MQTT may also be used for data exchange where necessary.
+
+Data exchange may be performed as a push as well, for example a DISCOM may push data to a regulator.
+
+```mermaid
+sequenceDiagram
+    participant Requester as Requester (e.g., Regulator)
+    participant Recipient as Recipient (e.g., DISCOM)
+
+    Requester->>Recipient: /search {intent}
+    Recipient->>Requester: /on_search {matching items}
+
+    Note over Requester,Recipient: Credential presented at confirmation.
+    Requester->>Recipient: /confirm {filing/request + credential}
+    Recipient->>Requester: /on_confirm {receipt}
+
+    Recipient->>Requester: /update {data, for short data, this happens once}
+    Recipient->>Requester: /update {data} ...
+    Recipient->>Requester: /update {data} ...
+    Recipient->>Requester: /update {data} ...
+
+```
+
 
 **What lives here:**
 - Regulatory filings (DISCOM → regulator submissions with validation, attestation, receipts)
