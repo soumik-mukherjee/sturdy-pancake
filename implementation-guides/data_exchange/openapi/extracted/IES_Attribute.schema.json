@@ -1,0 +1,42 @@
+{
+  "$id": "https://india-energy-stack.github.io/schemas/IES_Attribute.schema.json",
+  "description": "Extensible attribute map supporting IES specific policy keys.",
+  "type": "object",
+  "required": [
+    "type",
+    "values"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "TARIFF_STRUCTURE",
+        "SLAB_DEFINITION",
+        "TOU_CAPABILITIES",
+        "TOU_PEAK_MORNING",
+        "TOU_PEAK_EVENING",
+        "TOU_SURCHARGE_PERCENT",
+        "TOU_OFF_PEAK_REBATE_PERCENT"
+      ]
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  }
+}

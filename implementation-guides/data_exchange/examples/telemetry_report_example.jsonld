@@ -1,0 +1,80 @@
+{
+  "@context": "../ies_context.jsonld",
+  "objectType": "REPORT",
+  "id": "report-ies-telemetry-rich-001",
+  "reportName": "Complex_Audit_Telemetry_with_Aggregation",
+  "eventID": "India_Grid_Flex_2026_Audit",
+  "clientName": "Virtual_Aggregator_North_01",
+  "payloadDescriptors": [
+    {
+      "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "payloadType": "USAGE",
+      "readingType": "SUMMED",
+      "units": "KWH"
+    },
+    {
+      "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "payloadType": "DATA_QUALITY",
+      "readingType": "FLAG"
+    }
+  ],
+  "resources": [
+    {
+      "resourceName": "AGGREGATED_REPORT",
+      "intervals": [
+        {
+          "id": 101,
+          "intervalPeriod": { "start": "2026-04-10T08:00:00Z", "duration": "PT1H" },
+          "payloads": [{ "type": "USAGE", "values": [45.50] }]
+        },
+        {
+          "id": 102,
+          "intervalPeriod": { "start": "2026-04-10T09:00:00Z", "duration": "PT1H" },
+          "payloads": [{ "type": "USAGE", "values": [38.20] }]
+        }
+      ]
+    },
+    {
+      "resourceName": "METER_IND_001",
+      "intervals": [
+        {
+          "id": 201,
+          "intervalPeriod": { "start": "2026-04-10T08:00:00Z", "duration": "PT1H" },
+          "payloads": [
+            { "type": "USAGE", "values": [12.50] },
+            { "type": "DATA_QUALITY", "values": ["VALID"] }
+          ]
+        },
+        {
+          "id": 202,
+          "intervalPeriod": { "start": "2026-04-10T09:00:00Z", "duration": "PT1H" },
+          "payloads": [
+            { "type": "USAGE", "values": [11.80] },
+            { "type": "DATA_QUALITY", "values": ["ESTIMATED"] }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceName": "METER_IND_002",
+      "intervals": [
+        {
+          "id": 301,
+          "intervalPeriod": { "start": "2026-04-10T08:00:00Z", "duration": "PT1H" },
+          "payloads": [
+            { "type": "USAGE", "values": [15.20] },
+            { "type": "DATA_QUALITY", "values": ["VALID"] }
+          ]
+        },
+        {
+          "id": 302,
+          "intervalPeriod": { "start": "2026-04-10T09:00:00Z", "duration": "PT1H" },
+          "payloads": [
+            { "type": "USAGE", "values": [0.0] },
+            { "type": "DATA_QUALITY", "values": ["MISSING"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

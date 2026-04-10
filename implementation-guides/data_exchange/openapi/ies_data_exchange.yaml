@@ -1,0 +1,112 @@
+openapi: 3.1.0
+info:
+  title: IES Energy Data Exchange API
+  version: 1.0.0
+  description: |
+    Formal specification of the India Energy Stack (IES) Energy Data Exchange,
+    building upon OpenADR 3.1.0 and adding machine-readable policy extensions
+    for Slab billing and Time of Use (ToU) tariffs.
+paths:
+  /reports:
+    get:
+      summary: Search reports
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IES_Report'
+  /programs:
+    get:
+      summary: Search programs (Tariff Specifications)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IES_Program'
+
+components:
+  schemas:
+    IES_Report:
+      description: |
+        A telemetry report mapping to OpenADR 3.1.0 'report' with IES context.
+        Supports multiple meters and data quality flags.
+      type: object
+      required: [objectType, eventID, clientName, resources]
+      properties:
+        "@context":
+          type: string
+          example: "./ies_context.jsonld"
+        objectType:
+          type: string
+          enum: [REPORT]
+        id:
+          type: string
+        reportName:
+          type: string
+        eventID:
+          type: string
+        clientName:
+          type: string
+        payloadDescriptors:
+          type: array
+          items:
+            $ref: 'openadr3.yaml#/components/schemas/reportPayloadDescriptor'
+        resources:
+          type: array
+          items:
+            type: object
+            required: [resourceName, intervals]
+            properties:
+              resourceName:
+                type: string
+              intervals:
+                type: array
+                items:
+                  $ref: 'openadr3.yaml#/components/schemas/interval'
+
+    IES_Program:
+      description: |
+        A tariff specification mapping to OpenADR 3.1.0 'program' with IES context.
+        Includes machine-readable policy attributes for TOU and SLAB billing.
+      type: object
+      required: [objectType, programName]
+      properties:
+        "@context":
+          type: string
+          example: "./ies_context.jsonld"
+        objectType:
+          type: string
+          enum: [PROGRAM]
+        id:
+          type: string
+        programName:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/IES_Attribute'
+
+    IES_Attribute:
+      description: Extensible attribute map supporting IES specific policy keys.
+      type: object
+      required: [type, values]
+      properties:
+        type:
+          type: string
+          enum: [TARIFF_STRUCTURE, SLAB_DEFINITION, TOU_CAPABILITIES, TOU_PEAK_MORNING, TOU_PEAK_EVENING, TOU_SURCHARGE_PERCENT, TOU_OFF_PEAK_REBATE_PERCENT]
+        values:
+          type: array
+          items:
+            anyOf:
+              - type: string
+              - type: number
+              - type: integer
+              - type: boolean

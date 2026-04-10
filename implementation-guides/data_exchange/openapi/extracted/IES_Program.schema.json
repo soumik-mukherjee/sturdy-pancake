@@ -1,0 +1,71 @@
+{
+  "$id": "https://india-energy-stack.github.io/schemas/IES_Program.schema.json",
+  "description": "A tariff specification mapping to OpenADR 3.1.0 'program' with IES context.\nIncludes machine-readable policy attributes for TOU and SLAB billing.\n",
+  "type": "object",
+  "required": [
+    "objectType",
+    "programName"
+  ],
+  "properties": {
+    "@context": {
+      "type": "string",
+      "example": "./ies_context.jsonld"
+    },
+    "objectType": {
+      "type": "string",
+      "enum": [
+        "PROGRAM"
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "programName": {
+      "type": "string"
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "description": "Extensible attribute map supporting IES specific policy keys.",
+        "type": "object",
+        "required": [
+          "type",
+          "values"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "TARIFF_STRUCTURE",
+              "SLAB_DEFINITION",
+              "TOU_CAPABILITIES",
+              "TOU_PEAK_MORNING",
+              "TOU_PEAK_EVENING",
+              "TOU_SURCHARGE_PERCENT",
+              "TOU_OFF_PEAK_REBATE_PERCENT"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
