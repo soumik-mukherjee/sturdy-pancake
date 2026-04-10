@@ -1,0 +1,56 @@
+openapi: 3.1.0
+info:
+  title: IES Energy Data Exchange Schemas
+  version: 1.0.0
+  description: |
+    Formal schema-only specification of the India Energy Stack (IES) Data Exchange.
+    This specification strictly inherits from OpenADR 3.1.0 and provides
+    semantic extensions for machine-readable policy (Slab/ToU).
+
+components:
+  schemas:
+    IES_Report:
+      description: |
+        A telemetry report consistent with oadr:report, extended for JSON-LD.
+      allOf:
+        - $ref: 'openadr3.yaml#/components/schemas/report'
+        - type: object
+          properties:
+            "@context":
+              type: string
+              example: "../ies_context.jsonld"
+
+    IES_Program:
+      description: |
+        A tariff specification consistent with oadr:program, extended for JSON-LD
+        and IES-specific policy attributes.
+      allOf:
+        - $ref: 'openadr3.yaml#/components/schemas/program'
+        - type: object
+          properties:
+            "@context":
+              type: string
+              example: "../ies_context.jsonld"
+            # We override or extend attributes to use IES_Attribute
+            attributes:
+              type: array
+              items:
+                $ref: '#/components/schemas/IES_Attribute'
+
+    IES_Attribute:
+      description: IES-specific attribute mapping for Slab and ToU billing.
+      allOf:
+        - $ref: 'openadr3.yaml#/components/schemas/valuesMap'
+        - type: object
+          properties:
+            type:
+              type: string
+              enum: [TARIFF_STRUCTURE, SLAB_DEFINITION, TOU_CAPABILITIES, TOU_PEAK_MORNING, TOU_PEAK_EVENING, TOU_SURCHARGE_PERCENT, TOU_OFF_PEAK_REBATE_PERCENT]
+            values:
+              type: array
+              items:
+                anyOf:
+                  - type: string
+                  - type: number
+                  - type: integer
+                  - type: boolean
