@@ -118,6 +118,11 @@
     "TOU_SURCHARGE_PERCENT": "ies:TouSurchargePercent",
     "TOU_OFF_PEAK_REBATE_PERCENT": "ies:TouOffPeakRebatePercent",
 
+    "TOU_SLOT": "ies:TouSlot",
+    "timeSlot": "ies:timeSlot",
+    "slotType": "ies:slotType",
+    "unit": "ies:unit",
+
     "xsd": "http://www.w3.org/2001/XMLSchema#"
   }
 }

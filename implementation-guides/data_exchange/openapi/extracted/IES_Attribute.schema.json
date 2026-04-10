@@ -1,104 +1,82 @@
 {
   "$id": "https://india-energy-stack.github.io/schemas/IES_Attribute.schema.json",
-  "description": "IES-specific attribute mapping for Slab and ToU billing.",
-  "allOf": [
-    {
-      "type": "object",
-      "description": "Represents one or more values associated with a type.\n\nSee enumerations in Definitions for defined string values, or use privately defined strings\n",
-      "required": [
-        "type",
-        "values"
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "description": "Represents the nature of values.\n\nSee enumerations in Definitions for defined string values, or use privately defined strings\n",
-          "example": "PRICE"
-        },
-        "values": {
-          "type": "array",
-          "description": "A list of data points. Most often a singular value such as a price.",
-          "example": [
-            0.17
-          ],
-          "items": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "object",
-                "description": "A pair of floats typically used as a point on a 2 dimensional grid.",
-                "required": [
-                  "x",
-                  "y"
-                ],
-                "properties": {
-                  "x": {
-                    "type": "number",
-                    "format": "float",
-                    "description": "A value on an x axis.",
-                    "example": 1.0
-                  },
-                  "y": {
-                    "type": "number",
-                    "format": "float",
-                    "description": "A value on a y axis.",
-                    "example": 2.0
-                  }
-                }
-              }
-            ]
-          }
-        }
-      }
+  "description": "IES-specific attribute mapping for Slab and ToU billing.\nWhile compatible with the oadr:valuesMap shape, this component supports \nadvanced objects (like TOU_Adjustment) in its values array.\n",
+  "type": "object",
+  "required": [
+    "type",
+    "values"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Represents the nature of values.",
+      "enum": [
+        "TARIFF_STRUCTURE",
+        "SLAB_DEFINITION",
+        "TOU_CAPABILITIES",
+        "TOU_SLOT",
+        "TOU_PEAK_MORNING",
+        "TOU_PEAK_EVENING",
+        "TOU_SURCHARGE_PERCENT",
+        "TOU_OFF_PEAK_REBATE_PERCENT"
+      ]
     },
-    {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "TARIFF_STRUCTURE",
-            "SLAB_DEFINITION",
-            "TOU_CAPABILITIES",
-            "TOU_PEAK_MORNING",
-            "TOU_PEAK_EVENING",
-            "TOU_SURCHARGE_PERCENT",
-            "TOU_OFF_PEAK_REBATE_PERCENT"
-          ]
-        },
-        "values": {
-          "type": "array",
-          "items": {
-            "anyOf": [
-              {
-                "type": "string"
+    "values": {
+      "type": "array",
+      "description": "A list of data points.",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "object",
+            "required": [
+              "timeSlot",
+              "slotType",
+              "value"
+            ],
+            "properties": {
+              "timeSlot": {
+                "type": "string",
+                "description": "Time range in HH:MM:SS-HH:MM:SS format",
+                "example": "06:00:00-10:00:00"
               },
-              {
-                "type": "number"
+              "slotType": {
+                "type": "string",
+                "enum": [
+                  "SURCHARGE",
+                  "DISCOUNT"
+                ]
               },
-              {
-                "type": "integer"
+              "value": {
+                "type": "number",
+                "description": "The adjustment value (percentage or absolute)"
               },
-              {
-                "type": "boolean"
+              "unit": {
+                "type": "string",
+                "description": "Unit of the adjustment value",
+                "default": "PERCENT",
+                "enum": [
+                  "PERCENT",
+                  "INR_PER_KWH"
+                ]
               }
-            ]
+            }
           }
-        }
+        ]
       }
     }
-  ]
+  }
 }

@@ -23,20 +23,24 @@
       "values": ["TIME_OF_USE_ENABLED"]
     },
     {
-      "type": "TOU_PEAK_MORNING",
-      "values": ["06:00:00-10:00:00"]
-    },
-    {
-      "type": "TOU_PEAK_EVENING",
-      "values": ["18:00:00-22:00:00"]
-    },
-    {
-      "type": "TOU_SURCHARGE_PERCENT",
-      "values": [20]
-    },
-    {
-      "type": "TOU_OFF_PEAK_REBATE_PERCENT",
-      "values": [10]
+      "type": "TOU_SLOT",
+      "values": [
+        {
+          "timeSlot": "06:00:00-10:00:00",
+          "slotType": "SURCHARGE",
+          "value": 20
+        },
+        {
+          "timeSlot": "18:00:00-22:00:00",
+          "slotType": "SURCHARGE",
+          "value": 25
+        },
+        {
+          "timeSlot": "23:00:00-05:00:00",
+          "slotType": "DISCOUNT",
+          "value": 10
+        }
+      ]
     }
   ],
   "payloadDescriptors": [
