@@ -110,6 +110,14 @@
     "write_subscriptions": "oadr:ScopeWriteSubscriptions",
     "write_vens": "oadr:ScopeWriteVens",
 
+    "TARIFF_STRUCTURE": "ies:TariffStructure",
+    "SLAB_DEFINITION": "ies:SlabDefinition",
+    "TOU_CAPABILITIES": "ies:TouCapabilities",
+    "TOU_PEAK_MORNING": "ies:TouPeakMorning",
+    "TOU_PEAK_EVENING": "ies:TouPeakEvening",
+    "TOU_SURCHARGE_PERCENT": "ies:TouSurchargePercent",
+    "TOU_OFF_PEAK_REBATE_PERCENT": "ies:TouOffPeakRebatePercent",
+
     "xsd": "http://www.w3.org/2001/XMLSchema#"
   }
 }
