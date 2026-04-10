@@ -2,6 +2,8 @@
   "@context": "../ies_context.jsonld",
   "objectType": "PROGRAM",
   "id": "prog-ies-tariff-tou-001",
+  "createdDateTime": "2026-04-10T10:00:00Z",
+  "modificationDateTime": "2026-04-10T10:00:00Z",
   "programName": "Delhi_Residential_Hybrid_TOU",
   "attributes": [
     {

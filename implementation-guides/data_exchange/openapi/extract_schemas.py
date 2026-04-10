@@ -1,6 +1,7 @@
 import yaml
 import json
 import os
+import datetime
 
 def extract_schemas(spec_file, output_dir):
     print(f"Reading OpenAPI spec from {spec_file}...")
@@ -48,17 +49,18 @@ def extract_schemas(spec_file, output_dir):
                         # Avoid infinite loops
                         if v in seen_refs:
                             continue
-                        seen_refs.add(v)
 
                         # Navigate to the ref
                         def get_from_spec(s, path):
-                            parts = path.split("/")
+                            parts = [p for p in path.split("/") if p]
                             curr = s
                             for p in parts:
-                                if p == "components" or p == "schemas":
-                                    curr = curr.get(p, {})
-                                else:
+                                try:
                                     curr = curr[p]
+                                except (KeyError, TypeError) as e:
+                                    # Special handling for standard OAS structure 
+                                    # if the spec object is slightly different
+                                    raise KeyError(f"Missing key '{p}' in path '{path}'") from e
                             return curr
 
                         try:
@@ -73,12 +75,18 @@ def extract_schemas(spec_file, output_dir):
                             
                             # Replace ref with content
                             del obj[k]
-                            # Copy to avoid side-effects
-                            obj.update(json.loads(json.dumps(ref_obj)))
-                            # Recursive call to handle nested refs
-                            resolve_and_inline(obj, seen_refs)
-                        except (KeyError, TypeError):
-                            print(f"Warning: Could not resolve ref {v}")
+                            # Copy to avoid side-effects (handle datetime objects from yaml)
+                            def datetime_handler(x):
+                                if isinstance(x, datetime.datetime):
+                                    return x.isoformat()
+                                raise TypeError("Unknown type")
+
+                            ref_obj_copy = json.loads(json.dumps(ref_obj, default=datetime_handler))
+                            obj.update(ref_obj_copy)
+                            # Recursive call to handle nested refs (passing a new set with current ref)
+                            resolve_and_inline(obj, seen_refs | {v})
+                        except (KeyError, TypeError) as e:
+                            print(f"Warning: Could not resolve ref {v} -> {e}")
                     else:
                         resolve_and_inline(v, seen_refs)
             elif isinstance(obj, list):
