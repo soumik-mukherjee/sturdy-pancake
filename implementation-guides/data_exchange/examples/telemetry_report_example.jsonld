@@ -1,5 +1,5 @@
 {
-  "@context": "../ies_context.jsonld",
+  "@context": "../specs/context.jsonld",
   "objectType": "REPORT",
   "id": "report-ies-telemetry-rich-001",
   "createdDateTime": "2026-04-10T10:00:00Z",

@@ -1,5 +1,5 @@
 {
-  "@context": "../ies_context.jsonld",
+  "@context": "../specs/context.jsonld",
   "id": "policy-mumbai-res-001",
   "objectType": "POLICY",
   "createdDateTime": "2024-04-10T11:00:00Z",

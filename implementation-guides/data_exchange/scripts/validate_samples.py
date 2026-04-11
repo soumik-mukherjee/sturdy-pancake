@@ -45,17 +45,20 @@ def validate_jsonld(sample_path, schema_path, base_spec_path):
 if __name__ == "__main__":
     current_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.join(current_dir, "..")
+    specs_dir = os.path.join(project_root, "specs")
+    extracted_dir = os.path.join(specs_dir, "extracted")
+    examples_dir = os.path.join(project_root, "examples")
     
     # 1. Validate Telemetry Report
     validate_jsonld(
-        os.path.join(project_root, "examples", "telemetry_report_example.jsonld"),
-        os.path.join(current_dir, "extracted", "IES_Report.schema.json"),
-        os.path.join(current_dir, "openadr3.yaml")
+        os.path.join(examples_dir, "telemetry_report_example.jsonld"),
+        os.path.join(extracted_dir, "IES_Report.schema.json"),
+        os.path.join(specs_dir, "openadr3.yaml")
     )
     
     # 2. Validate Tariff Specification (Standalone POLICY)
     validate_jsonld(
-        os.path.join(project_root, "examples", "tariff_specification_example.jsonld"),
-        os.path.join(current_dir, "extracted", "IES_Policy.schema.json"),
-        os.path.join(current_dir, "openadr3.yaml")
+        os.path.join(examples_dir, "tariff_specification_example.jsonld"),
+        os.path.join(extracted_dir, "IES_Policy.schema.json"),
+        os.path.join(specs_dir, "openadr3.yaml")
     )

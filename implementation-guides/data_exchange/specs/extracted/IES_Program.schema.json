@@ -315,7 +315,7 @@
       "properties": {
         "@context": {
           "type": "string",
-          "example": "../ies_context.jsonld"
+          "example": "../specs/context.jsonld"
         }
       }
     }

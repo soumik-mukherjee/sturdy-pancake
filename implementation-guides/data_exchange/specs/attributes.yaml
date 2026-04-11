@@ -18,7 +18,7 @@ components:
           properties:
             "@context":
               type: string
-              example: "../ies_context.jsonld"
+              example: "../specs/context.jsonld"
 
     IES_Program:
       description: |
@@ -30,7 +30,7 @@ components:
           properties:
             "@context":
               type: string
-              example: "../ies_context.jsonld"
+              example: "../specs/context.jsonld"
 
     IES_Policy:
       description: |
