@@ -100,6 +100,9 @@
     "ANONYMOUS": "oadr:Anonymous",
     "OAUTH2_BEARER_TOKEN": "oadr:Oauth2BearerToken",
     "CERTIFICATE": "oadr:Certificate",
+
+    "GENERATION": "ies:Generation",
+    "EXPORT": "ies:Export",
     
     "read_all": "oadr:ScopeReadAll",
     "read_targets": "oadr:ScopeReadTargets",
@@ -110,18 +113,14 @@
     "write_subscriptions": "oadr:ScopeWriteSubscriptions",
     "write_vens": "oadr:ScopeWriteVens",
 
-    "TARIFF_STRUCTURE": "ies:TariffStructure",
-    "SLAB_DEFINITION": "ies:SlabDefinition",
     "TOU_CAPABILITIES": "ies:TouCapabilities",
-    "TOU_PEAK_MORNING": "ies:TouPeakMorning",
-    "TOU_PEAK_EVENING": "ies:TouPeakEvening",
-    "TOU_SURCHARGE_PERCENT": "ies:TouSurchargePercent",
-    "TOU_OFF_PEAK_REBATE_PERCENT": "ies:TouOffPeakRebatePercent",
 
-    "TOU_SLOT": "ies:TouSlot",
-    "timeSlot": "ies:timeSlot",
-    "slotType": "ies:slotType",
-    "unit": "ies:unit",
+    "POLICY": "ies:Policy",
+    "EnergySlab": "ies:EnergySlab",
+    "energySlabs": "ies:energySlabs",
+    "surchargeTariffs": "ies:surchargeTariffs",
+    "samplingInterval": "ies:samplingInterval",
+    "policyID": "ies:policyID",
 
     "xsd": "http://www.w3.org/2001/XMLSchema#"
   }

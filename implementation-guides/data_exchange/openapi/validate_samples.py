@@ -53,9 +53,9 @@ if __name__ == "__main__":
         os.path.join(current_dir, "openadr3.yaml")
     )
     
-    # 2. Validate Tariff Specification
+    # 2. Validate Tariff Specification (Standalone POLICY)
     validate_jsonld(
         os.path.join(project_root, "examples", "tariff_specification_example.jsonld"),
-        os.path.join(current_dir, "extracted", "IES_Program.schema.json"),
+        os.path.join(current_dir, "extracted", "IES_Policy.schema.json"),
         os.path.join(current_dir, "openadr3.yaml")
     )
