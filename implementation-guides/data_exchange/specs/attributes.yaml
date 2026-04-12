@@ -37,21 +37,30 @@ components:
         A first-class container for energy policies (e.g., Tariffs).
         Includes energy slabs and recurring surcharge/discount patterns.
       type: object
-      required: [id, objectType, createdDateTime, modificationDateTime, policyID, policyType, programID]
+      required: [id, createdDateTime, modificationDateTime]
       properties:
         id:
           $ref: 'openadr3.yaml#/components/schemas/objectID'
-        objectType:
-          type: string
-          description: Types of objects addressable through API. 
-          enum: [POLICY]
         createdDateTime:
           $ref: 'openadr3.yaml#/components/schemas/dateTime'
         modificationDateTime:
           $ref: 'openadr3.yaml#/components/schemas/dateTime'
+      allOf:
+        - $ref: '#/components/schemas/IES_PolicyRequest'
+
+    IES_PolicyRequest:
+      description: |
+        A client provided description of an energy policy (e.g., Tariff).
+      type: object
+      required: [objectType, policyID, policyType, programID]
+      properties:
+        objectType:
+          type: string
+          description: Types of objects addressable through API. 
+          enum: [POLICY]
         "@context":
           type: string
-          example: "../ies_context.jsonld"
+          example: "../specs/context.jsonld"
         programID:
           $ref: 'openadr3.yaml#/components/schemas/objectID'
         policyID:

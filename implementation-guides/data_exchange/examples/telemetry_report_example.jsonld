@@ -1,6 +1,7 @@
 {
   "@context": "../specs/context.jsonld",
   "objectType": "REPORT",
+  "@type": "REPORT",
   "id": "report-ies-telemetry-rich-001",
   "createdDateTime": "2026-04-10T10:00:00Z",
   "modificationDateTime": "2026-04-10T10:00:00Z",
@@ -11,17 +12,20 @@
   "payloadDescriptors": [
     {
       "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "@type": "REPORT_PAYLOAD_DESCRIPTOR",
       "payloadType": "USAGE",
       "readingType": "SUMMED",
       "units": "KWH"
     },
     {
       "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "@type": "REPORT_PAYLOAD_DESCRIPTOR",
       "payloadType": "GENERATION",
       "units": "KWH"
     },
     {
       "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "@type": "REPORT_PAYLOAD_DESCRIPTOR",
       "payloadType": "EXPORT",
       "units": "KWH"
     }

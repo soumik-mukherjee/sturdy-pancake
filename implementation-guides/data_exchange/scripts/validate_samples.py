@@ -7,7 +7,10 @@ def validate_jsonld(sample_path, schema_path, base_spec_path):
     print(f"Validating {sample_path} against {schema_path}...")
     
     with open(sample_path, 'r') as f:
-        instance = json.load(f)
+        data = json.load(f)
+    
+    # Handle list of instances or single instance
+    instances = data if isinstance(data, list) else [data]
     
     with open(schema_path, 'r') as f:
         schema = json.load(f)
@@ -15,19 +18,13 @@ def validate_jsonld(sample_path, schema_path, base_spec_path):
     with open(base_spec_path, 'r') as f:
         base_spec = yaml.safe_load(f)
         
-    # The spec uses 'openadr3.yaml#/components/schemas/...'
-    # We'll use absolute paths for the store to ensure resolution
     extracted_dir = os.path.dirname(schema_path)
-    
-    # Store schema collegaue files for local resolution
     store = {
         f"https://india-energy-stack.github.io/schemas/{os.path.basename(schema_path)}": schema,
         f"file://{os.path.abspath(os.path.join(extracted_dir, '..', 'openadr3.yaml'))}": base_spec,
         "openadr3.yaml": base_spec
     }
     
-    # Simple workaround for referencing colleague files: 
-    # add them to the store as well if they exist
     for f_name in os.listdir(extracted_dir):
         if f_name.endswith(".schema.json"):
             with open(os.path.join(extracted_dir, f_name), 'r') as f_obj:
@@ -36,11 +33,13 @@ def validate_jsonld(sample_path, schema_path, base_spec_path):
     resolver = RefResolver(base_uri=f"file://{os.path.abspath(extracted_dir)}/", referrer=schema, store=store)
     
     try:
-        validate(instance=instance, schema=schema, resolver=resolver)
+        for instance in instances:
+            validate(instance=instance, schema=schema, resolver=resolver)
         print(f"SUCCESS: {sample_path} is valid.")
     except Exception as e:
         print(f"FAILURE: {sample_path} failed validation.")
         print(e)
+        raise e
 
 if __name__ == "__main__":
     current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -48,17 +47,40 @@ if __name__ == "__main__":
     specs_dir = os.path.join(project_root, "specs")
     extracted_dir = os.path.join(specs_dir, "extracted")
     examples_dir = os.path.join(project_root, "examples")
+    bootcamp_dir = os.path.join(project_root, "bootcamp")
     
-    # 1. Validate Telemetry Report
+    base_spec = os.path.join(specs_dir, "openadr3.yaml")
+
+    print("\n--- Validating Examples ---")
     validate_jsonld(
         os.path.join(examples_dir, "telemetry_report_example.jsonld"),
         os.path.join(extracted_dir, "IES_Report.schema.json"),
-        os.path.join(specs_dir, "openadr3.yaml")
+        base_spec
     )
-    
-    # 2. Validate Tariff Specification (Standalone POLICY)
     validate_jsonld(
         os.path.join(examples_dir, "tariff_specification_example.jsonld"),
         os.path.join(extracted_dir, "IES_Policy.schema.json"),
-        os.path.join(specs_dir, "openadr3.yaml")
+        base_spec
     )
+
+    if os.path.exists(bootcamp_dir):
+        print("\n--- Validating Bootcamp Data ---")
+        # Validate Programs
+        validate_jsonld(
+            os.path.join(bootcamp_dir, "programs.jsonld"),
+            os.path.join(extracted_dir, "IES_Program.schema.json"),
+            base_spec
+        )
+        # Validate Policies
+        validate_jsonld(
+            os.path.join(bootcamp_dir, "policies.jsonld"),
+            os.path.join(extracted_dir, "IES_Policy.schema.json"),
+            base_spec
+        )
+        # Validate Telemetry Chunks
+        for i in range(1, 11):
+            validate_jsonld(
+                os.path.join(bootcamp_dir, f"telemetry_chunk_{i}.jsonld"),
+                os.path.join(extracted_dir, "IES_Report.schema.json"),
+                base_spec
+            )
