@@ -102,7 +102,8 @@ def extract_schemas(spec_file, output_dir):
 
 if __name__ == "__main__":
     current_dir = os.path.dirname(os.path.abspath(__file__))
+    project_root = os.path.join(current_dir, "..")
     extract_schemas(
-        os.path.join(current_dir, "ies_data_exchange.yaml"),
-        os.path.join(current_dir, "extracted")
+        os.path.join(project_root, "specs", "attributes.yaml"),
+        os.path.join(project_root, "specs", "extracted")
     )

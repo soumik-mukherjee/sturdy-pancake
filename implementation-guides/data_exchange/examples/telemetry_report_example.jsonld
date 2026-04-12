@@ -1,24 +1,33 @@
 {
-  "@context": "../ies_context.jsonld",
+  "@context": "../specs/context.jsonld",
   "objectType": "REPORT",
+  "@type": "REPORT",
   "id": "report-ies-telemetry-rich-001",
   "createdDateTime": "2026-04-10T10:00:00Z",
   "modificationDateTime": "2026-04-10T10:00:00Z",
   "clientID": "aggregator-north-01-secure-vtn-id",
   "reportName": "Complex_Audit_Telemetry_with_Aggregation",
-  "eventID": "India_Grid_Flex_2026_Audit",
+  "eventID": "policy-mumbai-res-001",
   "clientName": "Virtual_Aggregator_North_01",
   "payloadDescriptors": [
     {
       "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "@type": "REPORT_PAYLOAD_DESCRIPTOR",
       "payloadType": "USAGE",
       "readingType": "SUMMED",
       "units": "KWH"
     },
     {
       "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
-      "payloadType": "DATA_QUALITY",
-      "readingType": "FLAG"
+      "@type": "REPORT_PAYLOAD_DESCRIPTOR",
+      "payloadType": "GENERATION",
+      "units": "KWH"
+    },
+    {
+      "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+      "@type": "REPORT_PAYLOAD_DESCRIPTOR",
+      "payloadType": "EXPORT",
+      "units": "KWH"
     }
   ],
   "resources": [
@@ -81,6 +90,19 @@
             { "type": "USAGE", "values": [0.0] },
             { "type": "DATA_QUALITY", "values": ["MISSING"] }
           ]
+        }
+      ]
+    },
+    {
+      "resourceName": "SOLAR_INVERTER_001",
+      "intervalPeriod": { "start": "2026-04-10T08:00:00Z", "duration": "PT1H" },
+      "intervals": [
+        { 
+          "id": 401, 
+          "payloads": [
+            { "type": "GENERATION", "values": [12.4] },
+            { "type": "EXPORT", "values": [8.2] }
+          ] 
         }
       ]
     }
