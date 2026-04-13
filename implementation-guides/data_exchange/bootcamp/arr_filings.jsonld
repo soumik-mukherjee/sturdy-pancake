@@ -1,6 +1,6 @@
 [
   {
-    "@context": "../specs/arr_context.jsonld",
+    "@context": "../specs/IesArrFiling/context.jsonld",
     "objectType": "ARR_FILING",
     "@type": "ARR_FILING",
     "id": "arr-xxdcl-myt-2024-29",
@@ -785,10 +785,10 @@
     ]
   },
   {
-    "@context": "../specs/arr_context.jsonld",
+    "@context": "../specs/IesArrFiling/context.jsonld",
     "objectType": "ARR_FILING",
     "@type": "ARR_FILING",
-    "id": "arr-goa-ged-historical-2012-2024",
+    "id": "arr-yyed-historical-2012-2024",
     "filingId": "JXRC/ARR/YYED/HISTORICAL/2012-2024",
     "filingType": "ANNUAL",
     "licensee": "Gamma State Electricity Department",

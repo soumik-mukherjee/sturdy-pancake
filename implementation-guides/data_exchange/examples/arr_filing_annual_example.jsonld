@@ -1,5 +1,5 @@
 {
-  "@context": "../specs/arr_context.jsonld",
+  "@context": "../specs/IesArrFiling/context.jsonld",
   "objectType": "ARR_FILING",
   "@type": "ARR_FILING",
   "id": "arr-gamma-state-ged-historical-2012-2024",
