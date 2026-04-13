@@ -1,10 +1,10 @@
 [
   {
     "@context": "../specs/context.jsonld",
-    "id": "RES-001",
+    "id": "RES-001_IMPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
-    "resourceName": "RES-001",
+    "resourceName": "RES-001_IMPORT",
     "venID": "VEN-RES-001",
     "attributes": [
       {
@@ -16,19 +16,45 @@
       {
         "type": "CAPABILITIES",
         "values": [
-          "CONSUMPTION",
-          "GENERATION",
-          "EXPORT"
+          "CONSUMPTION"
         ]
       }
     ]
   },
   {
     "@context": "../specs/context.jsonld",
-    "id": "RES-002",
+    "id": "RES-001_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
-    "resourceName": "RES-002",
+    "resourceName": "RES-001_EXPORT",
+    "venID": "VEN-RES-001",
+    "attributes": [
+      {
+        "type": "PROGRAM_ID",
+        "values": [
+          "mera-shehar-res-001"
+        ]
+      },
+      {
+        "type": "CAPABILITIES",
+        "values": [
+          "EXPORT"
+        ]
+      },
+      {
+        "type": "EXPORTING",
+        "values": [
+          true
+        ]
+      }
+    ]
+  },
+  {
+    "@context": "../specs/context.jsonld",
+    "id": "RES-002_IMPORT",
+    "objectType": "RESOURCE",
+    "@type": "RESOURCE",
+    "resourceName": "RES-002_IMPORT",
     "venID": "VEN-RES-002",
     "attributes": [
       {
@@ -40,19 +66,45 @@
       {
         "type": "CAPABILITIES",
         "values": [
-          "CONSUMPTION",
-          "GENERATION",
-          "EXPORT"
+          "CONSUMPTION"
         ]
       }
     ]
   },
   {
     "@context": "../specs/context.jsonld",
-    "id": "RES-003",
+    "id": "RES-002_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
-    "resourceName": "RES-003",
+    "resourceName": "RES-002_EXPORT",
+    "venID": "VEN-RES-002",
+    "attributes": [
+      {
+        "type": "PROGRAM_ID",
+        "values": [
+          "mera-shehar-res-001"
+        ]
+      },
+      {
+        "type": "CAPABILITIES",
+        "values": [
+          "EXPORT"
+        ]
+      },
+      {
+        "type": "EXPORTING",
+        "values": [
+          true
+        ]
+      }
+    ]
+  },
+  {
+    "@context": "../specs/context.jsonld",
+    "id": "RES-003_IMPORT",
+    "objectType": "RESOURCE",
+    "@type": "RESOURCE",
+    "resourceName": "RES-003_IMPORT",
     "venID": "VEN-RES-003",
     "attributes": [
       {
@@ -64,19 +116,45 @@
       {
         "type": "CAPABILITIES",
         "values": [
-          "CONSUMPTION",
-          "GENERATION",
-          "EXPORT"
+          "CONSUMPTION"
         ]
       }
     ]
   },
   {
     "@context": "../specs/context.jsonld",
-    "id": "RES-004",
+    "id": "RES-003_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
-    "resourceName": "RES-004",
+    "resourceName": "RES-003_EXPORT",
+    "venID": "VEN-RES-003",
+    "attributes": [
+      {
+        "type": "PROGRAM_ID",
+        "values": [
+          "mera-shehar-res-001"
+        ]
+      },
+      {
+        "type": "CAPABILITIES",
+        "values": [
+          "EXPORT"
+        ]
+      },
+      {
+        "type": "EXPORTING",
+        "values": [
+          true
+        ]
+      }
+    ]
+  },
+  {
+    "@context": "../specs/context.jsonld",
+    "id": "RES-004_IMPORT",
+    "objectType": "RESOURCE",
+    "@type": "RESOURCE",
+    "resourceName": "RES-004_IMPORT",
     "venID": "VEN-RES-004",
     "attributes": [
       {
@@ -88,19 +166,45 @@
       {
         "type": "CAPABILITIES",
         "values": [
-          "CONSUMPTION",
-          "GENERATION",
-          "EXPORT"
+          "CONSUMPTION"
         ]
       }
     ]
   },
   {
     "@context": "../specs/context.jsonld",
-    "id": "RES-005",
+    "id": "RES-004_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
-    "resourceName": "RES-005",
+    "resourceName": "RES-004_EXPORT",
+    "venID": "VEN-RES-004",
+    "attributes": [
+      {
+        "type": "PROGRAM_ID",
+        "values": [
+          "mera-shehar-res-001"
+        ]
+      },
+      {
+        "type": "CAPABILITIES",
+        "values": [
+          "EXPORT"
+        ]
+      },
+      {
+        "type": "EXPORTING",
+        "values": [
+          true
+        ]
+      }
+    ]
+  },
+  {
+    "@context": "../specs/context.jsonld",
+    "id": "RES-005_IMPORT",
+    "objectType": "RESOURCE",
+    "@type": "RESOURCE",
+    "resourceName": "RES-005_IMPORT",
     "venID": "VEN-RES-005",
     "attributes": [
       {
@@ -112,19 +216,45 @@
       {
         "type": "CAPABILITIES",
         "values": [
-          "CONSUMPTION",
-          "GENERATION",
-          "EXPORT"
+          "CONSUMPTION"
         ]
       }
     ]
   },
   {
     "@context": "../specs/context.jsonld",
-    "id": "RES-006",
+    "id": "RES-005_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
-    "resourceName": "RES-006",
+    "resourceName": "RES-005_EXPORT",
+    "venID": "VEN-RES-005",
+    "attributes": [
+      {
+        "type": "PROGRAM_ID",
+        "values": [
+          "mera-shehar-res-001"
+        ]
+      },
+      {
+        "type": "CAPABILITIES",
+        "values": [
+          "EXPORT"
+        ]
+      },
+      {
+        "type": "EXPORTING",
+        "values": [
+          true
+        ]
+      }
+    ]
+  },
+  {
+    "@context": "../specs/context.jsonld",
+    "id": "RES-006_IMPORT",
+    "objectType": "RESOURCE",
+    "@type": "RESOURCE",
+    "resourceName": "RES-006_IMPORT",
     "venID": "VEN-RES-006",
     "attributes": [
       {
@@ -136,19 +266,45 @@
       {
         "type": "CAPABILITIES",
         "values": [
-          "CONSUMPTION",
-          "GENERATION",
-          "EXPORT"
+          "CONSUMPTION"
         ]
       }
     ]
   },
   {
     "@context": "../specs/context.jsonld",
-    "id": "RES-007",
+    "id": "RES-006_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
-    "resourceName": "RES-007",
+    "resourceName": "RES-006_EXPORT",
+    "venID": "VEN-RES-006",
+    "attributes": [
+      {
+        "type": "PROGRAM_ID",
+        "values": [
+          "mera-shehar-res-001"
+        ]
+      },
+      {
+        "type": "CAPABILITIES",
+        "values": [
+          "EXPORT"
+        ]
+      },
+      {
+        "type": "EXPORTING",
+        "values": [
+          true
+        ]
+      }
+    ]
+  },
+  {
+    "@context": "../specs/context.jsonld",
+    "id": "RES-007_IMPORT",
+    "objectType": "RESOURCE",
+    "@type": "RESOURCE",
+    "resourceName": "RES-007_IMPORT",
     "venID": "VEN-RES-007",
     "attributes": [
       {
@@ -160,19 +316,45 @@
       {
         "type": "CAPABILITIES",
         "values": [
-          "CONSUMPTION",
-          "GENERATION",
-          "EXPORT"
+          "CONSUMPTION"
         ]
       }
     ]
   },
   {
     "@context": "../specs/context.jsonld",
-    "id": "RES-008",
+    "id": "RES-007_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
-    "resourceName": "RES-008",
+    "resourceName": "RES-007_EXPORT",
+    "venID": "VEN-RES-007",
+    "attributes": [
+      {
+        "type": "PROGRAM_ID",
+        "values": [
+          "mera-shehar-res-001"
+        ]
+      },
+      {
+        "type": "CAPABILITIES",
+        "values": [
+          "EXPORT"
+        ]
+      },
+      {
+        "type": "EXPORTING",
+        "values": [
+          true
+        ]
+      }
+    ]
+  },
+  {
+    "@context": "../specs/context.jsonld",
+    "id": "RES-008_IMPORT",
+    "objectType": "RESOURCE",
+    "@type": "RESOURCE",
+    "resourceName": "RES-008_IMPORT",
     "venID": "VEN-RES-008",
     "attributes": [
       {
@@ -184,9 +366,35 @@
       {
         "type": "CAPABILITIES",
         "values": [
-          "CONSUMPTION",
-          "GENERATION",
+          "CONSUMPTION"
+        ]
+      }
+    ]
+  },
+  {
+    "@context": "../specs/context.jsonld",
+    "id": "RES-008_EXPORT",
+    "objectType": "RESOURCE",
+    "@type": "RESOURCE",
+    "resourceName": "RES-008_EXPORT",
+    "venID": "VEN-RES-008",
+    "attributes": [
+      {
+        "type": "PROGRAM_ID",
+        "values": [
+          "mera-shehar-res-001"
+        ]
+      },
+      {
+        "type": "CAPABILITIES",
+        "values": [
           "EXPORT"
+        ]
+      },
+      {
+        "type": "EXPORTING",
+        "values": [
+          true
         ]
       }
     ]
