@@ -142,21 +142,44 @@ def run():
     res_ids = []
     # 80 Residential
     for i in range(1, RES_COUNT + 1):
-        rid = f"RES-{i:03d}"
+        base_rid = f"RES-{i:03d}"
         has_solar = i <= (RES_COUNT * SOLAR_PCT)
-        resources.append({
-            "@context": CONTEXT_URL,
-            "id": rid,
-            "objectType": "RESOURCE",
-            "@type": "RESOURCE",
-            "resourceName": rid,
-            "venID": f"VEN-RES-{i:03d}",
-            "attributes": [
-                {"type": "PROGRAM_ID", "values": ["mera-shehar-res-001"]},
-                {"type": "CAPABILITIES", "values": ["CONSUMPTION"] + (["GENERATION", "EXPORT"] if has_solar else [])}
-            ]
-        })
-        res_ids.append((rid, "RES", has_solar))
+        
+        if not has_solar:
+            resources.append({
+                "@context": CONTEXT_URL,
+                "id": base_rid,
+                "objectType": "RESOURCE",
+                "@type": "RESOURCE",
+                "resourceName": base_rid,
+                "venID": f"VEN-RES-{i:03d}",
+                "attributes": [
+                    {"type": "PROGRAM_ID", "values": ["mera-shehar-res-001"]},
+                    {"type": "CAPABILITIES", "values": ["CONSUMPTION"]}
+                ]
+            })
+            res_ids.append((base_rid, "RES", False))
+        else:
+            # Solar Site: Split into IMPORT and EXPORT
+            for suffix, is_export in [("_IMPORT", False), ("_EXPORT", True)]:
+                rid = f"{base_rid}{suffix}"
+                attributes = [
+                    {"type": "PROGRAM_ID", "values": ["mera-shehar-res-001"]},
+                    {"type": "CAPABILITIES", "values": ["EXPORT" if is_export else "CONSUMPTION"]}
+                ]
+                if is_export:
+                    attributes.append({"type": "EXPORTING", "values": [True]})
+                
+                resources.append({
+                    "@context": CONTEXT_URL,
+                    "id": rid,
+                    "objectType": "RESOURCE",
+                    "@type": "RESOURCE",
+                    "resourceName": rid,
+                    "venID": f"VEN-RES-{i:03d}",
+                    "attributes": attributes
+                })
+            res_ids.append((base_rid, "RES", True))
     
     # 20 Commercial
     for i in range(1, COM_COUNT + 1):
@@ -199,63 +222,70 @@ def run():
             "clientName": "Aggregator-01",
             "payloadDescriptors": [
                 {"objectType": "REPORT_PAYLOAD_DESCRIPTOR", "@type": "REPORT_PAYLOAD_DESCRIPTOR", "payloadType": "USAGE", "units": "KWH", "readingType": "DIRECT_READ"},
-                {"objectType": "REPORT_PAYLOAD_DESCRIPTOR", "@type": "REPORT_PAYLOAD_DESCRIPTOR", "payloadType": "GENERATION", "units": "KWH", "readingType": "DIRECT_READ"},
-                {"objectType": "REPORT_PAYLOAD_DESCRIPTOR", "@type": "REPORT_PAYLOAD_DESCRIPTOR", "payloadType": "EXPORT", "units": "KWH", "readingType": "DIRECT_READ"}
+                {"objectType": "REPORT_PAYLOAD_DESCRIPTOR", "@type": "REPORT_PAYLOAD_DESCRIPTOR", "payloadType": "DATA_QUALITY", "readingType": "ANNOTATION"}
             ],
             "resources": []
         }
         
         chunk_start_time = current_time
         
-        for rid, rtype, has_solar in res_ids:
-            res_entry = {
-                "resourceName": rid,
-                "intervals": []
-            }
+        for base_rid, rtype, has_solar in res_ids:
+            # Create list of actual resources for this site (1 or 2)
+            site_resources = []
+            if has_solar:
+                site_resources.append((f"{base_rid}_IMPORT", False)) # (rid, is_export)
+                site_resources.append((f"{base_rid}_EXPORT", True))
+            else:
+                site_resources.append((base_rid, False))
             
-            # Generate intervals for this chunk
+            # Pre-generate values for the whole chunk to coordinate netting
+            site_intervals = [] # list of (val, gen, status, is_missing)
             for i in range(intervals_per_chunk):
                 interval_time = chunk_start_time + timedelta(minutes=i * INTERVAL_MINS)
                 hour = interval_time.hour + (interval_time.minute / 60.0)
                 
-                # Logic for values
-                if random.random() < MISSING_PCT:
-                    # Skip interval (missing data)
-                    continue
+                is_missing = random.random() < MISSING_PCT
+                is_estimated = False if is_missing else (random.random() < ESTIMATED_PCT)
+                status = "MISSING" if is_missing else ("ESTIMATED" if is_estimated else "VALID")
                 
-                status = "DEFAULT"
-                if random.random() < ESTIMATED_PCT:
-                    status = "ESTIMATED"
-                
-                # Consumpion
                 if rtype == "RES":
-                    val = get_residential_load(hour)
+                    val = get_residential_load(hour) if not is_missing else 0.0
                 else:
-                    val = get_commercial_load(hour)
-                
-                # Note: 'status' is omitted to stay within standard OADR payloads
-                payloads = [{"type": "USAGE", "values": [round(val, 3)]}]
-                
-                # Generation/Export
-                if has_solar:
-                    gen = get_solar_gen(hour)
-                    if gen > 0:
-                        payloads.append({"type": "GENERATION", "values": [round(gen, 3)]})
-                        # Export = Gen - Consumption (simplified)
-                        export = max(0, gen - val)
-                        if export > 0:
-                            payloads.append({"type": "EXPORT", "values": [round(export, 3)]})
-                
-                res_entry["intervals"].append({
-                    "id": i,
+                    val = get_commercial_load(hour) if not is_missing else 0.0
+                    
+                gen = get_solar_gen(hour) if (has_solar and not is_missing) else 0.0
+                site_intervals.append((val, gen, status, is_missing))
+
+            # Now create entries for each resource in the site
+            for rid, is_export in site_resources:
+                res_entry = {
+                    "resourceName": rid,
                     "intervalPeriod": {
-                        "start": generate_timestamp(interval_time),
+                        "start": generate_timestamp(chunk_start_time),
                         "duration": f"PT{INTERVAL_MINS}M"
                     },
-                    "payloads": payloads
-                })
-            
-            chunk_report["resources"].append(res_entry)
+                    "intervals": []
+                }
+                
+                for i, (val, gen, status, is_missing) in enumerate(site_intervals):
+                    # Netting Logic
+                    net_usage = 0.0
+                    if not is_missing:
+                        net = gen - val
+                        if is_export:
+                            net_usage = max(0, net)
+                        else:
+                            net_usage = max(0, -net)
+                    
+                    payloads = [{"type": "USAGE", "values": [round(net_usage, 3)]}]
+                    if status != "VALID":
+                        payloads.append({"type": "DATA_QUALITY", "values": [status]})
+                    
+                    res_entry["intervals"].append({
+                        "id": i,
+                        "payloads": payloads
+                    })
+                chunk_report["resources"].append(res_entry)
             
         # Write chunk
         with open(chunk_file, "w") as f:
