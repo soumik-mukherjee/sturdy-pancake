@@ -1,0 +1,21 @@
+# BAP Caller Routing — sends select/init/confirm/status to the remote BPP
+#
+# Change the URL below to point to your BPP server.
+# Default points to the IES Bootcamp GCP server.
+
+routingRules:
+  - domain: "nfh.global/testnet-deg"
+    version: "2.0.0"
+    targetType: "url"
+    target:
+      url: "http://34.14.137.177:8082/bpp/receiver"
+    endpoints:
+      - select
+      - init
+      - confirm
+      - status
+      - track
+      - cancel
+      - update
+      - rate
+      - support

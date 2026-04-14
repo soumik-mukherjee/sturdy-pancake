@@ -1,36 +1,27 @@
 #!/usr/bin/env python3
 """
-IES Bootcamp — BAP Client Demo
+IES Bootcamp — BAP Client
 
-A simple BAP application that sends beckn requests and receives on_* callbacks
-with real IES energy data. This is how you'd integrate beckn in a real app.
+Sends beckn v2.0 requests (select/init/confirm/status) to a BPP and
+receives IES energy data back. Two modes of operation:
 
-Architecture:
-  1. This script starts a local webhook server (port 9000)
-  2. ONIX BAP routes on_* callbacks to this webhook
-  3. Script sends select → init → confirm → status
-  4. Each on_* callback arrives here with the actual IES data
+  webhook mode (recommended):
+    - Runs a local ONIX BAP (via docker compose) on your machine
+    - BAP forwards requests to the remote GCP BPP
+    - on_* callbacks come back to your machine on port 9000
+    - This is the real beckn architecture
 
-Setup (one-time):
-  1. Update BAP receiver routing to point to your machine:
-       Edit config/local-simple-routing-BAPReceiver.yaml
-       Change target url to: http://host.docker.internal:9000/callback
-       (or http://<your-ip>:9000/callback for GCP)
-
-  2. Restart ONIX BAP:
-       docker compose -f docker-compose-bootcamp.yml restart onix-bap
-
-  3. Run this script:
-       pip install httpx fastapi uvicorn
-       python bap_client.py
-
-  For GCP: use your laptop's public IP or ngrok:
-       ngrok http 9000
-       Then set BAP_CALLBACK_URL and routing config to the ngrok URL.
+  poll mode (no Docker needed):
+    - Sends requests through the shared BAP on GCP
+    - Polls mock-bpp's response store for results
+    - Simpler setup, but uses a shared BAP
 
 Usage:
-  python bap_client.py                                    # local docker
-  python bap_client.py --bap-url http://34.14.137.177:8081/bap/caller  # GCP
+  # Webhook mode — run local ONIX BAP first: docker compose up -d
+  python bap_client.py --mode webhook --usecase all
+
+  # Poll mode — no local setup needed
+  python bap_client.py --mode poll --usecase all
 """
 
 import argparse
@@ -262,6 +253,7 @@ async def send_and_wait(client: httpx.AsyncClient, bap_url: str, action: str,
         # Poll mock-bpp's /api/responses endpoint
         print(f"    Polling mock-bpp for {on_action}...", end="", flush=True)
         poll_url = f"{mock_bpp_url}/api/responses/{txn_id}?action={on_action}"
+        txn_url = f"{mock_bpp_url}/api/transactions/{txn_id}"
         deadline = time.time() + timeout
         while time.time() < deadline:
             await asyncio.sleep(1)
@@ -272,10 +264,29 @@ async def send_and_wait(client: httpx.AsyncClient, bap_url: str, action: str,
                     payload = poll_data["responses"][-1]["payload"]
                     print(f" RECEIVED!")
                     return payload
+                # Check transaction state for lifecycle errors
+                txn_resp = await client.get(txn_url)
+                txn_data = txn_resp.json()
+                if "error" in txn_data:
+                    print(f" LIFECYCLE ERROR")
+                    print(f"    {txn_data['error']}")
+                    print(f"    Hint: {txn_data.get('hint', '')}")
+                    return None
                 print(".", end="", flush=True)
             except Exception:
                 print("x", end="", flush=True)
         print(f" TIMEOUT after {timeout}s")
+        # On timeout, check transaction state for a helpful message
+        try:
+            txn_resp = await client.get(txn_url)
+            txn_data = txn_resp.json()
+            state = txn_data.get("state", "unknown")
+            print(f"    Transaction state: {state}")
+            if txn_data.get("history"):
+                last = txn_data["history"][-1]
+                print(f"    Last action: {last['action']} → {last['state']} at {last['timestamp']}")
+        except Exception:
+            pass
         return None
 
 
@@ -382,6 +393,9 @@ async def run_usecase(bap_url: str, usecase_name: str, txn_id: str,
         }
         on_select = await send_and_wait(client, bap_url, "select", txn_id, select_body, **send_kw)
         print_response("on_select", on_select)
+        if not on_select:
+            print("\n    Stopping — select failed. Cannot proceed.")
+            return
 
         # 2. INIT
         init_body = {
@@ -390,6 +404,9 @@ async def run_usecase(bap_url: str, usecase_name: str, txn_id: str,
         }
         on_init = await send_and_wait(client, bap_url, "init", txn_id, init_body, **send_kw)
         print_response("on_init", on_init)
+        if not on_init:
+            print("\n    Stopping — init failed. Cannot proceed without select → init.")
+            return
 
         # 3. CONFIRM
         confirm_body = {
@@ -398,6 +415,9 @@ async def run_usecase(bap_url: str, usecase_name: str, txn_id: str,
         }
         on_confirm = await send_and_wait(client, bap_url, "confirm", txn_id, confirm_body, **send_kw)
         print_response("on_confirm", on_confirm)
+        if not on_confirm:
+            print("\n    Stopping — confirm failed. Cannot proceed without init → confirm.")
+            return
 
         # 4. STATUS (this is where data comes back!)
         status_contract = {
@@ -437,18 +457,17 @@ async def main(bap_url: str, usecase: str, mode: str, mock_bpp_url: str):
     if mode == "webhook":
         # Start webhook server in background thread
         webhook_port = 9000
-        print(f"Starting BAP webhook server on port {webhook_port}...")
+        print(f"Starting callback webhook on port {webhook_port}...")
         t = threading.Thread(target=start_webhook, args=(webhook_port,), daemon=True)
         t.start()
         await asyncio.sleep(1)  # Let server start
         print(f"Webhook ready at http://localhost:{webhook_port}/callback")
-        print()
-        print("IMPORTANT: Make sure ONIX BAP routing points to this webhook:")
-        print(f"  Local Docker: http://host.docker.internal:{webhook_port}/callback")
+        print(f"Local ONIX BAP at {bap_url}")
+        print(f"on_* callbacks will arrive here via ONIX BAP → your machine")
         print()
     elif mode == "poll":
         print(f"Poll mode: will fetch responses from mock-bpp at {mock_bpp_url}")
-        print(f"No webhook needed — works against remote GCP without ngrok!")
+        print(f"Using shared BAP at {bap_url}")
         print()
 
     run_kw = {"mode": mode, "mock_bpp_url": mock_bpp_url}
@@ -464,30 +483,48 @@ async def main(bap_url: str, usecase: str, mode: str, mock_bpp_url: str):
 
 
 if __name__ == "__main__":
+    GCP_BAP = "http://34.14.137.177:8081/bap/caller"
+    GCP_MOCK_BPP = "http://34.14.137.177:3002"
+
     parser = argparse.ArgumentParser(
         description="IES Bootcamp BAP Client",
         epilog="""
+Modes:
+  webhook  Run your own local ONIX BAP (requires: docker compose up -d)
+           Callbacks arrive directly on your machine — the real beckn flow.
+
+  poll     Use the shared BAP on GCP (no Docker needed).
+           Polls mock-bpp's response store instead of receiving callbacks.
+
 Examples:
-  Local (webhook mode):
-    python bap_client.py --usecase telemetry
+  # Webhook mode (recommended) — start local BAP first
+  docker compose up -d
+  python bap_client.py --mode webhook --usecase all
 
-  Against GCP (poll mode — no ngrok needed):
-    python bap_client.py --mode poll --bap-url http://34.14.137.177:8081/bap/caller --mock-bpp-url http://34.14.137.177:3002 --usecase telemetry
+  # Poll mode — no local setup needed
+  python bap_client.py --mode poll --usecase all
 
-  All use cases:
-    python bap_client.py --mode poll --bap-url http://34.14.137.177:8081/bap/caller --mock-bpp-url http://34.14.137.177:3002 --usecase all
+  # Single use case
+  python bap_client.py --mode webhook --usecase tariff
         """,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--bap-url", default="http://localhost:8081/bap/caller",
-                        help="BAP caller URL (default: http://localhost:8081/bap/caller)")
-    parser.add_argument("--mock-bpp-url", default="http://localhost:3002",
-                        help="Mock BPP URL for poll mode (default: http://localhost:3002)")
+    parser.add_argument("--bap-url",
+                        help=f"BAP caller URL (default: localhost:8081 for webhook, GCP for poll)")
+    parser.add_argument("--mock-bpp-url", default=GCP_MOCK_BPP,
+                        help=f"Mock BPP URL for poll mode (default: {GCP_MOCK_BPP})")
     parser.add_argument("--mode", choices=["webhook", "poll"], default="webhook",
-                        help="webhook = receive callbacks locally, poll = fetch from mock-bpp (default: webhook)")
+                        help="webhook = local ONIX BAP + callbacks, poll = shared GCP BAP (default: webhook)")
     parser.add_argument("--usecase", choices=["telemetry", "arr", "tariff", "all"],
                         default="telemetry", help="Which use case to run (default: telemetry)")
     args = parser.parse_args()
+
+    # Default BAP URL depends on mode
+    if args.bap_url is None:
+        if args.mode == "webhook":
+            args.bap_url = "http://localhost:8081/bap/caller"
+        else:
+            args.bap_url = GCP_BAP
 
     try:
         asyncio.run(main(args.bap_url, args.usecase, args.mode, args.mock_bpp_url))
