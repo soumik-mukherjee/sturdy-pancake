@@ -1,12 +1,12 @@
 # IES Bootcamp — Local BAP
 #
 # Runs your own ONIX BAP adapter locally.
-# Sends beckn requests to the remote BPP on GCP.
-# Receives on_* callbacks on your machine (port 9000).
+# Outbound requests go through your BAP (real beckn signing).
+# Responses are fetched via poll mode from mock-bpp's response store.
 #
 # Usage:
 #   docker compose up -d
-#   python bap_client.py --mode webhook
+#   python bap_client.py --usecase all
 #
 # To point to a different BPP server, edit:
 #   config/routing-BAPCaller.yaml → change the target url
@@ -15,8 +15,7 @@ services:
   redis:
     image: redis:alpine
     container_name: bootcamp-redis
-    ports:
-      - "6379:6379"
+    # No host port — only onix-bap needs Redis, not the host
     networks:
       - bap_network
     healthcheck:

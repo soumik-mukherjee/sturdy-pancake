@@ -13,13 +13,13 @@ mock-bap-client/
 └── config/
     ├── bap.yaml                  # ONIX BAP adapter config
     ├── routing-BAPCaller.yaml    # Routes requests → GCP BPP
-    └── routing-BAPReceiver.yaml  # Routes callbacks → your machine
+    └── routing-BAPReceiver.yaml  # Routes callbacks (for future use)
 ```
 
-## Quick Start (Webhook Mode — Recommended)
+## Quick Start (Local BAP — Recommended)
 
-Run your own ONIX BAP locally. Callbacks arrive directly on your machine —
-this is the real beckn architecture.
+Run your own ONIX BAP locally. Your requests go through real beckn
+signing and validation before reaching the GCP BPP.
 
 **Prerequisites:** Docker, Python 3.10–3.13
 
@@ -31,36 +31,32 @@ docker compose up -d
 pip install -r requirements.txt
 
 # 3. Run all use cases
-python bap_client.py --mode webhook --usecase all
+python bap_client.py --mode local-bap --usecase all
 
 # Or a single use case
-python bap_client.py --mode webhook --usecase telemetry
+python bap_client.py --mode local-bap --usecase telemetry
 ```
-
-That's it. The script starts a webhook server on port 9000, sends requests
-through your local BAP to the GCP BPP, and receives callbacks with IES data.
 
 ### How It Works
 
 ```
 Your machine                              GCP server
-┌──────────────────────────┐              ┌─────────────────────┐
-│ bap_client.py            │              │                     │
-│   ↕ sends requests       │  beckn v2.0  │                     │
-│ ONIX BAP (:8081)         │─────────────→│ ONIX BPP (:8082)    │
-│   ↕ signs, validates     │              │   ↕                 │
-│ callback server (:9000)  │←─────────────│ Mock BPP (:3002)    │
-│   ↕ receives on_* data   │  on_* reply  │   ↕ IES data        │
-└──────────────────────────┘              └─────────────────────┘
+┌──────────────────────────┐              ┌─────────────────────────┐
+│ bap_client.py            │              │                         │
+│   ↕ sends requests       │  beckn v2.0  │                         │
+│ ONIX BAP (:8081)         │─────────────→│ ONIX BPP (:8082)        │
+│   signs & validates      │              │   ↕ validates & routes  │
+│                          │              │ Mock BPP (:3002)         │
+│   polls for response  ←──│──────────────│   ↕ stores response     │
+└──────────────────────────┘              └─────────────────────────┘
 ```
 
 1. `bap_client.py` sends `select` to your local ONIX BAP (localhost:8081)
-2. ONIX BAP signs the request and forwards to ONIX BPP on GCP (34.14.137.177:8082)
+2. Your ONIX BAP signs the request and forwards to ONIX BPP on GCP
 3. ONIX BPP validates and routes to Mock BPP
-4. Mock BPP generates `on_select` response with IES data
-5. Response travels back: Mock BPP → ONIX BPP → ONIX BAP → your machine (port 9000)
-6. `bap_client.py` receives the callback and prints the data
-7. Repeat for `init` → `confirm` → `status` (actual data arrives in `on_status`)
+4. Mock BPP generates `on_select` with IES data and stores it
+5. `bap_client.py` polls mock BPP's response store and prints the data
+6. Repeat for `init` → `confirm` → `status` (actual data arrives in `on_status`)
 
 ### Verify Local BAP Is Running
 
@@ -89,7 +85,7 @@ pip install -r requirements.txt
 python bap_client.py --mode poll --usecase all
 ```
 
-No local Docker, no webhook server — just Python.
+No local Docker needed — just Python.
 
 ## Use Cases
 
@@ -122,15 +118,14 @@ curl http://34.14.137.177:3002/api/transactions/<txn_id>
 ## Requirements
 
 - Python 3.10–3.13 (3.14 beta is **not** supported — FastAPI/pydantic don't work with it yet)
-- Docker (for webhook mode only)
+- Docker (for local-bap mode only)
 - Network access to `34.14.137.177` ports 8082 and 3002
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
+| Port 6379 already in use | Normal — Redis only runs inside Docker network, no host port needed |
 | `docker compose up` fails on Mac M1/M2 | ONIX image is amd64 — Docker Desktop handles emulation automatically |
-| `Connection refused` on port 8081 | Run `docker compose up -d` first |
-| `Connection refused` on port 9000 | Make sure `bap_client.py` is running (it starts the webhook server) |
-| Timeout waiting for callback | Check `docker compose logs onix-bap` for routing errors |
-| Poll mode timeout | Check that GCP ports 8081/8082/3002 are reachable: `curl http://34.14.137.177:3002/api/health` |
+| `Connection refused` on port 8081 | Run `docker compose up -d` first, wait 10s for ONIX to start |
+| Poll mode timeout | Check GCP is reachable: `curl http://34.14.137.177:3002/api/health` |

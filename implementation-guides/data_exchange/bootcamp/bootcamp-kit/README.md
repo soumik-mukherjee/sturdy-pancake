@@ -73,7 +73,7 @@ docker compose up -d
 
 # Install Python deps and run
 pip install -r requirements.txt
-python bap_client.py --mode webhook --usecase all
+python bap_client.py --mode local-bap --usecase all
 ```
 
 ### Quick Test (no Docker needed)

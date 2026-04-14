@@ -454,20 +454,17 @@ async def main(bap_url: str, usecase: str, mode: str, mock_bpp_url: str):
     global main_loop
     main_loop = asyncio.get_event_loop()
 
-    if mode == "webhook":
-        # Start webhook server in background thread
-        webhook_port = 9000
-        print(f"Starting callback webhook on port {webhook_port}...")
-        t = threading.Thread(target=start_webhook, args=(webhook_port,), daemon=True)
-        t.start()
-        await asyncio.sleep(1)  # Let server start
-        print(f"Webhook ready at http://localhost:{webhook_port}/callback")
-        print(f"Local ONIX BAP at {bap_url}")
-        print(f"on_* callbacks will arrive here via ONIX BAP → your machine")
+    is_local_bap = "localhost" in bap_url or "127.0.0.1" in bap_url
+    if is_local_bap:
+        print(f"Local BAP mode:")
+        print(f"  Outbound: your requests → local ONIX BAP ({bap_url})")
+        print(f"             → signs & forwards to GCP BPP")
+        print(f"  Inbound:  poll mock-bpp at {mock_bpp_url}")
         print()
-    elif mode == "poll":
-        print(f"Poll mode: will fetch responses from mock-bpp at {mock_bpp_url}")
-        print(f"Using shared BAP at {bap_url}")
+    else:
+        print(f"Poll mode:")
+        print(f"  Outbound: your requests → shared GCP BAP ({bap_url})")
+        print(f"  Inbound:  poll mock-bpp at {mock_bpp_url}")
         print()
 
     run_kw = {"mode": mode, "mock_bpp_url": mock_bpp_url}
@@ -485,46 +482,47 @@ async def main(bap_url: str, usecase: str, mode: str, mock_bpp_url: str):
 if __name__ == "__main__":
     GCP_BAP = "http://34.14.137.177:8081/bap/caller"
     GCP_MOCK_BPP = "http://34.14.137.177:3002"
+    LOCAL_BAP = "http://localhost:8081/bap/caller"
 
     parser = argparse.ArgumentParser(
         description="IES Bootcamp BAP Client",
         epilog="""
 Modes:
-  webhook  Run your own local ONIX BAP (requires: docker compose up -d)
-           Callbacks arrive directly on your machine — the real beckn flow.
+  local-bap  (recommended) Run your own local ONIX BAP (requires: docker compose up -d).
+             Outbound requests go through YOUR BAP (real beckn signing/validation).
+             Responses fetched via poll from mock-bpp's store.
 
-  poll     Use the shared BAP on GCP (no Docker needed).
-           Polls mock-bpp's response store instead of receiving callbacks.
+  poll       Use the shared BAP on GCP (no Docker needed).
+             Polls mock-bpp's response store for results.
 
 Examples:
-  # Webhook mode (recommended) — start local BAP first
+  # Local BAP mode (recommended) — start local BAP first
   docker compose up -d
-  python bap_client.py --mode webhook --usecase all
+  python bap_client.py --mode local-bap --usecase all
 
   # Poll mode — no local setup needed
   python bap_client.py --mode poll --usecase all
 
   # Single use case
-  python bap_client.py --mode webhook --usecase tariff
+  python bap_client.py --mode local-bap --usecase tariff
         """,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--bap-url",
-                        help=f"BAP caller URL (default: localhost:8081 for webhook, GCP for poll)")
+                        help=f"BAP caller URL (default: localhost:8081 for local-bap, GCP for poll)")
     parser.add_argument("--mock-bpp-url", default=GCP_MOCK_BPP,
-                        help=f"Mock BPP URL for poll mode (default: {GCP_MOCK_BPP})")
-    parser.add_argument("--mode", choices=["webhook", "poll"], default="webhook",
-                        help="webhook = local ONIX BAP + callbacks, poll = shared GCP BAP (default: webhook)")
+                        help=f"Mock BPP URL for polling responses (default: {GCP_MOCK_BPP})")
+    parser.add_argument("--mode", choices=["local-bap", "poll"], default="local-bap",
+                        help="local-bap = your own ONIX BAP + poll, poll = shared GCP BAP + poll (default: local-bap)")
     parser.add_argument("--usecase", choices=["telemetry", "arr", "tariff", "all"],
                         default="telemetry", help="Which use case to run (default: telemetry)")
     args = parser.parse_args()
 
-    # Default BAP URL depends on mode
+    # Store the user's chosen mode for display, then normalize to "poll" for the engine
+    user_mode = args.mode
     if args.bap_url is None:
-        if args.mode == "webhook":
-            args.bap_url = "http://localhost:8081/bap/caller"
-        else:
-            args.bap_url = GCP_BAP
+        args.bap_url = LOCAL_BAP if user_mode == "local-bap" else GCP_BAP
+    args.mode = "poll"  # both modes use poll for receiving responses
 
     try:
         asyncio.run(main(args.bap_url, args.usecase, args.mode, args.mock_bpp_url))
