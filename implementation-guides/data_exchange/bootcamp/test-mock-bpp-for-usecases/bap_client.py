@@ -306,8 +306,18 @@ def print_response(action: str, data: dict):
         attrs = p.get("performanceAttributes", {})
         if "dataPayload" in attrs:
             payload = attrs["dataPayload"]
-            payload_type = payload.get("@type", payload.get("objectType", "unknown"))
             payload_size = len(json.dumps(payload))
+
+            # dataPayload can be a dict or a list (e.g. ARR filings)
+            if isinstance(payload, list):
+                payload_type = "list"
+                if payload and isinstance(payload[0], dict):
+                    payload_type = payload[0].get("@type", payload[0].get("objectType", f"list[{len(payload)}]"))
+            elif isinstance(payload, dict):
+                payload_type = payload.get("@type", payload.get("objectType", "unknown"))
+            else:
+                payload_type = type(payload).__name__
+
             print(f"    dataPayload type: {payload_type}")
             print(f"    dataPayload size: {payload_size:,} bytes")
 
@@ -319,14 +329,20 @@ def print_response(action: str, data: dict):
                     intervals = r.get("intervals", [])
                     print(f"      {r.get('resourceName')}: {len(intervals)} intervals")
 
+            elif isinstance(payload, list):
+                print(f"      items: {len(payload)}")
+                for item in payload[:3]:
+                    if isinstance(item, dict):
+                        item_id = item.get("filingId", item.get("id", item.get("name", "?")))
+                        fy = item.get("fiscalYears", [])
+                        if fy:
+                            print(f"      filing {item_id}: {len(fy)} fiscal years")
+                        else:
+                            print(f"      item: {item_id}")
+
             elif payload_type in ("ARR_FILING",):
-                if isinstance(payload, list):
-                    for filing in payload:
-                        fy = filing.get("fiscalYears", [])
-                        print(f"      filing {filing.get('filingId')}: {len(fy)} fiscal years")
-                else:
-                    fy = payload.get("fiscalYears", [])
-                    print(f"      fiscal years: {len(fy)}")
+                fy = payload.get("fiscalYears", [])
+                print(f"      fiscal years: {len(fy)}")
 
             elif payload_type in ("IES_TariffIntelligence", "TARIFF_INTELLIGENCE"):
                 policies = payload.get("policies", [])
