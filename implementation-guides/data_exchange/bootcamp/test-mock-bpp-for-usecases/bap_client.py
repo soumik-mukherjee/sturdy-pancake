@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""
+IES Bootcamp — BAP Client Demo
+
+A simple BAP application that sends beckn requests and receives on_* callbacks
+with real IES energy data. This is how you'd integrate beckn in a real app.
+
+Architecture:
+  1. This script starts a local webhook server (port 9000)
+  2. ONIX BAP routes on_* callbacks to this webhook
+  3. Script sends select → init → confirm → status
+  4. Each on_* callback arrives here with the actual IES data
+
+Setup (one-time):
+  1. Update BAP receiver routing to point to your machine:
+       Edit config/local-simple-routing-BAPReceiver.yaml
+       Change target url to: http://host.docker.internal:9000/callback
+       (or http://<your-ip>:9000/callback for GCP)
+
+  2. Restart ONIX BAP:
+       docker compose -f docker-compose-bootcamp.yml restart onix-bap
+
+  3. Run this script:
+       pip install httpx fastapi uvicorn
+       python bap_client.py
+
+  For GCP: use your laptop's public IP or ngrok:
+       ngrok http 9000
+       Then set BAP_CALLBACK_URL and routing config to the ngrok URL.
+
+Usage:
+  python bap_client.py                                    # local docker
+  python bap_client.py --bap-url http://34.14.137.177:8081/bap/caller  # GCP
+"""
+
+import argparse
+import asyncio
+import json
+import sys
+import threading
+import time
+import uuid
+from datetime import datetime, timezone
+
+import httpx
+import uvicorn
+from fastapi import FastAPI, Request
+
+# ─────────────────────────────────────────────────────────────
+# Callback webhook server — receives on_* from ONIX BAP
+# ─────────────────────────────────────────────────────────────
+webhook = FastAPI()
+responses: dict[str, asyncio.Event] = {}
+response_data: dict[str, dict] = {}
+main_loop: asyncio.AbstractEventLoop = None
+
+
+@webhook.post("/callback/{action}")
+@webhook.post("/callback")
+async def receive_callback(request: Request, action: str = None):
+    body = await request.json()
+    act = body.get("context", {}).get("action", action or "unknown")
+    txn = body.get("context", {}).get("transactionId", "?")
+
+    # Store the response
+    key = f"{txn}:{act}"
+    response_data[key] = body
+
+    # Signal the waiting coroutine
+    if key in responses:
+        main_loop.call_soon_threadsafe(responses[key].set)
+
+    return {"message": {"ack": {"status": "ACK"}}}
+
+
+def start_webhook(port: int):
+    uvicorn.run(webhook, host="0.0.0.0", port=port, log_level="warning")
+
+
+# ─────────────────────────────────────────────────────────────
+# BAP Client — sends beckn requests
+# ─────────────────────────────────────────────────────────────
+SCHEMA_CONTEXT = "https://raw.githubusercontent.com/beckn/DDM/main/specification/schema/DatasetItem/v1/context.jsonld"
+ORG_CONTEXT = "https://raw.githubusercontent.com/beckn/schemas/refs/heads/main/schema/Organization/v2.0/context.jsonld"
+PRICE_CONTEXT = "https://raw.githubusercontent.com/beckn/schemas/refs/heads/main/schema/PriceSpecification/v2.1/context.jsonld"
+PAYMENT_CONTEXT = "https://raw.githubusercontent.com/beckn/schemas/refs/heads/main/schema/Payment/v2.0/context.jsonld"
+
+# Use case definitions
+USE_CASES = {
+    "telemetry": {
+        "name": "AMI Meter Data Exchange",
+        "desc": "AMI meter data exchange under existing AMISP contract",
+        "resource_id": "ds-ami-meter-data-blr-zone-a-q1-2026",
+        "resource_name": "IntelliGrid AMI Meter Data - Bengaluru Zone A - Q1 2026",
+        "offer_id": "offer-ami-meter-data-inline",
+        "commitment_id": "commitment-ami-meter-001",
+        "contract_id": "660e9500-f30c-52e5-b827-557766551300",
+        "consideration_id": "consideration-ami-existing-contract",
+        "consideration_desc": "Covered under existing AMI services contract",
+        "temporal": "2026-01-01/2026-03-31",
+        "unit": "report",
+        "provider": ("intelligrid-amisp-001", "IntelliGrid AMI Services"),
+        "consumer": ("bescom-discom-001", "BESCOM - Distribution Company"),
+    },
+    "arr": {
+        "name": "ARR Filing Data Exchange",
+        "desc": "ARR filing submission under regulatory mandate",
+        "resource_id": "ds-bescom-arr-filing-fy2025-26",
+        "resource_name": "BESCOM ARR Filing - FY 2025-26",
+        "offer_id": "offer-arr-filing-inline",
+        "commitment_id": "commitment-arr-filing-001",
+        "contract_id": "660e9500-f30c-52e5-b827-557766551300",
+        "consideration_id": "consideration-arr-regulatory-mandate",
+        "consideration_desc": "Mandatory regulatory filing - no commercial consideration",
+        "temporal": "2025-04-01/2026-03-31",
+        "unit": "filing",
+        "provider": ("bescom-discom-001", "BESCOM - Bangalore Electricity Supply Company"),
+        "consumer": ("aperc-regulator-001", "APERC - AP Electricity Regulatory Commission"),
+    },
+    "tariff": {
+        "name": "Tariff Policy Data Exchange",
+        "desc": "Machine-readable tariff rate structures and energy programs",
+        "resource_id": "ds-serc-tariff-policy-fy2024-25",
+        "resource_name": "SERC Tariff Policy - Residential & Commercial - FY 2024-25",
+        "offer_id": "offer-tariff-policy-inline",
+        "commitment_id": "commitment-tariff-policy-001",
+        "contract_id": "770f0611-a41d-53f6-c938-668877662411",
+        "consideration_id": "consideration-tariff-open-access",
+        "consideration_desc": "Tariff policies are publicly accessible under regulatory mandate",
+        "temporal": "2024-04-01/2025-03-31",
+        "unit": "policy",
+        "provider": ("serc-policy-publisher-001", "State Electricity Regulatory Commission (SERC)"),
+        "consumer": ("discom-tariff-consumer-001", "MeraShehar Distribution Company"),
+    },
+}
+
+
+def now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def make_context(action: str, txn_id: str):
+    ctx = {
+        "networkId": "nfh.global/testnet-deg",
+        "version": "2.0.0",
+        "action": action,
+        "bapId": "bap.example.com",
+        "bapUri": "http://onix-bap:8081/bap/receiver",
+        "bppId": "bpp.example.com",
+        "bppUri": "http://onix-bpp:8082/bpp/receiver",
+        "transactionId": txn_id,
+        "messageId": str(uuid.uuid4()),
+        "timestamp": now(),
+    }
+    if action != "status":
+        ctx["schemaContext"] = [SCHEMA_CONTEXT]
+    return ctx
+
+
+def make_participant(pid, pname):
+    return {
+        "id": pid,
+        "descriptor": {"name": pname},
+        "participantAttributes": {
+            "@context": ORG_CONTEXT, "@type": "Organization",
+            "id": pid, "name": pname,
+        },
+    }
+
+
+def build_contract(uc: dict, status_code: str, commitment_code: str, include_settlement=False):
+    contract = {
+        "id": uc["contract_id"],
+        "descriptor": {"name": uc["name"], "shortDesc": uc["desc"]},
+        "status": {"code": status_code},
+        "commitments": [{
+            "id": uc["commitment_id"],
+            "status": {"descriptor": {"code": commitment_code}},
+            "resources": [{
+                "id": uc["resource_id"],
+                "descriptor": {"name": uc["resource_name"]},
+                "quantity": {"unitText": uc["unit"], "unitCode": "EA", "value": "1"},
+            }],
+            "offer": {
+                "id": uc["offer_id"],
+                "descriptor": {"name": f"{uc['resource_name']} Inline Delivery"},
+                "resourceIds": [uc["resource_id"]],
+            },
+            "commitmentAttributes": {
+                "@context": SCHEMA_CONTEXT, "@type": "DatasetItem",
+                "schema:identifier": uc["resource_id"],
+                "schema:name": uc["resource_name"],
+                "schema:temporalCoverage": uc["temporal"],
+                "dataset:accessMethod": "INLINE",
+            },
+        }],
+        "consideration": [{
+            "id": uc["consideration_id"],
+            "status": {"code": "ACTIVE"},
+            "considerationAttributes": {
+                "@context": PRICE_CONTEXT, "@type": "PriceSpecification",
+                "currency": "INR", "value": 0,
+                "description": uc["consideration_desc"],
+            },
+        }],
+        "participants": [
+            make_participant(*uc["provider"]),
+            make_participant(*uc["consumer"]),
+        ],
+        "performance": [],
+        "settlements": [],
+    }
+    if include_settlement:
+        contract["settlements"] = [{
+            "id": "settlement-payment-completed",
+            "considerationId": uc["consideration_id"],
+            "status": "COMPLETE",
+            "settlementAttributes": {
+                "@context": PAYMENT_CONTEXT, "@type": "Payment",
+                "beckn:paymentStatus": "COMPLETED",
+                "beckn:amount": {"currency": "INR", "value": 0},
+            },
+        }]
+    return contract
+
+
+async def send_and_wait(client: httpx.AsyncClient, bap_url: str, action: str,
+                        txn_id: str, body: dict, timeout: float = 15.0,
+                        mode: str = "webhook", mock_bpp_url: str = None):
+    """Send a beckn request and wait for the on_* callback."""
+    on_action = f"on_{action}"
+
+    # Send the request
+    print(f"\n{'='*60}")
+    print(f">>> Sending {action.upper()}")
+    print(f"    POST {bap_url}/{action}")
+    resp = await client.post(f"{bap_url}/{action}", json=body)
+    ack = resp.json()
+    ack_status = ack.get("message", {}).get("ack", {}).get("status", "?")
+    print(f"    ACK: {ack_status}")
+
+    if ack_status != "ACK":
+        print(f"    ERROR: {json.dumps(ack, indent=2)}")
+        return None
+
+    if mode == "webhook":
+        # Wait for callback on local webhook server
+        key = f"{txn_id}:{on_action}"
+        evt = asyncio.Event()
+        responses[key] = evt
+        print(f"    Waiting for {on_action} callback...", end="", flush=True)
+        try:
+            await asyncio.wait_for(evt.wait(), timeout=timeout)
+            data = response_data.get(key, {})
+            print(f" RECEIVED!")
+            return data
+        except asyncio.TimeoutError:
+            print(f" TIMEOUT after {timeout}s")
+            return None
+
+    elif mode == "poll":
+        # Poll mock-bpp's /api/responses endpoint
+        print(f"    Polling mock-bpp for {on_action}...", end="", flush=True)
+        poll_url = f"{mock_bpp_url}/api/responses/{txn_id}?action={on_action}"
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            await asyncio.sleep(1)
+            try:
+                poll_resp = await client.get(poll_url)
+                poll_data = poll_resp.json()
+                if poll_data.get("count", 0) > 0:
+                    payload = poll_data["responses"][-1]["payload"]
+                    print(f" RECEIVED!")
+                    return payload
+                print(".", end="", flush=True)
+            except Exception:
+                print("x", end="", flush=True)
+        print(f" TIMEOUT after {timeout}s")
+        return None
+
+
+def print_response(action: str, data: dict):
+    """Pretty-print the key parts of a beckn on_* response."""
+    if not data:
+        print("    (no data)")
+        return
+
+    ctx = data.get("context", {})
+    msg = data.get("message", {})
+    contract = msg.get("contract", {})
+
+    print(f"\n<<< Received {action}")
+    print(f"    transactionId: {ctx.get('transactionId')}")
+    print(f"    contract status: {contract.get('status', {}).get('code')}")
+
+    # Show commitment status
+    for c in contract.get("commitments", []):
+        code = c.get("status", {}).get("descriptor", {}).get("code", "?")
+        print(f"    commitment [{c.get('id')}]: {code}")
+
+    # Show performance (data delivery)
+    for p in contract.get("performance", []):
+        status = p.get("status", {})
+        print(f"    performance: {status.get('code')} — {status.get('name', '')}")
+
+        attrs = p.get("performanceAttributes", {})
+        if "dataPayload" in attrs:
+            payload = attrs["dataPayload"]
+            payload_type = payload.get("@type", payload.get("objectType", "unknown"))
+            payload_size = len(json.dumps(payload))
+            print(f"    dataPayload type: {payload_type}")
+            print(f"    dataPayload size: {payload_size:,} bytes")
+
+            # Print a summary based on type
+            if payload_type in ("IES_Report", "REPORT"):
+                resources = payload.get("resources", [])
+                print(f"    resources: {len(resources)} meter(s)")
+                for r in resources[:3]:
+                    intervals = r.get("intervals", [])
+                    print(f"      {r.get('resourceName')}: {len(intervals)} intervals")
+
+            elif payload_type in ("ARR_FILING",):
+                if isinstance(payload, list):
+                    for filing in payload:
+                        fy = filing.get("fiscalYears", [])
+                        print(f"      filing {filing.get('filingId')}: {len(fy)} fiscal years")
+                else:
+                    fy = payload.get("fiscalYears", [])
+                    print(f"      fiscal years: {len(fy)}")
+
+            elif payload_type in ("IES_TariffIntelligence", "TARIFF_INTELLIGENCE"):
+                policies = payload.get("policies", [])
+                programs = payload.get("programs", [])
+                print(f"      programs: {len(programs)}")
+                print(f"      policies: {len(policies)}")
+                for pol in policies:
+                    slabs = pol.get("energySlabs", [])
+                    surcharges = pol.get("surchargeTariffs", [])
+                    print(f"        {pol.get('policyName')}: {len(slabs)} slabs, {len(surcharges)} surcharges")
+
+            print(f"\n    --- Full dataPayload ---")
+            print(json.dumps(payload, indent=2)[:3000])
+            if len(json.dumps(payload)) > 3000:
+                print(f"    ... (truncated, full payload is {payload_size:,} bytes)")
+
+
+async def run_usecase(bap_url: str, usecase_name: str, txn_id: str,
+                     mode: str = "webhook", mock_bpp_url: str = None):
+    """Run a complete beckn lifecycle for one use case."""
+    uc = USE_CASES[usecase_name]
+    send_kw = {"mode": mode, "mock_bpp_url": mock_bpp_url}
+
+    print(f"\n{'#'*60}")
+    print(f"# Use Case: {uc['name']}")
+    print(f"# Provider: {uc['provider'][1]}")
+    print(f"# Consumer: {uc['consumer'][1]}")
+    print(f"# Transaction: {txn_id}")
+    print(f"# Mode: {mode}")
+    print(f"{'#'*60}")
+
+    async with httpx.AsyncClient(timeout=30) as client:
+        # 1. SELECT
+        select_body = {
+            "context": make_context("select", txn_id),
+            "message": {"contract": build_contract(uc, "DRAFT", "DRAFT")},
+        }
+        on_select = await send_and_wait(client, bap_url, "select", txn_id, select_body, **send_kw)
+        print_response("on_select", on_select)
+
+        # 2. INIT
+        init_body = {
+            "context": make_context("init", txn_id),
+            "message": {"contract": build_contract(uc, "ACTIVE", "ACTIVE")},
+        }
+        on_init = await send_and_wait(client, bap_url, "init", txn_id, init_body, **send_kw)
+        print_response("on_init", on_init)
+
+        # 3. CONFIRM
+        confirm_body = {
+            "context": make_context("confirm", txn_id),
+            "message": {"contract": build_contract(uc, "ACTIVE", "ACTIVE", include_settlement=True)},
+        }
+        on_confirm = await send_and_wait(client, bap_url, "confirm", txn_id, confirm_body, **send_kw)
+        print_response("on_confirm", on_confirm)
+
+        # 4. STATUS (this is where data comes back!)
+        status_contract = {
+            "id": uc["contract_id"],
+            "status": {"code": "ACTIVE"},
+            "commitments": [{
+                "id": uc["commitment_id"],
+                "status": {"descriptor": {"code": "ACTIVE"}},
+                "resources": [{
+                    "id": uc["resource_id"],
+                    "descriptor": {"name": uc["resource_name"]},
+                    "quantity": {"unitText": uc["unit"], "unitCode": "EA", "value": "1"},
+                }],
+                "offer": {
+                    "id": uc["offer_id"],
+                    "descriptor": {"name": f"{uc['resource_name']} Inline Delivery"},
+                    "resourceIds": [uc["resource_id"]],
+                },
+            }],
+        }
+        status_body = {
+            "context": make_context("status", txn_id),
+            "message": {"contract": status_contract},
+        }
+        on_status = await send_and_wait(client, bap_url, "status", txn_id, status_body, timeout=20, **send_kw)
+        print_response("on_status", on_status)
+
+    print(f"\n{'='*60}")
+    print(f"Done! Full lifecycle complete for: {uc['name']}")
+    print(f"{'='*60}")
+
+
+async def main(bap_url: str, usecase: str, mode: str, mock_bpp_url: str):
+    global main_loop
+    main_loop = asyncio.get_event_loop()
+
+    if mode == "webhook":
+        # Start webhook server in background thread
+        webhook_port = 9000
+        print(f"Starting BAP webhook server on port {webhook_port}...")
+        t = threading.Thread(target=start_webhook, args=(webhook_port,), daemon=True)
+        t.start()
+        await asyncio.sleep(1)  # Let server start
+        print(f"Webhook ready at http://localhost:{webhook_port}/callback")
+        print()
+        print("IMPORTANT: Make sure ONIX BAP routing points to this webhook:")
+        print(f"  Local Docker: http://host.docker.internal:{webhook_port}/callback")
+        print()
+    elif mode == "poll":
+        print(f"Poll mode: will fetch responses from mock-bpp at {mock_bpp_url}")
+        print(f"No webhook needed — works against remote GCP without ngrok!")
+        print()
+
+    run_kw = {"mode": mode, "mock_bpp_url": mock_bpp_url}
+
+    if usecase == "all":
+        for uc_name in USE_CASES:
+            txn_id = str(uuid.uuid4())
+            await run_usecase(bap_url, uc_name, txn_id, **run_kw)
+            print()
+    else:
+        txn_id = str(uuid.uuid4())
+        await run_usecase(bap_url, usecase, txn_id, **run_kw)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="IES Bootcamp BAP Client",
+        epilog="""
+Examples:
+  Local (webhook mode):
+    python bap_client.py --usecase telemetry
+
+  Against GCP (poll mode — no ngrok needed):
+    python bap_client.py --mode poll --bap-url http://34.14.137.177:8081/bap/caller --mock-bpp-url http://34.14.137.177:3002 --usecase telemetry
+
+  All use cases:
+    python bap_client.py --mode poll --bap-url http://34.14.137.177:8081/bap/caller --mock-bpp-url http://34.14.137.177:3002 --usecase all
+        """,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--bap-url", default="http://localhost:8081/bap/caller",
+                        help="BAP caller URL (default: http://localhost:8081/bap/caller)")
+    parser.add_argument("--mock-bpp-url", default="http://localhost:3002",
+                        help="Mock BPP URL for poll mode (default: http://localhost:3002)")
+    parser.add_argument("--mode", choices=["webhook", "poll"], default="webhook",
+                        help="webhook = receive callbacks locally, poll = fetch from mock-bpp (default: webhook)")
+    parser.add_argument("--usecase", choices=["telemetry", "arr", "tariff", "all"],
+                        default="telemetry", help="Which use case to run (default: telemetry)")
+    args = parser.parse_args()
+
+    try:
+        asyncio.run(main(args.bap_url, args.usecase, args.mode, args.mock_bpp_url))
+    except KeyboardInterrupt:
+        print("\nStopped.")
