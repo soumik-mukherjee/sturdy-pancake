@@ -38,7 +38,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Transmission Cost",
-            "amount": 730.86,
+            "amount": 873.52,
             "formReference": "Form 1.1",
             "componentOf": "network-and-sldc-cost"
           },
@@ -48,7 +48,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "SLDC Cost",
-            "amount": 28.57,
+            "amount": 9.57,
             "formReference": "Form 1.2",
             "componentOf": "network-and-sldc-cost"
           },
@@ -58,7 +58,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Net Distribution Cost - Transferred to Supply Business",
-            "amount": 2335.81,
+            "amount": 1600.13,
             "formReference": "Form 1.3",
             "componentOf": "network-and-sldc-cost"
           },
@@ -68,7 +68,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Interstate Transmission Expenses",
-            "amount": 569.29,
+            "amount": 348.69,
             "componentOf": "network-and-sldc-cost"
           },
           {
@@ -77,7 +77,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Scheduling Charges",
-            "amount": 2.46,
+            "amount": 3.27,
             "componentOf": "network-and-sldc-cost"
           },
           {
@@ -86,7 +86,7 @@
             "category": "SUB_TOTAL",
             "subCategory": "NETWORK_COST",
             "head": "Network and SLDC Cost",
-            "amount": 3666.99,
+            "amount": 4574.13,
             "formula": "transmission-cost + sldc-cost + net-distribution-cost + pgcil-expenses + uldc-charges"
           },
           {
@@ -95,7 +95,7 @@
             "category": "VARIABLE",
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase / Procurement Cost",
-            "amount": 17145.49,
+            "amount": 26559.25,
             "formReference": "Form 1.4",
             "componentOf": "supply-cost"
           },
@@ -115,7 +115,7 @@
             "category": "FIXED",
             "subCategory": "INTEREST",
             "head": "Interest on Consumer Security Deposits",
-            "amount": 171.91,
+            "amount": 72.5,
             "formReference": "Form 1.5",
             "componentOf": "supply-cost"
           },
@@ -125,7 +125,7 @@
             "category": "FIXED",
             "subCategory": "OTHER",
             "head": "Supply Margin in Retail Supply Business",
-            "amount": 15.35,
+            "amount": 13.67,
             "formReference": "Form 1.6",
             "componentOf": "supply-cost"
           },
@@ -135,7 +135,7 @@
             "category": "FIXED",
             "subCategory": "OTHER",
             "head": "Other Costs, if any",
-            "amount": 27.99,
+            "amount": 9.56,
             "formReference": "Form 1.7",
             "componentOf": "supply-cost"
           },
@@ -145,7 +145,7 @@
             "category": "FIXED",
             "subCategory": "INTEREST",
             "head": "Additional Interest on pension bonds",
-            "amount": 481.27,
+            "amount": 291.69,
             "componentOf": "supply-cost"
           },
           {
@@ -181,7 +181,7 @@
             "category": "SUB_TOTAL",
             "subCategory": "TOTAL",
             "head": "Supply Cost",
-            "amount": 17842.01,
+            "amount": 17975.78,
             "formula": "power-purchase-cost + distribution-cost-rsb + interest-csd + supply-margin + other-costs + interest-pension-bonds + interest-working-cap + provision-bad-debts + uncontrollable-passthrough"
           },
           {
@@ -190,7 +190,7 @@
             "category": "ARR",
             "subCategory": "NET_ARR",
             "head": "Aggregate Revenue Requirement",
-            "amount": 21509.0,
+            "amount": 7251.77,
             "formula": "network-and-sldc-cost + supply-cost"
           }
         ]
@@ -206,7 +206,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Transmission Cost",
-            "amount": 1133.8,
+            "amount": 655.76,
             "formReference": "Form 1.1",
             "componentOf": "network-and-sldc-cost"
           },
@@ -216,7 +216,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "SLDC Cost",
-            "amount": 34.29,
+            "amount": 41.49,
             "formReference": "Form 1.2",
             "componentOf": "network-and-sldc-cost"
           },
@@ -226,7 +226,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Net Distribution Cost - Transferred to Supply Business",
-            "amount": 1776.96,
+            "amount": 1888.76,
             "formReference": "Form 1.3",
             "componentOf": "network-and-sldc-cost"
           },
@@ -236,7 +236,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Interstate Transmission Expenses",
-            "amount": 595.02,
+            "amount": 362.14,
             "componentOf": "network-and-sldc-cost"
           },
           {
@@ -245,7 +245,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Scheduling Charges",
-            "amount": 2.88,
+            "amount": 3.24,
             "componentOf": "network-and-sldc-cost"
           },
           {
@@ -254,7 +254,7 @@
             "category": "SUB_TOTAL",
             "subCategory": "NETWORK_COST",
             "head": "Network and SLDC Cost",
-            "amount": 3542.94,
+            "amount": 5077.75,
             "formula": "transmission-cost + sldc-cost + net-distribution-cost + pgcil-expenses + uldc-charges"
           },
           {
@@ -263,7 +263,7 @@
             "category": "VARIABLE",
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase / Procurement Cost",
-            "amount": 15311.73,
+            "amount": 4732.83,
             "formReference": "Form 1.4",
             "componentOf": "supply-cost"
           },
@@ -273,7 +273,7 @@
             "category": "FIXED",
             "subCategory": "O_AND_M",
             "head": "Distribution Cost attributable to Supply Business",
-            "amount": 990.54,
+            "amount": 1414.64,
             "formReference": "Form 1.3",
             "componentOf": "supply-cost"
           },
@@ -283,7 +283,7 @@
             "category": "FIXED",
             "subCategory": "INTEREST",
             "head": "Interest on Consumer Security Deposits",
-            "amount": 177.95,
+            "amount": 227.31,
             "formReference": "Form 1.5",
             "componentOf": "supply-cost"
           },
@@ -293,7 +293,7 @@
             "category": "FIXED",
             "subCategory": "OTHER",
             "head": "Supply Margin in Retail Supply Business",
-            "amount": 13.8,
+            "amount": 10.71,
             "formReference": "Form 1.6",
             "componentOf": "supply-cost"
           },
@@ -303,7 +303,7 @@
             "category": "FIXED",
             "subCategory": "OTHER",
             "head": "Other Costs, if any",
-            "amount": 32.93,
+            "amount": 17.05,
             "formReference": "Form 1.7",
             "componentOf": "supply-cost"
           },
@@ -313,7 +313,7 @@
             "category": "FIXED",
             "subCategory": "INTEREST",
             "head": "Additional Interest on pension bonds",
-            "amount": 609.27,
+            "amount": 999.26,
             "componentOf": "supply-cost"
           },
           {
@@ -331,7 +331,7 @@
             "category": "FIXED",
             "subCategory": "PROVISIONAL",
             "head": "Provision for bad debts",
-            "amount": 24.8,
+            "amount": 19.13,
             "componentOf": "supply-cost"
           },
           {
@@ -340,7 +340,7 @@
             "category": "ADJUSTMENT",
             "subCategory": "OTHER",
             "head": "N-2 Year: Uncontrollable Item-Pass Through",
-            "amount": -446.95,
+            "amount": -192.12,
             "componentOf": "supply-cost"
           },
           {
@@ -349,7 +349,7 @@
             "category": "SUB_TOTAL",
             "subCategory": "TOTAL",
             "head": "Supply Cost",
-            "amount": 16714.07,
+            "amount": 7277.36,
             "formula": "power-purchase-cost + distribution-cost-rsb + interest-csd + supply-margin + other-costs + interest-pension-bonds + interest-working-cap + provision-bad-debts + uncontrollable-passthrough"
           },
           {
@@ -358,7 +358,7 @@
             "category": "ARR",
             "subCategory": "NET_ARR",
             "head": "Aggregate Revenue Requirement",
-            "amount": 20257.01,
+            "amount": 30111.89,
             "formula": "network-and-sldc-cost + supply-cost"
           }
         ]
@@ -374,7 +374,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Transmission Cost",
-            "amount": 1327.53,
+            "amount": 1520.31,
             "formReference": "Form 1.1",
             "componentOf": "network-and-sldc-cost"
           },
@@ -384,7 +384,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "SLDC Cost",
-            "amount": 45.79,
+            "amount": 65.48,
             "formReference": "Form 1.2",
             "componentOf": "network-and-sldc-cost"
           },
@@ -394,7 +394,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Net Distribution Cost - Transferred to Supply Business",
-            "amount": 2399.72,
+            "amount": 3171.53,
             "formReference": "Form 1.3",
             "componentOf": "network-and-sldc-cost"
           },
@@ -404,7 +404,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Interstate Transmission Expenses",
-            "amount": 631.91,
+            "amount": 663.96,
             "componentOf": "network-and-sldc-cost"
           },
           {
@@ -413,7 +413,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Scheduling Charges",
-            "amount": 1.86,
+            "amount": 3.09,
             "componentOf": "network-and-sldc-cost"
           },
           {
@@ -422,7 +422,7 @@
             "category": "SUB_TOTAL",
             "subCategory": "NETWORK_COST",
             "head": "Network and SLDC Cost",
-            "amount": 4406.81,
+            "amount": 3657.42,
             "formula": "transmission-cost + sldc-cost + net-distribution-cost + pgcil-expenses + uldc-charges"
           },
           {
@@ -431,7 +431,7 @@
             "category": "VARIABLE",
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase / Procurement Cost",
-            "amount": 14558.97,
+            "amount": 15619.69,
             "formReference": "Form 1.4",
             "componentOf": "supply-cost"
           },
@@ -441,7 +441,7 @@
             "category": "FIXED",
             "subCategory": "O_AND_M",
             "head": "Distribution Cost attributable to Supply Business",
-            "amount": 1212.35,
+            "amount": 1771.45,
             "formReference": "Form 1.3",
             "componentOf": "supply-cost"
           },
@@ -451,7 +451,7 @@
             "category": "FIXED",
             "subCategory": "INTEREST",
             "head": "Interest on Consumer Security Deposits",
-            "amount": 178.29,
+            "amount": 207.87,
             "formReference": "Form 1.5",
             "componentOf": "supply-cost"
           },
@@ -471,7 +471,7 @@
             "category": "FIXED",
             "subCategory": "OTHER",
             "head": "Other Costs, if any",
-            "amount": 31.85,
+            "amount": 47.98,
             "formReference": "Form 1.7",
             "componentOf": "supply-cost"
           },
@@ -481,7 +481,7 @@
             "category": "FIXED",
             "subCategory": "INTEREST",
             "head": "Additional Interest on pension bonds",
-            "amount": 581.46,
+            "amount": 644.43,
             "componentOf": "supply-cost"
           },
           {
@@ -499,7 +499,7 @@
             "category": "FIXED",
             "subCategory": "PROVISIONAL",
             "head": "Provision for bad debts",
-            "amount": 44.96,
+            "amount": 57.84,
             "componentOf": "supply-cost"
           },
           {
@@ -508,7 +508,7 @@
             "category": "ADJUSTMENT",
             "subCategory": "OTHER",
             "head": "N-2 Year: Uncontrollable Item-Pass Through",
-            "amount": 413.86,
+            "amount": 150.71,
             "componentOf": "supply-cost"
           },
           {
@@ -517,7 +517,7 @@
             "category": "SUB_TOTAL",
             "subCategory": "TOTAL",
             "head": "Supply Cost",
-            "amount": 17021.75,
+            "amount": 10537.44,
             "formula": "power-purchase-cost + distribution-cost-rsb + interest-csd + supply-margin + other-costs + interest-pension-bonds + interest-working-cap + provision-bad-debts + uncontrollable-passthrough"
           },
           {
@@ -526,7 +526,7 @@
             "category": "ARR",
             "subCategory": "NET_ARR",
             "head": "Aggregate Revenue Requirement",
-            "amount": 21428.56,
+            "amount": 15110.2,
             "formula": "network-and-sldc-cost + supply-cost"
           }
         ]
@@ -542,7 +542,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Transmission Cost",
-            "amount": 1458.68,
+            "amount": 600.55,
             "formReference": "Form 1.1",
             "componentOf": "network-and-sldc-cost"
           },
@@ -552,7 +552,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "SLDC Cost",
-            "amount": 48.4,
+            "amount": 30.29,
             "formReference": "Form 1.2",
             "componentOf": "network-and-sldc-cost"
           },
@@ -562,7 +562,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Net Distribution Cost - Transferred to Supply Business",
-            "amount": 2765.94,
+            "amount": 1220.89,
             "formReference": "Form 1.3",
             "componentOf": "network-and-sldc-cost"
           },
@@ -572,7 +572,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Interstate Transmission Expenses",
-            "amount": 656.1,
+            "amount": 452.16,
             "componentOf": "network-and-sldc-cost"
           },
           {
@@ -581,7 +581,7 @@
             "category": "FIXED",
             "subCategory": "NETWORK_COST",
             "head": "Scheduling Charges",
-            "amount": 1.85,
+            "amount": 2.2,
             "componentOf": "network-and-sldc-cost"
           },
           {
@@ -590,7 +590,7 @@
             "category": "SUB_TOTAL",
             "subCategory": "NETWORK_COST",
             "head": "Network and SLDC Cost",
-            "amount": 4930.97,
+            "amount": 3997.86,
             "formula": "transmission-cost + sldc-cost + net-distribution-cost + pgcil-expenses + uldc-charges"
           },
           {
@@ -599,7 +599,7 @@
             "category": "VARIABLE",
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase / Procurement Cost",
-            "amount": 14266.28,
+            "amount": 11673.43,
             "formReference": "Form 1.4",
             "componentOf": "supply-cost"
           },
@@ -609,7 +609,7 @@
             "category": "FIXED",
             "subCategory": "O_AND_M",
             "head": "Distribution Cost attributable to Supply Business",
-            "amount": 1219.06,
+            "amount": 723.28,
             "formReference": "Form 1.3",
             "componentOf": "supply-cost"
           },
@@ -619,7 +619,7 @@
             "category": "FIXED",
             "subCategory": "INTEREST",
             "head": "Interest on Consumer Security Deposits",
-            "amount": 194.02,
+            "amount": 130.72,
             "formReference": "Form 1.5",
             "componentOf": "supply-cost"
           },
@@ -639,7 +639,7 @@
             "category": "FIXED",
             "subCategory": "OTHER",
             "head": "Other Costs, if any",
-            "amount": 30.86,
+            "amount": 49.73,
             "formReference": "Form 1.7",
             "componentOf": "supply-cost"
           },
@@ -649,7 +649,7 @@
             "category": "FIXED",
             "subCategory": "INTEREST",
             "head": "Additional Interest on pension bonds",
-            "amount": 599.26,
+            "amount": 723.46,
             "componentOf": "supply-cost"
           },
           {
@@ -667,7 +667,7 @@
             "category": "FIXED",
             "subCategory": "PROVISIONAL",
             "head": "Provision for bad debts",
-            "amount": 28.9,
+            "amount": 33.32,
             "componentOf": "supply-cost"
           },
           {
@@ -676,7 +676,7 @@
             "category": "ADJUSTMENT",
             "subCategory": "OTHER",
             "head": "N-2 Year: Uncontrollable Item-Pass Through",
-            "amount": 1662.72,
+            "amount": 897.19,
             "particulars": "True-up of uncontrollable items from FY 2024-25",
             "componentOf": "supply-cost"
           },
@@ -686,7 +686,7 @@
             "category": "ADJUSTMENT",
             "subCategory": "OTHER",
             "head": "Prior-Year Fuel Cost Adjustment",
-            "amount": -1086.23,
+            "amount": -1434.67,
             "particulars": "As per regulatory order on true-up of fuel cost for FY 2024-25",
             "componentOf": "supply-cost"
           },
@@ -696,7 +696,7 @@
             "category": "ADJUSTMENT",
             "subCategory": "OTHER",
             "head": "Power Purchase Cost Adjustment per Tariff Order for FY 2025-26",
-            "amount": -115.26,
+            "amount": -60.95,
             "particulars": "As per regulatory corrigendum to the tariff order for FY 2025-26",
             "componentOf": "supply-cost"
           },
@@ -706,7 +706,7 @@
             "category": "SUB_TOTAL",
             "subCategory": "TOTAL",
             "head": "Supply Cost",
-            "amount": 16799.62,
+            "amount": 13964.48,
             "formula": "power-purchase-cost + distribution-cost-rsb + interest-csd + supply-margin + other-costs + interest-pension-bonds + interest-working-cap + provision-bad-debts + uncontrollable-passthrough + fppca-adjustment + pp-cost-adjustment"
           },
           {
@@ -715,7 +715,7 @@
             "category": "ARR",
             "subCategory": "NET_ARR",
             "head": "Aggregate Revenue Requirement",
-            "amount": 21730.59,
+            "amount": 36623.27,
             "formula": "network-and-sldc-cost + supply-cost"
           }
         ]
@@ -811,7 +811,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1125.1,
+            "amount": 1345.62,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -821,7 +821,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M",
             "particulars": "Employee costs",
-            "amount": 155.04,
+            "amount": 167.4,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -831,7 +831,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M",
             "particulars": "Administration and General Expenses",
-            "amount": 15.8,
+            "amount": 19.88,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -841,7 +841,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M",
             "particulars": "Repair and Maintenance Expenses",
-            "amount": 7.52,
+            "amount": 11.13,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -851,7 +851,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 32.75,
+            "amount": 45.4,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -861,7 +861,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 7.92,
+            "amount": 4.92,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -871,7 +871,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 3.25,
+            "amount": 1.12,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -891,7 +891,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "Others",
             "particulars": "Return on NFA",
-            "amount": 13.21,
+            "amount": 9.8,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -921,7 +921,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 1360.59
+            "amount": 918.18
           },
           {
             "lineItemId": "non-tariff-income",
@@ -930,7 +930,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -17.04,
+            "amount": -10.15,
             "componentOf": "net-arr"
           },
           {
@@ -940,7 +940,7 @@
             "subCategory": "REVENUE_CREDIT",
             "head": "Revenue",
             "particulars": "Revenue from Surplus Power Sale/UI",
-            "amount": -104.18,
+            "amount": -168.78,
             "componentOf": "net-arr"
           },
           {
@@ -950,7 +950,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 1239.37,
+            "amount": 1892.41,
             "formula": "total-revenue-requirement + non-tariff-income + surplus-power-sale"
           }
         ]
@@ -967,7 +967,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1045.22,
+            "amount": 774.04,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -977,7 +977,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M",
             "particulars": "Employee costs",
-            "amount": 154.63,
+            "amount": 188.28,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -987,7 +987,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M",
             "particulars": "Administration and General Expenses",
-            "amount": 22.27,
+            "amount": 19.02,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -997,7 +997,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M",
             "particulars": "Repair and Maintenance Expenses",
-            "amount": 19.16,
+            "amount": 30.28,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1007,7 +1007,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 35.45,
+            "amount": 33.41,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1017,7 +1017,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 17.71,
+            "amount": 11.88,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1027,7 +1027,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 0.72,
+            "amount": 0.46,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1047,7 +1047,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "Others",
             "particulars": "Return on NFA",
-            "amount": 15.27,
+            "amount": 16.58,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1077,7 +1077,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 1310.43
+            "amount": 875.16
           },
           {
             "lineItemId": "non-tariff-income",
@@ -1086,7 +1086,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -13.57,
+            "amount": -15.18,
             "componentOf": "net-arr"
           },
           {
@@ -1096,7 +1096,7 @@
             "subCategory": "REVENUE_CREDIT",
             "head": "Revenue",
             "particulars": "Revenue from Surplus Power Sale/UI",
-            "amount": -32.77,
+            "amount": -51.02,
             "componentOf": "net-arr"
           },
           {
@@ -1106,7 +1106,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 1264.1,
+            "amount": 1086.07,
             "formula": "total-revenue-requirement + non-tariff-income + surplus-power-sale"
           }
         ]
@@ -1123,7 +1123,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1066.85,
+            "amount": 647.63,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1133,7 +1133,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 210.39,
+            "amount": 356.94,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1143,7 +1143,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 44.29,
+            "amount": 44.88,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1153,7 +1153,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 24.15,
+            "amount": 10.32,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1163,7 +1163,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 12.62,
+            "amount": 4.62,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1183,7 +1183,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "RoE",
             "particulars": "Return on Equity",
-            "amount": 17.98,
+            "amount": 8.15,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1213,7 +1213,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 1376.27
+            "amount": 1621.83
           },
           {
             "lineItemId": "non-tariff-income",
@@ -1222,7 +1222,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -15.76,
+            "amount": -22.2,
             "componentOf": "net-arr"
           },
           {
@@ -1232,7 +1232,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 1360.51,
+            "amount": 1212.25,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -1249,7 +1249,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1124.36,
+            "amount": 437.31,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1259,7 +1259,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 257.07,
+            "amount": 214.47,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1269,7 +1269,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 45.71,
+            "amount": 77.46,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1279,7 +1279,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 31.22,
+            "amount": 32.49,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1289,7 +1289,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "Others",
             "particulars": "Return on Capital Base",
-            "amount": 17.49,
+            "amount": 29.02,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1309,7 +1309,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 13.68,
+            "amount": 20.59,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1339,7 +1339,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 1489.53
+            "amount": 470.8
           },
           {
             "lineItemId": "non-tariff-income",
@@ -1348,7 +1348,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -11.52,
+            "amount": -15.08,
             "componentOf": "net-arr"
           },
           {
@@ -1358,7 +1358,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 1478.02,
+            "amount": 1854.02,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -1375,7 +1375,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1133.3,
+            "amount": 1191.96,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1385,7 +1385,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 280.09,
+            "amount": 188.66,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1395,7 +1395,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 54,
+            "amount": 64,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1405,7 +1405,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 35.28,
+            "amount": 16.09,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1415,7 +1415,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 13.77,
+            "amount": 12.51,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1435,7 +1435,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "Others",
             "particulars": "Return on Capital Base",
-            "amount": 18.59,
+            "amount": 17.39,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1455,7 +1455,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 1535.03
+            "amount": 2510.3
           },
           {
             "lineItemId": "non-tariff-income",
@@ -1464,7 +1464,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -19.68,
+            "amount": -30.04,
             "componentOf": "net-arr"
           },
           {
@@ -1474,7 +1474,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 1515.35,
+            "amount": 1013.38,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -1491,7 +1491,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1286.48,
+            "amount": 1287.54,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1501,7 +1501,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 245.79,
+            "amount": 135.21,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1511,7 +1511,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 53.38,
+            "amount": 84.22,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1521,7 +1521,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 38.13,
+            "amount": 57.91,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1531,7 +1531,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 10.2,
+            "amount": 7.32,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1541,7 +1541,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Security Deposit",
-            "amount": 3.81,
+            "amount": 4.55,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1551,7 +1551,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "RoE",
             "particulars": "Return on Equity",
-            "amount": 44.91,
+            "amount": 51.76,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1581,7 +1581,7 @@
             "subCategory": "OTHER",
             "head": "Others",
             "particulars": "Incentive/Disincentive on achievement of norms",
-            "amount": -102.03,
+            "amount": -52.44,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1591,7 +1591,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 1580.68
+            "amount": 2161.6
           },
           {
             "lineItemId": "non-tariff-income",
@@ -1600,7 +1600,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -65.63,
+            "amount": -69.25,
             "componentOf": "net-arr"
           },
           {
@@ -1610,7 +1610,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 1515.05,
+            "amount": 2106.04,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -1627,7 +1627,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1260.75,
+            "amount": 1314.33,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1637,7 +1637,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 293.56,
+            "amount": 88.3,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1647,7 +1647,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 58.09,
+            "amount": 43.79,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1657,7 +1657,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 33.3,
+            "amount": 10.9,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1667,7 +1667,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 14.11,
+            "amount": 22.59,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1677,7 +1677,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Security Deposit",
-            "amount": 4.74,
+            "amount": 7.25,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1687,7 +1687,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "RoE",
             "particulars": "Return on Equity",
-            "amount": 46.17,
+            "amount": 67.61,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1717,7 +1717,7 @@
             "subCategory": "OTHER",
             "head": "Others",
             "particulars": "Incentive/Disincentive on achievement of norms",
-            "amount": 5.67,
+            "amount": 4.14,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1727,7 +1727,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 1716.39
+            "amount": 654.11
           },
           {
             "lineItemId": "non-tariff-income",
@@ -1736,7 +1736,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -18.29,
+            "amount": -27.97,
             "componentOf": "net-arr"
           },
           {
@@ -1746,7 +1746,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 1698.1,
+            "amount": 2760.65,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -1763,7 +1763,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1484.48,
+            "amount": 623.36,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1773,7 +1773,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 278.84,
+            "amount": 273.37,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1783,7 +1783,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 58.82,
+            "amount": 23.35,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1793,7 +1793,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 26.16,
+            "amount": 35.7,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1803,7 +1803,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 11.55,
+            "amount": 15.85,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1813,7 +1813,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Security Deposit",
-            "amount": 5.63,
+            "amount": 2.7,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1823,7 +1823,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "RoE",
             "particulars": "Return on Equity",
-            "amount": 46.79,
+            "amount": 45.17,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1853,7 +1853,7 @@
             "subCategory": "OTHER",
             "head": "Others",
             "particulars": "Incentive/Disincentive on achievement of norms",
-            "amount": -37.55,
+            "amount": -40.17,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1863,7 +1863,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 1874.73
+            "amount": 1258.09
           },
           {
             "lineItemId": "non-tariff-income",
@@ -1872,7 +1872,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -19.43,
+            "amount": -29.56,
             "componentOf": "net-arr"
           },
           {
@@ -1882,7 +1882,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 1855.3,
+            "amount": 1655.66,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -1899,7 +1899,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1611.31,
+            "amount": 961.17,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1909,7 +1909,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 367.21,
+            "amount": 387.41,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1919,7 +1919,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 39.6,
+            "amount": 52.35,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1929,7 +1929,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 16.35,
+            "amount": 9.51,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1939,7 +1939,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 29.34,
+            "amount": 21.61,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1949,7 +1949,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Security Deposit",
-            "amount": 6.15,
+            "amount": 10.41,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1959,7 +1959,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "RoE",
             "particulars": "Return on Equity",
-            "amount": 46.67,
+            "amount": 56.46,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1989,7 +1989,7 @@
             "subCategory": "OTHER",
             "head": "Others",
             "particulars": "Incentive/Disincentive on achievement of norms",
-            "amount": -73.06,
+            "amount": -66.73,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -1999,7 +1999,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 2043.57
+            "amount": 2093.85
           },
           {
             "lineItemId": "non-tariff-income",
@@ -2008,7 +2008,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -20.52,
+            "amount": -9.63,
             "componentOf": "net-arr"
           },
           {
@@ -2018,7 +2018,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 2023.05,
+            "amount": 1243.32,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -2035,7 +2035,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1459.52,
+            "amount": 1128.68,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2045,7 +2045,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 367.13,
+            "amount": 412.52,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2055,7 +2055,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 40.82,
+            "amount": 25.4,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2065,7 +2065,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 14.38,
+            "amount": 8.75,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2075,7 +2075,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 26.91,
+            "amount": 10.75,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2085,7 +2085,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Security Deposit",
-            "amount": 5.41,
+            "amount": 6.4,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2095,7 +2095,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "RoE",
             "particulars": "Return on Equity",
-            "amount": 48.24,
+            "amount": 29.93,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2125,7 +2125,7 @@
             "subCategory": "OTHER",
             "head": "Others",
             "particulars": "Incentive/Disincentive on achievement of norms",
-            "amount": 19.75,
+            "amount": 30.96,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2135,7 +2135,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 1982.17
+            "amount": 2980.17
           },
           {
             "lineItemId": "non-tariff-income",
@@ -2144,7 +2144,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -41.78,
+            "amount": -16.68,
             "componentOf": "net-arr"
           },
           {
@@ -2154,7 +2154,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 1940.39,
+            "amount": 1228.67,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -2171,7 +2171,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 1755.12,
+            "amount": 2170.33,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2181,7 +2181,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 408.96,
+            "amount": 245.35,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2191,7 +2191,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 42.81,
+            "amount": 20.77,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2201,7 +2201,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 13.68,
+            "amount": 22.02,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2211,7 +2211,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 25.57,
+            "amount": 28.11,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2221,7 +2221,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Security Deposit",
-            "amount": 5.43,
+            "amount": 5.22,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2231,7 +2231,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "RoE",
             "particulars": "Return on Equity",
-            "amount": 50.6,
+            "amount": 70.76,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2261,7 +2261,7 @@
             "subCategory": "OTHER",
             "head": "Others",
             "particulars": "Incentive/Disincentive on achievement of norms",
-            "amount": 15.99,
+            "amount": 22.87,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2271,7 +2271,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 2318.17
+            "amount": 1313.41
           },
           {
             "lineItemId": "non-tariff-income",
@@ -2280,7 +2280,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -32.73,
+            "amount": -14.26,
             "componentOf": "net-arr"
           },
           {
@@ -2290,7 +2290,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 2285.44,
+            "amount": 2064.83,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -2307,7 +2307,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 2289.84,
+            "amount": 2044.85,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2317,7 +2317,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 405.24,
+            "amount": 386.53,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2327,7 +2327,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 66,
+            "amount": 87,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2337,7 +2337,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 14.53,
+            "amount": 18.06,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2347,7 +2347,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "RoE",
             "particulars": "Return on Equity",
-            "amount": 55.04,
+            "amount": 92.35,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2357,7 +2357,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Security Deposit",
-            "amount": 6.43,
+            "amount": 2.81,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2367,7 +2367,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 6.97,
+            "amount": 6.02,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2377,7 +2377,7 @@
             "subCategory": "PROVISIONAL",
             "head": "Provisional",
             "particulars": "Provision for Bad Debt",
-            "amount": 7.71,
+            "amount": 5.98,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2387,7 +2387,7 @@
             "subCategory": "OTHER",
             "head": "Others",
             "particulars": "Incentive/Disincentive on achievement of norms",
-            "amount": 29.41,
+            "amount": 44.3,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2397,7 +2397,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M",
             "particulars": "On Account of sharing gain and (loss) for O&M Expenses",
-            "amount": 10.64,
+            "amount": 6.9,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2407,7 +2407,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 2891.81
+            "amount": 1637.61
           },
           {
             "lineItemId": "non-tariff-income",
@@ -2416,7 +2416,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": -56.52,
+            "amount": -52.45,
             "componentOf": "net-arr"
           },
           {
@@ -2426,7 +2426,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 2835.29,
+            "amount": 2525.21,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]
@@ -2443,7 +2443,7 @@
             "subCategory": "POWER_PURCHASE",
             "head": "Power Purchase Cost",
             "particulars": "Power Purchase Cost",
-            "amount": 2516.54,
+            "amount": 1736.32,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2453,7 +2453,7 @@
             "subCategory": "O_AND_M",
             "head": "O&M Expense",
             "particulars": "Operation & Maintenance Expenses",
-            "amount": 478.75,
+            "amount": 311.06,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2463,7 +2463,7 @@
             "subCategory": "DEPRECIATION",
             "head": "Depreciation",
             "particulars": "Depreciation",
-            "amount": 59.6,
+            "amount": 94.92,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2473,7 +2473,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest and Finance charges",
-            "amount": 19.96,
+            "amount": 18.37,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2483,7 +2483,7 @@
             "subCategory": "RETURN_ON_EQUITY",
             "head": "RoE",
             "particulars": "Return on Equity",
-            "amount": 60.6,
+            "amount": 91.26,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2493,7 +2493,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Security Deposit",
-            "amount": 6.93,
+            "amount": 7.42,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2503,7 +2503,7 @@
             "subCategory": "INTEREST",
             "head": "Interest",
             "particulars": "Interest on Working Capital",
-            "amount": 9.27,
+            "amount": 3.44,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2523,7 +2523,7 @@
             "subCategory": "OTHER",
             "head": "Others",
             "particulars": "Incentive/Disincentive on achievement of norms",
-            "amount": 0.24,
+            "amount": 0.41,
             "componentOf": "total-revenue-requirement"
           },
           {
@@ -2543,7 +2543,7 @@
             "subCategory": "TOTAL",
             "head": "Total",
             "particulars": "Total Revenue Requirement",
-            "amount": 3151.88
+            "amount": 4634.65
           },
           {
             "lineItemId": "non-tariff-income",
@@ -2552,7 +2552,7 @@
             "subCategory": "NON_TARIFF_INCOME",
             "head": "Non-Tariff",
             "particulars": "Non-Tariff Income",
-            "amount": 42.71,
+            "amount": 70.75,
             "componentOf": "net-arr"
           },
           {
@@ -2562,7 +2562,7 @@
             "subCategory": "NET_ARR",
             "head": "ARR",
             "particulars": "Net Revenue Requirement",
-            "amount": 3109.17,
+            "amount": 4965.08,
             "formula": "total-revenue-requirement + non-tariff-income"
           }
         ]

@@ -2,14 +2,15 @@
 """
 IES Bootcamp — BAP Client
 
-Sends beckn v2.0 requests (select/init/confirm/status) to a BPP and
-receives IES energy data back. Two modes of operation:
+Sends beckn v2.0 requests through the full lifecycle:
+  discover → select → init → confirm → status (chunked delivery)
 
-  webhook mode (recommended):
+Two modes of operation:
+
+  local-bap (recommended):
     - Runs a local ONIX BAP (via docker compose) on your machine
-    - BAP forwards requests to the remote GCP BPP
-    - on_* callbacks come back to your machine on port 9000
-    - This is the real beckn architecture
+    - BAP signs requests and forwards to the remote GCP BPP
+    - Responses fetched via poll from mock-bpp's store
 
   poll mode (no Docker needed):
     - Sends requests through the shared BAP on GCP
@@ -17,8 +18,8 @@ receives IES energy data back. Two modes of operation:
     - Simpler setup, but uses a shared BAP
 
 Usage:
-  # Webhook mode — run local ONIX BAP first: docker compose up -d
-  python bap_client.py --mode webhook --usecase all
+  # Local BAP mode — run local ONIX BAP first: docker compose up -d
+  python bap_client.py --mode local-bap --usecase all
 
   # Poll mode — no local setup needed
   python bap_client.py --mode poll --usecase all
@@ -386,6 +387,35 @@ def print_response(action: str, data: dict):
                 print(f"    ... (truncated, full payload is {payload_size:,} bytes)")
 
 
+def print_discover(data: dict):
+    """Pretty-print discover response (catalog listing)."""
+    if not data:
+        print("    (no discover response — catalog may not be available)")
+        return
+
+    ctx = data.get("context", {})
+    catalog = data.get("message", {}).get("catalog", {})
+    items = catalog.get("items", [])
+
+    print(f"\n<<< Received on_discover")
+    print(f"    source: {catalog.get('source', 'unknown')}")
+    print(f"    datasets found: {len(items)}")
+
+    for item in items:
+        desc = item.get("descriptor", {})
+        provider = item.get("provider", {})
+        chunks = item.get("totalChunks", 1)
+        size_kb = item.get("totalSizeKB", "?")
+        print(f"    • {desc.get('name', item.get('id', '?'))}")
+        print(f"      id: {item.get('id')}")
+        print(f"      provider: {provider.get('name', '?')}")
+        print(f"      coverage: {item.get('temporalCoverage', '?')}")
+        print(f"      chunks: {chunks}, size: {size_kb}KB")
+
+    if catalog.get("note"):
+        print(f"    note: {catalog['note']}")
+
+
 async def run_usecase(bap_url: str, usecase_name: str, txn_id: str,
                      mode: str = "webhook", mock_bpp_url: str = None):
     """Run a complete beckn lifecycle for one use case."""
@@ -401,7 +431,17 @@ async def run_usecase(bap_url: str, usecase_name: str, txn_id: str,
     print(f"{'#'*60}")
 
     async with httpx.AsyncClient(timeout=30) as client:
-        # 1. SELECT
+        # 0. DISCOVER — browse the catalog (optional but shows the full beckn flow)
+        discover_body = {
+            "context": make_context("discover", txn_id),
+            "message": {
+                "intent": {},
+            },
+        }
+        on_discover = await send_and_wait(client, bap_url, "discover", txn_id, discover_body, **send_kw)
+        print_discover(on_discover)
+
+        # 1. SELECT — pick a specific dataset
         select_body = {
             "context": make_context("select", txn_id),
             "message": {"contract": build_contract(uc, "DRAFT", "DRAFT")},

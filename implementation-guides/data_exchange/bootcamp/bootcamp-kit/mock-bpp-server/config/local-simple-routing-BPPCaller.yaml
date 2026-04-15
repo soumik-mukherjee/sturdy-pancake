@@ -13,12 +13,4 @@ routingRules:
       - on_rate
       - on_support
       - on_discover
-
-  - domain: "nfh.global/testnet-deg"
-    version: "2.0.0"
-    targetType: "url"
-    target:
-      url: "https://fabric.nfh.global/beckn/catalog"
-    endpoints:
-      - publish
-      - subscribe
+      - on_publish

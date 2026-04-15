@@ -7,6 +7,17 @@ Mock BPP for IES Bootcamp — handles 3 use cases:
 Receives beckn requests from ONIX BPP adapter, builds on_* responses
 with IES bootcamp test data, and sends them back through ONIX BPP caller.
 
+Supports the full beckn v2.0 flow:
+  publish  → catalog registered (mock local DEDI)
+  discover → on_discover (browse catalog)
+  select   → on_select   (pick a specific dataset, get terms)
+  init     → on_init     (activate contract)
+  confirm  → on_confirm  (lock contract)
+  status   → on_status   (deliver data, chunked for large datasets)
+
+In production, publish/discover go through DEDI (fabric.nfh.global).
+For the bootcamp, they're mocked locally so no registry access is needed.
+
 Maintains in-memory transaction state for lifecycle enforcement.
 """
 
@@ -116,6 +127,14 @@ transactions: dict[str, dict] = {}
 
 # sent_responses[transactionId] = [{"action": "on_select", "payload": {...}, "sent_at": str}, ...]
 sent_responses: dict[str, list] = {}
+
+# ---------------------------------------------------------------------------
+# Mock DEDI — in-memory catalog registry
+# ---------------------------------------------------------------------------
+# In production, publish sends catalog to DEDI (fabric.nfh.global) via ONIX BPP caller.
+# For bootcamp, we store it locally. discover reads from this store.
+# published_catalog[provider_id] = {"catalog": [...], "published_at": str, "bpp_id": str}
+published_catalog: dict[str, dict] = {}
 
 
 def _check_lifecycle(action: str, txn_id: str, bap_id: str) -> str | None:
@@ -228,6 +247,58 @@ def load_data():
     if programs:
         datasets["programs"] = programs
         log.info("Dataset %-20s loaded (%d programs)", "programs", len(programs))
+
+    # Auto-publish catalog to local mock DEDI
+    _publish_catalog_locally()
+
+
+def _build_catalog_items() -> list[dict]:
+    """Build catalog item list from CATALOG + loaded datasets."""
+    items = []
+    for ds_id, meta in CATALOG.items():
+        if not datasets.get(ds_id):
+            continue
+        chunks = datasets[ds_id]
+        total_size_kb = sum(len(json.dumps(c)) for c in chunks) // 1024
+        items.append({
+            "id": meta["id"],
+            "descriptor": {
+                "name": meta["name"],
+                "shortDesc": meta["short_desc"],
+            },
+            "temporalCoverage": meta["temporal_coverage"],
+            "recordCount": meta["record_count"],
+            "totalChunks": len(chunks),
+            "totalSizeKB": total_size_kb,
+            "accessMethod": "INLINE",
+            "schemaType": meta["ies_type"],
+            "schemaContext": meta["ies_context"],
+            "provider": {
+                "id": meta["provider_id"],
+                "name": meta["provider_name"],
+            },
+        })
+    return items
+
+
+def _publish_catalog_locally():
+    """Publish catalog to in-memory mock DEDI store."""
+    items = _build_catalog_items()
+    # Group by provider
+    by_provider: dict[str, list] = {}
+    for item in items:
+        pid = item["provider"]["id"]
+        by_provider.setdefault(pid, []).append(item)
+
+    for pid, provider_items in by_provider.items():
+        published_catalog[pid] = {
+            "catalog": provider_items,
+            "published_at": _now(),
+            "bpp_id": "bpp.example.com",
+        }
+
+    total = sum(len(v["catalog"]) for v in published_catalog.values())
+    log.info("Published %d catalog items from %d provider(s) to mock DEDI", total, len(published_catalog))
 
 
 # ---------------------------------------------------------------------------
@@ -367,6 +438,8 @@ async def webhook(request: Request, action_path: str | None = None):
     log.info("<- %s txn=%s", action, txn_id)
 
     handler = {
+        "publish": handle_publish,
+        "discover": handle_discover,
         "select": handle_select,
         "init": handle_init,
         "confirm": handle_confirm,
@@ -394,6 +467,10 @@ def health():
             for ds_id in CATALOG
         },
         "active_transactions": len(transactions),
+        "catalog_published": {
+            pid: len(entry["catalog"])
+            for pid, entry in published_catalog.items()
+        },
     }
 
 
@@ -435,6 +512,24 @@ def get_responses(txn_id: str, action: str | None = None):
     return {"transactionId": txn_id, "count": len(entries), "responses": entries}
 
 
+@app.get("/api/catalog")
+def get_catalog():
+    """View the published catalog (mock DEDI contents)."""
+    all_items = []
+    for pid, entry in published_catalog.items():
+        all_items.extend(entry["catalog"])
+    return {
+        "source": "mock-dedi (local)",
+        "note": "In production, this catalog lives on DEDI (fabric.nfh.global)",
+        "providers": len(published_catalog),
+        "total_items": len(all_items),
+        "items": all_items,
+        "published_at": next(
+            (e["published_at"] for e in published_catalog.values()), None
+        ),
+    }
+
+
 @app.get("/api/responses")
 def list_all_responses():
     """List all transactions that have stored responses."""
@@ -447,51 +542,156 @@ def list_all_responses():
 
 
 # ---------------------------------------------------------------------------
-# on_select — return catalog of available datasets
+# publish — register catalog in mock DEDI
 # ---------------------------------------------------------------------------
+# In production: ONIX BPP caller routes publish → DEDI (fabric.nfh.global/beckn/catalog)
+# For bootcamp: we handle it locally, storing in published_catalog dict.
+
+async def handle_publish(incoming: dict):
+    """BPP publishes its catalog. Stores in local mock DEDI."""
+    ctx = _flip_ctx(incoming["context"], "on_publish", IES_CORE_CONTEXT)
+    bpp_id = incoming["context"].get("bppId", "bpp.example.com")
+
+    # Re-publish catalog from current loaded datasets
+    _publish_catalog_locally()
+
+    all_items = []
+    for entry in published_catalog.values():
+        all_items.extend(entry["catalog"])
+
+    log.info("  publish: %d catalog items registered in mock DEDI (bpp=%s)", len(all_items), bpp_id)
+
+    response = {
+        "context": ctx,
+        "message": {
+            "catalog": {
+                "descriptor": {
+                    "name": "IES Bootcamp Catalog",
+                    "shortDesc": f"Published {len(all_items)} datasets to mock DEDI",
+                },
+                "providers": [
+                    {
+                        "id": pid,
+                        "descriptor": {"name": entry["catalog"][0]["provider"]["name"] if entry["catalog"] else pid},
+                        "items": entry["catalog"],
+                        "publishedAt": entry["published_at"],
+                    }
+                    for pid, entry in published_catalog.items()
+                ],
+                "note": "Mock local DEDI — in production, this goes to fabric.nfh.global",
+            },
+        },
+    }
+
+    await _send_response(response)
+    return _ack()
+
+
+# ---------------------------------------------------------------------------
+# discover → on_discover — browse the catalog
+# ---------------------------------------------------------------------------
+# In production: BAP sends discover → ONIX BAP → DEDI → returns matching catalog entries.
+# For bootcamp: mock BPP returns catalog from local store.
+
+async def handle_discover(incoming: dict):
+    """BAP discovers available datasets. Returns catalog from mock DEDI."""
+    ctx = _flip_ctx(incoming["context"], "on_discover", IES_CORE_CONTEXT)
+    ctx["schemaContext"].append(IES_ARR_CONTEXT)
+    txn_id = incoming["context"]["transactionId"]
+
+    # Extract optional search filters from the incoming message
+    search_intent = incoming.get("message", {}).get("intent", {})
+    descriptor = search_intent.get("descriptor", {}) if search_intent else {}
+    keyword = descriptor.get("name", "").lower()
+
+    # Collect all published catalog items
+    all_items = []
+    for entry in published_catalog.values():
+        all_items.extend(entry["catalog"])
+
+    # Filter by keyword if provided
+    if keyword:
+        filtered = []
+        for item in all_items:
+            text = (
+                item.get("descriptor", {}).get("name", "")
+                + " " + item.get("descriptor", {}).get("shortDesc", "")
+                + " " + item.get("schemaType", "")
+            ).lower()
+            if keyword in text:
+                filtered.append(item)
+        all_items = filtered
+
+    log.info("  discover: returning %d catalog items (keyword=%r)", len(all_items), keyword or "(none)")
+
+    # Store response for polling
+    response = {
+        "context": ctx,
+        "message": {
+            "catalog": {
+                "descriptor": {
+                    "name": "IES Bootcamp — Available Datasets",
+                    "shortDesc": f"Found {len(all_items)} dataset(s)",
+                },
+                "items": all_items,
+                "source": "mock-dedi (local)",
+                "note": "In production, discover queries DEDI (fabric.nfh.global)",
+            },
+        },
+    }
+
+    await _send_response(response)
+    return _ack()
+
+
+# ---------------------------------------------------------------------------
+# on_select — pick a specific dataset, get terms
+# ---------------------------------------------------------------------------
+# Unlike discover (which returns the full catalog), select is for a
+# specific dataset. The BAP indicates which one via resource IDs/names.
 
 async def handle_select(incoming: dict):
-    # on_select returns full catalog, so include both IES schema contexts
-    ctx = _flip_ctx(incoming["context"], "on_select", IES_CORE_CONTEXT)
-    ctx["schemaContext"].append(IES_ARR_CONTEXT)
     txn_id = incoming["context"]["transactionId"]
     bap_id = incoming["context"].get("bapId", "unknown")
     ds_id = _detect_dataset(incoming)
     contract_id = incoming.get("message", {}).get("contract", {}).get("id", str(uuid.uuid4()))
 
+    meta = CATALOG.get(ds_id, CATALOG["telemetry"])
+    ctx = _flip_ctx(incoming["context"], "on_select", meta["ies_context"])
+
     # select always allowed — creates or resets transaction
     _advance_state(txn_id, "SELECTED", bap_id, ds_id, contract_id, "select")
     log.info("  txn %s: SELECTED (bap=%s, dataset=%s)", txn_id[:12], bap_id, ds_id)
 
-    # Build commitments for ALL available datasets (catalog)
-    commitments = []
-    for cid, meta in CATALOG.items():
-        if not datasets.get(cid):
-            continue
-        commitments.append({
-            "id": f"commitment-{cid}",
-            "status": {"descriptor": {"code": "DRAFT"}},
-            "resources": [{
-                "id": meta["id"],
-                "descriptor": {"name": meta["name"], "shortDesc": meta["short_desc"]},
-                "quantity": {"unitText": meta["record_count"], "unitCode": "EA", "value": "1"},
-            }],
-            "offer": {
-                "id": f"offer-{cid}-inline",
-                "descriptor": {"name": f"Inline Delivery — {meta['name']}"},
-                "resourceIds": [meta["id"]],
-            },
-            "commitmentAttributes": {
-                "@context": [DATASET_SCHEMA_URL, meta["ies_context"]],
-                "@type": "DatasetItem",
-                "schema:identifier": meta["id"],
-                "schema:name": meta["name"],
-                "schema:temporalCoverage": meta["temporal_coverage"],
-                "dataset:accessMethod": "INLINE",
-                "ies:schemaType": meta["ies_type"],
-                "ies:schemaContext": meta["ies_context"],
-            },
-        })
+    # Build commitment for the SELECTED dataset only (not full catalog)
+    chunks = datasets.get(ds_id, [])
+    total_chunks = len(chunks)
+
+    commitment = {
+        "id": f"commitment-{ds_id}",
+        "status": {"descriptor": {"code": "DRAFT"}},
+        "resources": [{
+            "id": meta["id"],
+            "descriptor": {"name": meta["name"], "shortDesc": meta["short_desc"]},
+            "quantity": {"unitText": meta["record_count"], "unitCode": "EA", "value": "1"},
+        }],
+        "offer": {
+            "id": f"offer-{ds_id}-inline",
+            "descriptor": {"name": f"Inline Delivery — {meta['name']}"},
+            "resourceIds": [meta["id"]],
+        },
+        "commitmentAttributes": {
+            "@context": [DATASET_SCHEMA_URL, meta["ies_context"]],
+            "@type": "DatasetItem",
+            "schema:identifier": meta["id"],
+            "schema:name": meta["name"],
+            "schema:temporalCoverage": meta["temporal_coverage"],
+            "dataset:accessMethod": "INLINE",
+            "ies:schemaType": meta["ies_type"],
+            "ies:schemaContext": meta["ies_context"],
+            "totalChunks": total_chunks,
+        },
+    }
 
     response = {
         "context": ctx,
@@ -499,11 +699,11 @@ async def handle_select(incoming: dict):
             "contract": {
                 "id": contract_id,
                 "descriptor": {
-                    "name": "IES Bootcamp Data Exchange",
-                    "shortDesc": "Available datasets from IES Bootcamp Mock BPP",
+                    "name": f"IES Data Exchange — {meta['name']}",
+                    "shortDesc": meta["short_desc"],
                 },
                 "status": {"code": "DRAFT"},
-                "commitments": commitments,
+                "commitments": [commitment],
                 "consideration": [{
                     "id": "consideration-bootcamp-free",
                     "status": {"code": "ACTIVE"},

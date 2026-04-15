@@ -89,18 +89,27 @@ python bap_client.py --mode poll --usecase all
 
 ## Beckn Lifecycle
 
-The mock BPP enforces the full beckn lifecycle:
+The mock BPP supports the full beckn v2.0 flow:
 
 ```
-select ──→ init ──→ confirm ──→ status
-  │          │         │          │
-  ↓          ↓         ↓          ↓
-SELECTED  INITIALIZED CONFIRMED  DELIVERED (data returned)
+publish ──→ catalog registered (mock DEDI, auto on startup)
+
+discover ──→ on_discover (browse catalog)
+   ↓
+select ──→ init ──→ confirm ──→ status ──→ status ──→ ...
+  │          │         │          │          │
+  ↓          ↓         ↓          ↓          ↓
+SELECTED  INITIALIZED CONFIRMED  DELIVERING DELIVERED
+                                 (chunk 1)  (last chunk)
 ```
 
+- `discover` returns the full catalog — optional, not part of the transaction lifecycle
+- `publish` registers catalog in mock DEDI (in production: `fabric.nfh.global`)
+- `select` picks a specific dataset and starts a transaction
+- `status` delivers data chunk by chunk for large datasets (e.g., telemetry = 10 chunks)
 - Skipping steps → NACK with descriptive error
 - Each transaction tracks the BAP that started it
-- `status` can be re-called after delivery (re-fetch)
+- `status` can be re-called after delivery (re-fetch, resets to chunk 0)
 - `select` resets the transaction
 
 ## IES Schemas
@@ -114,4 +123,4 @@ All responses reference IES schemas from:
 | Component | Needs |
 |-----------|-------|
 | BPP server | Docker, GCP VM (e2-medium), ports 8081/8082/3001/3002 open |
-| BAP client | Python 3.10–3.13, Docker (for webhook mode) |
+| BAP client | Python 3.10–3.13, Docker (for local-bap mode) |

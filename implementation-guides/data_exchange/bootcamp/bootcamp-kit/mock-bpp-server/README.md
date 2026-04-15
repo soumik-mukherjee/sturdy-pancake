@@ -27,13 +27,16 @@ Client (your machine)                    This server (GCP)
 > The ONIX BAP is included here as a shared test instance. In production,
 > each Network Participant runs their own BAP alongside their business logic.
 
-The mock BPP enforces the beckn lifecycle:
-- `select` → returns catalog of available datasets
-- `init` → activates the contract (requires prior `select`)
-- `confirm` → locks the contract (requires prior `init`)
-- `status` → delivers actual IES data inline (requires prior `confirm`)
+The mock BPP supports the full beckn v2.0 flow:
+- `publish` → registers catalog in mock DEDI (auto-published on startup)
+- `discover` → browse available datasets (catalog search)
+- `select` → pick a specific dataset, get terms (starts transaction)
+- `init` → activate the contract (requires prior `select`)
+- `confirm` → lock the contract (requires prior `init`)
+- `status` → deliver data inline, chunked for large datasets (requires prior `confirm`)
 
-Skipping steps returns a NACK with a descriptive error message.
+Discover/publish use a local mock DEDI — in production these go through `fabric.nfh.global`.
+Skipping lifecycle steps returns a NACK with a descriptive error message.
 
 ## What's Inside
 
@@ -128,8 +131,9 @@ curl http://$EXTERNAL_IP:3002/api/transactions
 
 | Endpoint | Description |
 |----------|-------------|
-| `GET /api/health` | Health check + dataset load status |
-| `GET /api/transactions` | List all transactions with state |
+| `GET /api/health` | Health check + dataset load status + catalog status |
+| `GET /api/catalog` | View the published catalog (mock DEDI contents) |
+| `GET /api/transactions` | List all transactions with state + chunk progress |
 | `GET /api/transactions/{txn_id}` | Full transaction detail + lifecycle history |
 | `GET /api/responses/{txn_id}` | Poll for on_* responses (used by bap_client.py) |
 | `GET /api/responses/{txn_id}?action=on_select` | Filter responses by action |
