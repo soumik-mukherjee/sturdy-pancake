@@ -18,7 +18,7 @@ components:
           properties:
             "@context":
               type: string
-              example: "../specs/context.jsonld"
+              example: "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld"
 
     IES_Program:
       description: |
@@ -30,7 +30,7 @@ components:
           properties:
             "@context":
               type: string
-              example: "../specs/context.jsonld"
+              example: "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld"
 
     IES_Policy:
       description: |
@@ -60,7 +60,7 @@ components:
           enum: [POLICY]
         "@context":
           type: string
-          example: "../specs/context.jsonld"
+          example: "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld"
         programID:
           $ref: 'openadr3.yaml#/components/schemas/objectID'
         policyID:

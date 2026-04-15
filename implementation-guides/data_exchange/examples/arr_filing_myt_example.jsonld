@@ -1,5 +1,5 @@
 {
-  "@context": "../specs/IesArrFiling/context.jsonld",
+  "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/arr/context.jsonld",
   "objectType": "ARR_FILING",
   "@type": "ARR_FILING",
   "id": "arr-xxdcl-myt-2024-29",

@@ -1,6 +1,6 @@
 [
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "policy-res-telescopic-001",
     "objectType": "POLICY",
     "@type": "POLICY",
@@ -49,7 +49,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "policy-com-tou-001",
     "objectType": "POLICY",
     "@type": "POLICY",

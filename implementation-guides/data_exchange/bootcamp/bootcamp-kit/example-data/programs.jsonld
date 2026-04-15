@@ -1,6 +1,6 @@
 [
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "mera-shehar-res-001",
     "objectType": "PROGRAM",
     "@type": "PROGRAM",
@@ -12,7 +12,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "mera-shehar-com-001",
     "objectType": "PROGRAM",
     "@type": "PROGRAM",

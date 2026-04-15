@@ -18,7 +18,7 @@ ESTIMATED_PCT = 0.05
 MISSING_PCT = 0.05
 
 BOOTCAMP_DIR = os.path.join(os.path.dirname(__file__), "..", "bootcamp")
-CONTEXT_URL = "../specs/context.jsonld"
+CONTEXT_URL = "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld"
 
 # Use a fixed seed for reproducible bootcamp data
 random.seed(42)

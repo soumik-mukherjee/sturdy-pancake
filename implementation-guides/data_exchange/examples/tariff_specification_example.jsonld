@@ -1,5 +1,5 @@
 {
-  "@context": "../specs/context.jsonld",
+  "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
   "id": "policy-mumbai-res-001",
   "objectType": "POLICY",
   "@type": "POLICY",

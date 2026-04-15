@@ -1,6 +1,6 @@
 [
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-001_IMPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -22,7 +22,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-001_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -50,7 +50,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-002_IMPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -72,7 +72,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-002_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -100,7 +100,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-003_IMPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -122,7 +122,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-003_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -150,7 +150,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-004_IMPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -172,7 +172,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-004_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -200,7 +200,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-005_IMPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -222,7 +222,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-005_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -250,7 +250,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-006_IMPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -272,7 +272,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-006_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -300,7 +300,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-007_IMPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -322,7 +322,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-007_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -350,7 +350,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-008_IMPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -372,7 +372,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-008_EXPORT",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -400,7 +400,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-009",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -422,7 +422,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-010",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -444,7 +444,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-011",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -466,7 +466,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-012",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -488,7 +488,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-013",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -510,7 +510,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-014",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -532,7 +532,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-015",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -554,7 +554,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-016",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -576,7 +576,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-017",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -598,7 +598,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-018",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -620,7 +620,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-019",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -642,7 +642,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-020",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -664,7 +664,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-021",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -686,7 +686,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-022",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -708,7 +708,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-023",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -730,7 +730,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-024",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -752,7 +752,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-025",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -774,7 +774,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-026",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -796,7 +796,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-027",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -818,7 +818,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-028",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -840,7 +840,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-029",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -862,7 +862,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-030",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -884,7 +884,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-031",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -906,7 +906,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-032",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -928,7 +928,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-033",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -950,7 +950,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-034",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -972,7 +972,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-035",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -994,7 +994,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-036",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1016,7 +1016,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-037",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1038,7 +1038,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-038",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1060,7 +1060,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-039",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1082,7 +1082,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-040",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1104,7 +1104,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-041",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1126,7 +1126,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-042",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1148,7 +1148,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-043",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1170,7 +1170,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-044",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1192,7 +1192,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-045",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1214,7 +1214,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-046",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1236,7 +1236,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-047",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1258,7 +1258,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-048",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1280,7 +1280,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-049",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1302,7 +1302,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-050",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1324,7 +1324,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-051",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1346,7 +1346,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-052",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1368,7 +1368,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-053",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1390,7 +1390,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-054",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1412,7 +1412,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-055",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1434,7 +1434,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-056",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1456,7 +1456,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-057",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1478,7 +1478,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-058",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1500,7 +1500,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-059",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1522,7 +1522,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-060",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1544,7 +1544,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-061",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1566,7 +1566,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-062",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1588,7 +1588,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-063",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1610,7 +1610,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-064",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1632,7 +1632,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-065",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1654,7 +1654,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-066",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1676,7 +1676,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-067",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1698,7 +1698,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-068",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1720,7 +1720,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-069",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1742,7 +1742,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-070",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1764,7 +1764,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-071",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1786,7 +1786,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-072",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1808,7 +1808,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-073",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1830,7 +1830,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-074",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1852,7 +1852,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-075",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1874,7 +1874,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-076",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1896,7 +1896,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-077",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1918,7 +1918,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-078",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1940,7 +1940,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-079",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1962,7 +1962,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "RES-080",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -1984,7 +1984,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-001",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2006,7 +2006,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-002",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2028,7 +2028,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-003",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2050,7 +2050,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-004",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2072,7 +2072,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-005",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2094,7 +2094,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-006",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2116,7 +2116,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-007",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2138,7 +2138,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-008",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2160,7 +2160,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-009",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2182,7 +2182,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-010",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2204,7 +2204,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-011",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2226,7 +2226,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-012",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2248,7 +2248,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-013",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2270,7 +2270,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-014",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2292,7 +2292,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-015",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2314,7 +2314,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-016",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2336,7 +2336,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-017",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2358,7 +2358,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-018",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2380,7 +2380,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-019",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
@@ -2402,7 +2402,7 @@
     ]
   },
   {
-    "@context": "../specs/context.jsonld",
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
     "id": "COM-020",
     "objectType": "RESOURCE",
     "@type": "RESOURCE",
