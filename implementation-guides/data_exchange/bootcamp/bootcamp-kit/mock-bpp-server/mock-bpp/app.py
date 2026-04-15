@@ -52,7 +52,8 @@ CATALOG = {
         "short_desc": "Smart meter kWh readings for 100 resources across residential and commercial programs",
         "temporal_coverage": "2024-04-15/2024-07-13",
         "record_count": "100 resources x 8760 intervals",
-        "file": "telemetry_chunk_1.jsonld",
+        # Multiple chunks — delivered one per status call
+        "chunks": [f"telemetry_chunk_{i}.jsonld" for i in range(1, 11)],
         "ies_context": IES_CORE_CONTEXT,
         "ies_type": "IES_Report",
         "provider_id": "amisp-intelligrid-001",
@@ -64,7 +65,7 @@ CATALOG = {
         "short_desc": "Aggregate Revenue Requirement filings from 2 DISCOMs (MYT + Historical)",
         "temporal_coverage": "2011/2029",
         "record_count": "2 filings, 19 fiscal years, 245 line items",
-        "file": "arr_filings.jsonld",
+        "chunks": ["arr_filings.jsonld"],
         "ies_context": IES_ARR_CONTEXT,
         "ies_type": "IES_ARR_Filing",
         "provider_id": "discom-xxdcl-001",
@@ -76,7 +77,7 @@ CATALOG = {
         "short_desc": "Residential telescopic and commercial ToD tariff policies with energy slabs and surcharges",
         "temporal_coverage": "2024/2025",
         "record_count": "2 policies, 2 programs",
-        "file": "policies.jsonld",
+        "chunks": ["policies.jsonld"],
         "ies_context": IES_CORE_CONTEXT,
         "ies_type": "IES_Policy",
         "provider_id": "serc-policy-provider-001",
@@ -88,14 +89,15 @@ CATALOG = {
 # Lifecycle state machine
 # ---------------------------------------------------------------------------
 # Valid transitions: select always allowed, then init→confirm→status in order.
-LIFECYCLE_ORDER = ["SELECTED", "INITIALIZED", "CONFIRMED", "DELIVERED"]
+# DELIVERING is used when a multi-chunk dataset is being streamed (between first and last chunk).
+LIFECYCLE_ORDER = ["SELECTED", "INITIALIZED", "CONFIRMED", "DELIVERING", "DELIVERED"]
 
 # What state is required before each action can proceed?
 REQUIRED_STATE = {
     "select":  None,           # always allowed — creates or resets txn
     "init":    "SELECTED",     # must have done select first
     "confirm": "INITIALIZED",  # must have done init first
-    "status":  "CONFIRMED",    # must have done confirm first (also allows DELIVERED for re-fetch)
+    "status":  "CONFIRMED",    # must have done confirm first (also allows DELIVERING/DELIVERED for chunks/re-fetch)
 }
 
 # ---------------------------------------------------------------------------
@@ -140,8 +142,8 @@ def _check_lifecycle(action: str, txn_id: str, bap_id: str) -> str | None:
 
     current = txn["state"]
 
-    # status is allowed on CONFIRMED or DELIVERED (re-fetch)
-    if action == "status" and current in ("CONFIRMED", "DELIVERED"):
+    # status is allowed on CONFIRMED, DELIVERING (next chunk), or DELIVERED (re-fetch)
+    if action == "status" and current in ("CONFIRMED", "DELIVERING", "DELIVERED"):
         return None
 
     if current != required:
@@ -207,11 +209,19 @@ def _load_json(path: Path):
 
 @app.on_event("startup")
 def load_data():
+    """Load all dataset chunks at startup. Each dataset gets a list of chunks."""
     for ds_id, meta in CATALOG.items():
-        data = _load_json(DATA_DIR / meta["file"])
-        datasets[ds_id] = data
-        status = f"loaded ({len(json.dumps(data)) // 1024}KB)" if data else "MISSING"
-        log.info("Dataset %-20s %s", ds_id, status)
+        chunk_files = meta["chunks"]
+        loaded_chunks = []
+        for fname in chunk_files:
+            data = _load_json(DATA_DIR / fname)
+            if data is not None:
+                loaded_chunks.append(data)
+            else:
+                log.warning("Chunk file missing for %s: %s", ds_id, fname)
+        datasets[ds_id] = loaded_chunks
+        total_kb = sum(len(json.dumps(c)) for c in loaded_chunks) // 1024
+        log.info("Dataset %-20s %d/%d chunks loaded (%dKB total)", ds_id, len(loaded_chunks), len(chunk_files), total_kb)
 
     # Also load programs (needed for tariff policy context)
     programs = _load_json(DATA_DIR / "programs.jsonld")
@@ -375,7 +385,14 @@ def health():
     return {
         "status": "ok",
         "service": "ies-bootcamp-mock-bpp",
-        "datasets": {ds_id: datasets.get(ds_id) is not None for ds_id in CATALOG},
+        "datasets": {
+            ds_id: {
+                "loaded": bool(datasets.get(ds_id)),
+                "chunks": len(datasets.get(ds_id, [])),
+                "total_chunks": len(CATALOG[ds_id]["chunks"]),
+            }
+            for ds_id in CATALOG
+        },
         "active_transactions": len(transactions),
     }
 
@@ -390,6 +407,8 @@ def list_transactions():
                 "state": txn["state"],
                 "bap_id": txn["bap_id"],
                 "dataset_id": txn["dataset_id"],
+                "chunk_index": txn.get("chunk_index", 0),
+                "total_chunks": len(CATALOG.get(txn["dataset_id"], {}).get("chunks", [])),
                 "created_at": txn["created_at"],
                 "updated_at": txn["updated_at"],
             }
@@ -447,7 +466,7 @@ async def handle_select(incoming: dict):
     # Build commitments for ALL available datasets (catalog)
     commitments = []
     for cid, meta in CATALOG.items():
-        if datasets.get(cid) is None:
+        if not datasets.get(cid):
             continue
         commitments.append({
             "id": f"commitment-{cid}",
@@ -586,13 +605,12 @@ async def handle_status(incoming: dict):
     ds_id = transactions[txn_id]["dataset_id"]
     meta = CATALOG.get(ds_id, CATALOG["telemetry"])
     ctx = _flip_ctx(incoming["context"], "on_status", meta["ies_context"])
-    _advance_state(txn_id, "DELIVERED", bap_id, ds_id, contract_id, "status")
-    log.info("  txn %s: DELIVERED (dataset=%s)", txn_id[:12], ds_id)
 
-    meta = CATALOG.get(ds_id, CATALOG["telemetry"])
-    data = datasets.get(ds_id)
+    chunks = datasets.get(ds_id, [])
+    total_chunks = len(chunks)
 
-    if data is None:
+    if not chunks:
+        _advance_state(txn_id, "DELIVERED", bap_id, ds_id, contract_id, "status")
         response = {
             "context": ctx,
             "message": {
@@ -610,8 +628,49 @@ async def handle_status(incoming: dict):
         await _send_response(response)
         return _ack()
 
-    # Prepare payload based on dataset type
-    payload_data = _prepare_payload(ds_id, data)
+    # --- Chunk tracking ---
+    txn = transactions[txn_id]
+
+    # Initialize chunk index on first status call
+    if "chunk_index" not in txn:
+        txn["chunk_index"] = 0
+
+    chunk_idx = txn["chunk_index"]
+
+    # If already delivered all chunks and re-fetching, reset to re-deliver
+    if txn["state"] == "DELIVERED":
+        txn["chunk_index"] = 0
+        chunk_idx = 0
+        log.info("  txn %s: re-fetch — resetting chunk index to 0", txn_id[:12])
+
+    # Get the current chunk
+    chunk_data = chunks[chunk_idx]
+    is_last_chunk = (chunk_idx >= total_chunks - 1)
+
+    # Advance state
+    if is_last_chunk:
+        new_state = "DELIVERED"
+        delivery_code = "DELIVERY_COMPLETE"
+    else:
+        new_state = "DELIVERING"
+        delivery_code = "DELIVERY_IN_PROGRESS"
+
+    _advance_state(txn_id, new_state, bap_id, ds_id, contract_id, "status")
+
+    # Advance chunk index for next call
+    txn["chunk_index"] = chunk_idx + 1
+
+    log.info("  txn %s: %s (dataset=%s, chunk %d/%d)", txn_id[:12], new_state, ds_id, chunk_idx + 1, total_chunks)
+
+    # Prepare payload for this chunk
+    payload_data = _prepare_payload(ds_id, chunk_data)
+
+    # Chunk metadata included in performanceAttributes
+    chunk_meta = {
+        "chunkIndex": chunk_idx,
+        "totalChunks": total_chunks,
+        "isLastChunk": is_last_chunk,
+    }
 
     response = {
         "context": ctx,
@@ -625,7 +684,7 @@ async def handle_status(incoming: dict):
                 "status": {"code": "ACTIVE"},
                 "commitments": [{
                     "id": f"commitment-{ds_id}",
-                    "status": {"descriptor": {"code": "CLOSED"}},
+                    "status": {"descriptor": {"code": "ACTIVE" if not is_last_chunk else "CLOSED"}},
                     "resources": [{
                         "id": meta["id"],
                         "descriptor": {"name": meta["name"]},
@@ -638,10 +697,10 @@ async def handle_status(incoming: dict):
                     },
                 }],
                 "performance": [{
-                    "id": f"perf-{ds_id}-delivery",
+                    "id": f"perf-{ds_id}-chunk-{chunk_idx}",
                     "status": {
-                        "code": "DELIVERY_COMPLETE",
-                        "name": f"{meta['name']} delivered inline",
+                        "code": delivery_code,
+                        "name": f"Chunk {chunk_idx + 1}/{total_chunks} — {meta['name']}",
                     },
                     "commitmentIds": [f"commitment-{ds_id}"],
                     "performanceAttributes": {
@@ -653,6 +712,7 @@ async def handle_status(incoming: dict):
                         "dataset:accessMethod": "INLINE",
                         "ies:schemaType": meta["ies_type"],
                         "ies:schemaContext": meta["ies_context"],
+                        **chunk_meta,
                         "dataPayload": payload_data,
                     },
                 }],
@@ -680,59 +740,53 @@ async def handle_status(incoming: dict):
 # Payload preparation per dataset type
 # ---------------------------------------------------------------------------
 
-def _prepare_payload(ds_id: str, data) -> dict | list:
-    """Prepare data for inline delivery — strip @context and sample if needed."""
+def _prepare_payload(ds_id: str, chunk_data) -> dict | list:
+    """Prepare a single chunk for inline delivery — strip @context and annotate."""
 
     if ds_id == "telemetry":
-        return _prepare_telemetry(data)
+        return _prepare_telemetry(chunk_data)
     elif ds_id == "arr-filings":
-        return _prepare_arr(data)
+        return _prepare_arr(chunk_data)
     elif ds_id == "tariff-policy":
-        return _prepare_tariff(data)
+        return _prepare_tariff(chunk_data)
     else:
-        return _strip_context(data)
+        return _strip_context(chunk_data)
 
 
-def _prepare_telemetry(data: dict) -> dict:
-    """Sample telemetry to keep payload size reasonable (~100KB instead of 3MB)."""
-    sampled = _strip_context(data)
-    if isinstance(sampled, dict) and "resources" in sampled:
-        resources = sampled["resources"]
-        if len(resources) > TELEMETRY_SAMPLE_RESOURCES:
-            sampled["resources"] = resources[:TELEMETRY_SAMPLE_RESOURCES]
-            sampled["reportName"] = (
-                sampled.get("reportName", "Telemetry")
-                + f" (sample: {TELEMETRY_SAMPLE_RESOURCES} of {len(resources)} resources)"
-            )
-    # Set proper @type for ONIX validation awareness
-    sampled["@type"] = "IES_Report"
-    sampled["objectType"] = "REPORT"
-    return sampled
-
-
-def _prepare_arr(data) -> dict | list:
-    """Return full ARR filings (already reasonably sized at ~87KB)."""
-    cleaned = _strip_context(data)
-    # Ensure @type is set for each filing
-    if isinstance(cleaned, list):
-        for filing in cleaned:
-            filing["@type"] = "ARR_FILING"
-            filing["objectType"] = "ARR_FILING"
+def _prepare_telemetry(chunk: dict) -> dict:
+    """Prepare a single telemetry chunk. Each chunk has ~10 resources."""
+    cleaned = _strip_context(chunk)
+    if isinstance(cleaned, dict):
+        cleaned["@type"] = "IES_Report"
+        cleaned["objectType"] = "REPORT"
     return cleaned
 
 
-def _prepare_tariff(data) -> dict:
-    """Combine policies + programs into a single tariff intelligence payload."""
-    policies = _strip_context(data)
+def _prepare_arr(chunk) -> dict | list:
+    """Prepare ARR filings chunk."""
+    cleaned = _strip_context(chunk)
+    if isinstance(cleaned, list):
+        for filing in cleaned:
+            if isinstance(filing, dict):
+                filing["@type"] = "ARR_FILING"
+                filing["objectType"] = "ARR_FILING"
+    elif isinstance(cleaned, dict):
+        cleaned["@type"] = "ARR_FILING"
+        cleaned["objectType"] = "ARR_FILING"
+    return cleaned
+
+
+def _prepare_tariff(chunk) -> dict:
+    """Combine policies chunk + programs into a single tariff intelligence payload."""
+    policies = _strip_context(chunk)
     programs = _strip_context(datasets.get("programs", []))
 
-    # Build a composite payload
     payload = {
         "@type": "IES_TariffIntelligence",
         "objectType": "TARIFF_INTELLIGENCE",
         "generatedAt": _now(),
         "description": "Machine-readable tariff policies with rate structures, energy slabs, and time-of-day surcharges",
         "programs": programs,
-        "policies": policies,
+        "policies": policies if isinstance(policies, list) else [policies],
     }
     return payload

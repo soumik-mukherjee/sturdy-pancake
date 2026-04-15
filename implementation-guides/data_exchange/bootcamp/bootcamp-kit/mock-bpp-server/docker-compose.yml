@@ -111,7 +111,7 @@ services:
       - BPP_CALLER_URL=http://onix-bpp:8082/bpp/caller
       - DATA_DIR=/data/bootcamp
     volumes:
-      - ./data:/data/bootcamp:ro
+      - ../example-data:/data/bootcamp:ro
     ports:
       - "3002:3002"
     healthcheck:

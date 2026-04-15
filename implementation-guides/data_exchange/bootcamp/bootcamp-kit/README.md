@@ -7,11 +7,12 @@ Two components — one runs on a server (BPP), the other runs locally by each pa
 
 ```
 bootcamp-kit/
+├── example-data/         # Shared IES test data (telemetry, ARR, tariff)
+│
 ├── mock-bpp-server/      # Deploy on GCP — the data provider
-│   ├── docker-compose.yml
+│   ├── docker-compose.yml  # Mounts ../example-data as /data/bootcamp
 │   ├── mock-bpp/         # FastAPI app with lifecycle state machine
-│   ├── config/           # ONIX BAP + BPP adapter configs
-│   └── data/             # IES test data (telemetry, ARR, tariff)
+│   └── config/           # ONIX BAP + BPP adapter configs
 │
 ├── mock-bap-client/      # Run locally — the data consumer
 │   ├── bap_client.py     # Test client script

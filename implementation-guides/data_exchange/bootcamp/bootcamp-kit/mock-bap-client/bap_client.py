@@ -215,6 +215,10 @@ def build_contract(uc: dict, status_code: str, commitment_code: str, include_set
     return contract
 
 
+# Track how many on_* responses we've already seen per txn:action for polling
+_poll_seen: dict[str, int] = {}
+
+
 async def send_and_wait(client: httpx.AsyncClient, bap_url: str, action: str,
                         txn_id: str, body: dict, timeout: float = 15.0,
                         mode: str = "webhook", mock_bpp_url: str = None):
@@ -251,6 +255,10 @@ async def send_and_wait(client: httpx.AsyncClient, bap_url: str, action: str,
 
     elif mode == "poll":
         # Poll mock-bpp's /api/responses endpoint
+        # Track which responses we've already seen so repeated status calls work
+        seen_key = f"{txn_id}:{on_action}"
+        already_seen = _poll_seen.get(seen_key, 0)
+
         print(f"    Polling mock-bpp for {on_action}...", end="", flush=True)
         poll_url = f"{mock_bpp_url}/api/responses/{txn_id}?action={on_action}"
         txn_url = f"{mock_bpp_url}/api/transactions/{txn_id}"
@@ -260,8 +268,11 @@ async def send_and_wait(client: httpx.AsyncClient, bap_url: str, action: str,
             try:
                 poll_resp = await client.get(poll_url)
                 poll_data = poll_resp.json()
-                if poll_data.get("count", 0) > 0:
-                    payload = poll_data["responses"][-1]["payload"]
+                total = poll_data.get("count", 0)
+                if total > already_seen:
+                    # New response available — grab the latest unseen one
+                    payload = poll_data["responses"][already_seen]["payload"]
+                    _poll_seen[seen_key] = already_seen + 1
                     print(f" RECEIVED!")
                     return payload
                 # Check transaction state for lifecycle errors
@@ -312,7 +323,11 @@ def print_response(action: str, data: dict):
     # Show performance (data delivery)
     for p in contract.get("performance", []):
         status = p.get("status", {})
-        print(f"    performance: {status.get('code')} — {status.get('name', '')}")
+        attrs = p.get("performanceAttributes", {})
+        chunk_info = ""
+        if attrs.get("totalChunks", 1) > 1:
+            chunk_info = f" [chunk {attrs.get('chunkIndex', 0) + 1}/{attrs.get('totalChunks')}]"
+        print(f"    performance: {status.get('code')} — {status.get('name', '')}{chunk_info}")
 
         attrs = p.get("performanceAttributes", {})
         if "dataPayload" in attrs:
@@ -419,7 +434,7 @@ async def run_usecase(bap_url: str, usecase_name: str, txn_id: str,
             print("\n    Stopping — confirm failed. Cannot proceed without init → confirm.")
             return
 
-        # 4. STATUS (this is where data comes back!)
+        # 4. STATUS — data delivery (may require multiple calls for chunked datasets)
         status_contract = {
             "id": uc["contract_id"],
             "status": {"code": "ACTIVE"},
@@ -438,15 +453,56 @@ async def run_usecase(bap_url: str, usecase_name: str, txn_id: str,
                 },
             }],
         }
-        status_body = {
-            "context": make_context("status", txn_id),
-            "message": {"contract": status_contract},
-        }
-        on_status = await send_and_wait(client, bap_url, "status", txn_id, status_body, timeout=20, **send_kw)
-        print_response("on_status", on_status)
+
+        all_chunks = []
+        chunk_num = 0
+        while True:
+            chunk_num += 1
+            status_body = {
+                "context": make_context("status", txn_id),
+                "message": {"contract": status_contract},
+            }
+            on_status = await send_and_wait(client, bap_url, "status", txn_id, status_body, timeout=20, **send_kw)
+            if not on_status:
+                print(f"\n    Status call #{chunk_num} failed — stopping.")
+                break
+
+            # Extract chunk metadata from performance
+            perf = on_status.get("message", {}).get("contract", {}).get("performance", [])
+            chunk_info = {}
+            if perf:
+                attrs = perf[0].get("performanceAttributes", {})
+                chunk_info = {
+                    "chunkIndex": attrs.get("chunkIndex", 0),
+                    "totalChunks": attrs.get("totalChunks", 1),
+                    "isLastChunk": attrs.get("isLastChunk", True),
+                }
+                delivery_code = perf[0].get("status", {}).get("code", "DELIVERY_COMPLETE")
+            else:
+                delivery_code = "DELIVERY_COMPLETE"
+
+            total = chunk_info.get("totalChunks", 1)
+            idx = chunk_info.get("chunkIndex", 0)
+
+            if total > 1:
+                print(f"\n    --- Chunk {idx + 1}/{total} ---")
+            print_response(f"on_status (chunk {idx + 1}/{total})" if total > 1 else "on_status", on_status)
+
+            all_chunks.append(on_status)
+
+            if delivery_code == "DELIVERY_COMPLETE" or chunk_info.get("isLastChunk", True):
+                if total > 1:
+                    print(f"\n    All {total} chunks received!")
+                break
+
+            # Brief pause between chunk requests
+            await asyncio.sleep(0.5)
 
     print(f"\n{'='*60}")
-    print(f"Done! Full lifecycle complete for: {uc['name']}")
+    if len(all_chunks) > 1:
+        print(f"Done! Full lifecycle complete for: {uc['name']} ({len(all_chunks)} chunks delivered)")
+    else:
+        print(f"Done! Full lifecycle complete for: {uc['name']}")
     print(f"{'='*60}")
 
 

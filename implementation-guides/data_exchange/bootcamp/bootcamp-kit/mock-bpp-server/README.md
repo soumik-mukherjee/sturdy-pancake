@@ -51,15 +51,10 @@ mock-bpp-server/
 │   ├── app.py                # FastAPI app with lifecycle state machine
 │   ├── Dockerfile            # python:3.12-slim
 │   └── requirements.txt      # fastapi, uvicorn, httpx
-├── data/
-│   ├── telemetry_chunk_1.jsonld
-│   ├── arr_filings.jsonld
-│   ├── policies.jsonld
-│   └── programs.jsonld
 └── README.md
-```
 
-No external repo dependencies. Everything needed is in this directory.
+Data files live in ../example-data/ (shared across the bootcamp-kit).
+The docker-compose volume mounts ../example-data as /data/bootcamp inside the container.
 
 ## Deploy to GCP
 
@@ -100,17 +95,13 @@ gcloud compute instances add-tags ies-bootcamp \
 ### 3. Upload and start
 
 ```bash
-# From your local machine — zip and upload
-zip -r mock-bpp-server.zip mock-bpp-server/
-gcloud compute scp mock-bpp-server.zip ies-bootcamp:~/ --zone=us-central1-a
+# From your local machine — upload the entire bootcamp-kit directory
+cd implementation-guides/data_exchange/bootcamp
+gcloud compute scp --recurse bootcamp-kit/ ies-bootcamp:~/bootcamp-kit --zone=us-central1-a
 
-# SSH into the VM
-gcloud compute ssh ies-bootcamp --zone=us-central1-a
-
-# On the VM — unzip and start
-unzip mock-bpp-server.zip
-cd mock-bpp-server
-docker compose up -d --build
+# SSH into the VM and start
+gcloud compute ssh ies-bootcamp --zone=us-central1-a -- \
+  'cd ~/bootcamp-kit/mock-bpp-server && docker compose up -d --build'
 ```
 
 ### 4. Verify
@@ -161,19 +152,16 @@ curl http://$EXTERNAL_IP:3002/api/transactions
 ## Updating After Changes
 
 ```bash
-# Local: re-zip
-zip -r mock-bpp-server.zip mock-bpp-server/
+# Upload updated bootcamp-kit
+cd implementation-guides/data_exchange/bootcamp
+gcloud compute scp --recurse bootcamp-kit/ ies-bootcamp:~/bootcamp-kit --zone=us-central1-a
 
-# Upload
-gcloud compute scp mock-bpp-server.zip ies-bootcamp:~/ --zone=us-central1-a
-
-# On VM: update and rebuild
-cd ~/mock-bpp-server
+# Rebuild and restart mock-bpp (only service that needs --build)
 gcloud compute ssh ies-bootcamp --zone=us-central1-a -- \
-  "cd ~/mock-bpp-server && unzip -o ~/mock-bpp-server.zip && docker compose up -d --build mock-bpp"
+  'cd ~/bootcamp-kit/mock-bpp-server && docker compose up -d --build mock-bpp'
 ```
 
-Only `mock-bpp` needs `--build` — redis and onix-bpp use pre-built images.
+Only `mock-bpp` needs `--build` — redis and onix adapters use pre-built images.
 
 ## Testing with bap_client.py
 
