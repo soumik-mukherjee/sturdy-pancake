@@ -616,6 +616,7 @@ if __name__ == "__main__":
     with open(_config_path) as _f:
         _config = json.load(_f)
     BPP_IP = _config["bpp_server_ip"]
+    BPP_HOST_PORT = _config["bpp_ipv4addr_port"]
 
     GCP_BAP = f"http://{BPP_IP}:8081/bap/caller"
     GCP_MOCK_BPP = f"http://{BPP_IP}:3002"
@@ -628,11 +629,13 @@ if __name__ == "__main__":
         with open(_routing_path) as _f:
             _routing = _f.read()
         import re
-        _new_routing = re.sub(r'http://[^:]+:8082/bpp/receiver', f'http://{BPP_IP}:8082/bpp/receiver', _routing)
+        # _new_routing = re.sub(r'http://[^:]+:8082/bpp/receiver', f'http://{BPP_IP}:8082/bpp/receiver', _routing)
+        _new_routing = re.sub(r'http://[^/]+/bpp/receiver', f'http://{BPP_HOST_PORT}/bpp/receiver', _routing)
         if _new_routing != _routing:
             with open(_routing_path, 'w') as _f:
                 _f.write(_new_routing)
-            print(f"Updated routing config → {BPP_IP}:8082")
+            # print(f"Updated routing config → {BPP_IP}:8082")
+            print(f"Updated routing config → {BPP_HOST_PORT}")
             _routing_changed = True
 
     parser = argparse.ArgumentParser(
