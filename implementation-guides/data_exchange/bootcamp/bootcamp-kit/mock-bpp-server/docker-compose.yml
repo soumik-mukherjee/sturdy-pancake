@@ -38,6 +38,9 @@ services:
     image: fidedocker/onix-adapter:latest
     container_name: onix-bap
     platform: linux/amd64
+    # mixhacked
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - beckn_network
     ports:
