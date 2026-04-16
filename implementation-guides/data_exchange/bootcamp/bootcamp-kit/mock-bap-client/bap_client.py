@@ -29,6 +29,7 @@ import argparse
 import asyncio
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -593,6 +594,7 @@ if __name__ == "__main__":
 
     # Patch routing config with the BPP IP so ONIX routes to the right server
     _routing_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "routing-BAPCaller.yaml")
+    _routing_changed = False
     if os.path.exists(_routing_path):
         with open(_routing_path) as _f:
             _routing = _f.read()
@@ -602,6 +604,7 @@ if __name__ == "__main__":
             with open(_routing_path, 'w') as _f:
                 _f.write(_new_routing)
             print(f"Updated routing config → {BPP_IP}:8082")
+            _routing_changed = True
 
     parser = argparse.ArgumentParser(
         description="IES Bootcamp BAP Client",
@@ -642,6 +645,33 @@ Examples:
     if args.bap_url is None:
         args.bap_url = LOCAL_BAP if user_mode == "local-bap" else GCP_BAP
     args.mode = "poll"  # both modes use poll for receiving responses
+
+    # If routing IP changed and we're using local BAP, restart ONIX so it picks up the new config
+    if _routing_changed and user_mode == "local-bap":
+        _compose_dir = os.path.dirname(os.path.abspath(__file__))
+        print("BPP server IP changed — restarting local ONIX BAP to pick up new routing...")
+        _restart = subprocess.run(
+            ["docker", "compose", "restart", "onix-bap"],
+            cwd=_compose_dir, capture_output=True, text=True,
+        )
+        if _restart.returncode == 0:
+            print("ONIX BAP restarted. Waiting for it to be ready...")
+            # Give ONIX a few seconds to reload config
+            for _i in range(10):
+                time.sleep(1)
+                try:
+                    import urllib.request
+                    with urllib.request.urlopen("http://localhost:8081/health", timeout=2) as _resp:
+                        if _resp.status == 200:
+                            print("ONIX BAP is ready.\n")
+                            break
+                except Exception:
+                    pass
+            else:
+                print("Warning: ONIX BAP may not be ready yet. Proceeding anyway...\n")
+        else:
+            print(f"Warning: Could not restart ONIX BAP: {_restart.stderr.strip()}")
+            print("Run manually: docker compose restart onix-bap\n")
 
     try:
         asyncio.run(main(args.bap_url, args.usecase, args.mode, args.mock_bpp_url))
