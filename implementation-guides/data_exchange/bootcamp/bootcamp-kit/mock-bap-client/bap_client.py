@@ -278,13 +278,17 @@ async def send_and_wait(client: httpx.AsyncClient, bap_url: str, action: str,
                     print(f" RECEIVED!")
                     return payload
                 # Check transaction state for lifecycle errors
-                txn_resp = await client.get(txn_url)
-                txn_data = txn_resp.json()
-                if "error" in txn_data:
-                    print(f" LIFECYCLE ERROR")
-                    print(f"    {txn_data['error']}")
-                    print(f"    Hint: {txn_data.get('hint', '')}")
-                    return None
+                # (skip for discover — it doesn't create transactions)
+                if action != "discover":
+                    txn_resp = await client.get(txn_url)
+                    txn_data = txn_resp.json()
+                    if "error" in txn_data:
+                        # "not found" just means BPP hasn't processed yet — keep polling
+                        if "not found" not in txn_data.get("error", "").lower():
+                            print(f" LIFECYCLE ERROR")
+                            print(f"    {txn_data['error']}")
+                            print(f"    Hint: {txn_data.get('hint', '')}")
+                            return None
                 print(".", end="", flush=True)
             except Exception:
                 print("x", end="", flush=True)
