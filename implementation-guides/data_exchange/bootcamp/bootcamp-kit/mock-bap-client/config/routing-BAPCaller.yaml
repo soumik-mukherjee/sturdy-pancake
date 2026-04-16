@@ -11,7 +11,7 @@ routingRules:
     version: "2.0.0"
     targetType: "url"
     target:
-      url: "http://34.14.137.177:8082/bpp/receiver"
+      url: "http://BPP_SERVER_IP:8082/bpp/receiver"
     endpoints:
       - discover
       - publish

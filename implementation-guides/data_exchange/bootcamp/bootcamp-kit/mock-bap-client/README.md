@@ -7,12 +7,13 @@ Test the IES mock BPP running on GCP by sending beckn v2.0 requests
 
 ```
 mock-bap-client/
-├── bap_client.py         # BAP client script
+├── config.json           # BPP server IP — change this one file when IP changes
+├── bap_client.py         # BAP client script (reads config.json)
 ├── requirements.txt      # Python dependencies
 ├── docker-compose.yml    # Local ONIX BAP (redis + onix-bap)
 └── config/
     ├── bap.yaml                  # ONIX BAP adapter config
-    ├── routing-BAPCaller.yaml    # Routes requests → GCP BPP
+    ├── routing-BAPCaller.yaml    # Routes requests → GCP BPP (auto-patched by bap_client.py)
     └── routing-BAPReceiver.yaml  # Routes callbacks (for future use)
 ```
 
@@ -36,6 +37,19 @@ python bap_client.py --mode local-bap --usecase all
 # Or a single use case
 python bap_client.py --mode local-bap --usecase telemetry
 ```
+
+### Changing the BPP Server IP
+
+Edit `config.json` — this is the only file you need to change:
+
+```json
+{
+  "bpp_server_ip": "34.180.51.14"
+}
+```
+
+The routing config is auto-patched when you run `bap_client.py`.
+After changing the IP, restart your local BAP: `docker compose restart onix-bap`.
 
 ### How It Works
 
@@ -111,15 +125,15 @@ select → init → confirm → status
 Inspect transaction state:
 
 ```bash
-curl http://34.14.137.177:3002/api/transactions
-curl http://34.14.137.177:3002/api/transactions/<txn_id>
+curl http://34.180.51.14:3002/api/transactions
+curl http://34.180.51.14:3002/api/transactions/<txn_id>
 ```
 
 ## Requirements
 
 - Python 3.10–3.13 (3.14 beta is **not** supported — FastAPI/pydantic don't work with it yet)
 - Docker (for local-bap mode only)
-- Network access to `34.14.137.177` ports 8082 and 3002
+- Network access to `34.180.51.14` ports 8082 and 3002
 
 ## Troubleshooting
 
@@ -128,4 +142,4 @@ curl http://34.14.137.177:3002/api/transactions/<txn_id>
 | Port 6379 already in use | Normal — Redis only runs inside Docker network, no host port needed |
 | `docker compose up` fails on Mac M1/M2 | ONIX image is amd64 — Docker Desktop handles emulation automatically |
 | `Connection refused` on port 8081 | Run `docker compose up -d` first, wait 10s for ONIX to start |
-| Poll mode timeout | Check GCP is reachable: `curl http://34.14.137.177:3002/api/health` |
+| Poll mode timeout | Check GCP is reachable: `curl http://34.180.51.14:3002/api/health` |

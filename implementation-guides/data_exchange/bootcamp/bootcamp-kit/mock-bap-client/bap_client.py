@@ -28,6 +28,7 @@ Usage:
 import argparse
 import asyncio
 import json
+import os
 import sys
 import threading
 import time
@@ -576,9 +577,27 @@ async def main(bap_url: str, usecase: str, mode: str, mock_bpp_url: str):
 
 
 if __name__ == "__main__":
-    GCP_BAP = "http://34.14.137.177:8081/bap/caller"
-    GCP_MOCK_BPP = "http://34.14.137.177:3002"
+    # Load BPP server IP from config.json (one place to change)
+    _config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+    with open(_config_path) as _f:
+        _config = json.load(_f)
+    BPP_IP = _config["bpp_server_ip"]
+
+    GCP_BAP = f"http://{BPP_IP}:8081/bap/caller"
+    GCP_MOCK_BPP = f"http://{BPP_IP}:3002"
     LOCAL_BAP = "http://localhost:8081/bap/caller"
+
+    # Patch routing config with the BPP IP so ONIX routes to the right server
+    _routing_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "routing-BAPCaller.yaml")
+    if os.path.exists(_routing_path):
+        with open(_routing_path) as _f:
+            _routing = _f.read()
+        import re
+        _new_routing = re.sub(r'http://[^:]+:8082/bpp/receiver', f'http://{BPP_IP}:8082/bpp/receiver', _routing)
+        if _new_routing != _routing:
+            with open(_routing_path, 'w') as _f:
+                _f.write(_new_routing)
+            print(f"Updated routing config → {BPP_IP}:8082")
 
     parser = argparse.ArgumentParser(
         description="IES Bootcamp BAP Client",
