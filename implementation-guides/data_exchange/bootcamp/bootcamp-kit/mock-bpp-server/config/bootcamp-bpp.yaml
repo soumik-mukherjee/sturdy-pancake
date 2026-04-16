@@ -33,6 +33,7 @@ modules:
           config:
             url: https://fabric.nfh.global/registry/dedi
             registryName: subscribers.beckn.one
+            allowedNetworkIDs: "nfh.global/testnet-deg,indiaenergystack.in/winroom-ies-data-exchange"
             timeout: 10
             retry_max: 3
             retry_wait_min: 100ms
@@ -68,7 +69,8 @@ modules:
           config:
             routingConfig: ./config/bootcamp-routing-BPPReceiver.yaml
       steps:
-        - validateSign
+        # validateSign removed for bootcamp — participants may not be
+        # registered on the DEDI yet. Schema validation still enforced.
         - addRoute
         - validateSchema
 
@@ -88,6 +90,7 @@ modules:
           config:
             url: https://fabric.nfh.global/registry/dedi
             registryName: subscribers.beckn.one
+            allowedNetworkIDs: "nfh.global/testnet-deg,indiaenergystack.in/winroom-ies-data-exchange"
             timeout: 10
             retry_max: 3
             retry_wait_min: 100ms

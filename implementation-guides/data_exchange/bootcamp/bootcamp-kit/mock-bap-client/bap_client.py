@@ -232,8 +232,20 @@ async def send_and_wait(client: httpx.AsyncClient, bap_url: str, action: str,
     print(f"\n{'='*60}")
     print(f">>> Sending {action.upper()}")
     print(f"    POST {bap_url}/{action}")
-    resp = await client.post(f"{bap_url}/{action}", json=body)
-    ack = resp.json()
+    resp = await client.post(f"{bap_url}/{action}", json=body, follow_redirects=False)
+    if resp.status_code != 200:
+        print(f"    HTTP {resp.status_code}")
+        body_text = resp.text[:500] if resp.text else "(empty body)"
+        print(f"    Response: {body_text}")
+        if resp.status_code == 302:
+            print(f"    Location: {resp.headers.get('location', '?')}")
+            print(f"    Hint: Your local BAP may be behind a proxy. Try: docker compose restart onix-bap")
+        return None
+    try:
+        ack = resp.json()
+    except Exception:
+        print(f"    ERROR: BAP returned non-JSON: {resp.text[:200]}")
+        return None
     ack_status = ack.get("message", {}).get("ack", {}).get("status", "?")
     print(f"    ACK: {ack_status}")
 
@@ -401,25 +413,42 @@ def print_discover(data: dict):
 
     ctx = data.get("context", {})
     catalog = data.get("message", {}).get("catalog", {})
+    dedi_catalogs = catalog.get("dedi_catalogs", [])
     items = catalog.get("items", [])
 
     print(f"\n<<< Received on_discover")
     print(f"    source: {catalog.get('source', 'unknown')}")
-    print(f"    datasets found: {len(items)}")
 
-    for item in items:
-        desc = item.get("descriptor", {})
-        provider = item.get("provider", {})
-        chunks = item.get("totalChunks", 1)
-        size_kb = item.get("totalSizeKB", "?")
-        print(f"    • {desc.get('name', item.get('id', '?'))}")
-        print(f"      id: {item.get('id')}")
-        print(f"      provider: {provider.get('name', '?')}")
-        print(f"      coverage: {item.get('temporalCoverage', '?')}")
-        print(f"      chunks: {chunks}, size: {size_kb}KB")
+    # DEDI catalogs (from real network)
+    if dedi_catalogs:
+        print(f"\n    DEDI Catalogs ({len(dedi_catalogs)}):")
+        for cat in dedi_catalogs:
+            cat_desc = cat.get("descriptor", {})
+            provider = cat.get("provider", {}).get("descriptor", {})
+            bpp_id = cat.get("bppId", "?")
+            resources = cat.get("resources", [])
+            print(f"    • {cat_desc.get('name', cat.get('id', '?'))}")
+            print(f"      provider: {provider.get('name', '?')} (bppId: {bpp_id})")
+            print(f"      resources: {len(resources)}")
+            for r in resources[:5]:
+                r_desc = r.get("descriptor", {})
+                print(f"        - {r_desc.get('name', r.get('id', '?'))}: {r_desc.get('shortDesc', '')}")
+    else:
+        print(f"\n    DEDI Catalogs: (none found)")
 
-    if catalog.get("note"):
-        print(f"    note: {catalog['note']}")
+    # Local bootcamp items
+    if items:
+        print(f"\n    Bootcamp Datasets ({len(items)}):")
+        for item in items:
+            desc = item.get("descriptor", {})
+            provider = item.get("provider", {})
+            chunks = item.get("totalChunks", 1)
+            size_kb = item.get("totalSizeKB", "?")
+            print(f"    • {desc.get('name', item.get('id', '?'))}")
+            print(f"      id: {item.get('id')}")
+            print(f"      provider: {provider.get('name', '?')}")
+            print(f"      coverage: {item.get('temporalCoverage', '?')}")
+            print(f"      chunks: {chunks}, size: {size_kb}KB")
 
 
 async def run_usecase(bap_url: str, usecase_name: str, txn_id: str,

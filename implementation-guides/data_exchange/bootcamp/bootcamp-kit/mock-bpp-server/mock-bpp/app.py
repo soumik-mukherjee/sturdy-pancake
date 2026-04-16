@@ -590,11 +590,43 @@ async def handle_publish(incoming: dict):
 # ---------------------------------------------------------------------------
 # discover → on_discover — browse the catalog
 # ---------------------------------------------------------------------------
-# In production: BAP sends discover → ONIX BAP → DEDI → returns matching catalog entries.
-# For bootcamp: mock BPP returns catalog from local store.
+# Queries the real DEDI catalog (fabric.nfh.global) and merges with local
+# bootcamp catalog items. Participants see both real network entries and
+# the bootcamp datasets.
+
+DEDI_CATALOG_URL = "https://fabric.nfh.global/catalog/master/search"
+
+
+async def _fetch_dedi_catalog() -> list:
+    """Query the real DEDI for published catalog entries."""
+    try:
+        body = {
+            "context": {
+                "domain": "indiaenergystack.in/winroom-ies-data-exchange",
+                "version": "2.0.0",
+                "action": "catalog/master_search",
+                "bapUri": "http://bap.example.com",
+                "bapId": "bap.example.com",
+            },
+            "message": {"intent": {}},
+        }
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.post(DEDI_CATALOG_URL, json=body)
+            if resp.status_code == 200:
+                data = resp.json()
+                catalogs = data.get("message", {}).get("catalogs", [])
+                log.info("  dedi: fetched %d catalog(s) from DEDI", len(catalogs))
+                return catalogs
+            else:
+                log.warning("  dedi: HTTP %s from DEDI catalog", resp.status_code)
+                return []
+    except Exception as e:
+        log.warning("  dedi: failed to fetch DEDI catalog: %s", e)
+        return []
+
 
 async def handle_discover(incoming: dict):
-    """BAP discovers available datasets. Returns catalog from mock DEDI."""
+    """BAP discovers available datasets. Queries real DEDI + local catalog."""
     ctx = _flip_ctx(incoming["context"], "on_discover", IES_CORE_CONTEXT)
     ctx["schemaContext"].append(IES_ARR_CONTEXT)
     txn_id = incoming["context"]["transactionId"]
@@ -604,15 +636,18 @@ async def handle_discover(incoming: dict):
     descriptor = search_intent.get("descriptor", {}) if search_intent else {}
     keyword = descriptor.get("name", "").lower()
 
-    # Collect all published catalog items
-    all_items = []
-    for entry in published_catalog.values():
-        all_items.extend(entry["catalog"])
+    # 1. Fetch from real DEDI
+    dedi_catalogs = await _fetch_dedi_catalog()
 
-    # Filter by keyword if provided
+    # 2. Collect local bootcamp catalog items
+    local_items = []
+    for entry in published_catalog.values():
+        local_items.extend(entry["catalog"])
+
+    # Filter local items by keyword if provided
     if keyword:
         filtered = []
-        for item in all_items:
+        for item in local_items:
             text = (
                 item.get("descriptor", {}).get("name", "")
                 + " " + item.get("descriptor", {}).get("shortDesc", "")
@@ -620,9 +655,10 @@ async def handle_discover(incoming: dict):
             ).lower()
             if keyword in text:
                 filtered.append(item)
-        all_items = filtered
+        local_items = filtered
 
-    log.info("  discover: returning %d catalog items (keyword=%r)", len(all_items), keyword or "(none)")
+    log.info("  discover: %d DEDI catalog(s) + %d local item(s) (keyword=%r)",
+             len(dedi_catalogs), len(local_items), keyword or "(none)")
 
     # Store response for polling
     response = {
@@ -630,12 +666,12 @@ async def handle_discover(incoming: dict):
         "message": {
             "catalog": {
                 "descriptor": {
-                    "name": "IES Bootcamp — Available Datasets",
-                    "shortDesc": f"Found {len(all_items)} dataset(s)",
+                    "name": "IES Data Exchange — Available Datasets",
+                    "shortDesc": f"Found {len(dedi_catalogs)} DEDI catalog(s) and {len(local_items)} bootcamp dataset(s)",
                 },
-                "items": all_items,
-                "source": "mock-dedi (local)",
-                "note": "In production, discover queries DEDI (fabric.nfh.global)",
+                "dedi_catalogs": dedi_catalogs,
+                "items": local_items,
+                "source": "DEDI (fabric.nfh.global) + bootcamp local catalog",
             },
         },
     }
