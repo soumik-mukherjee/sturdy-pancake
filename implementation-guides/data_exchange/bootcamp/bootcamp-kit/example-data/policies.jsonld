@@ -82,5 +82,40 @@
         "unit": "INR_PER_KWH"
       }
     ]
+  },
+  {
+    "@context": "https://raw.githubusercontent.com/beckn/DEG/ies-specs/specification/external/schema/ies/core/context.jsonld",
+    "id": "policy-com-tou-002",
+    "objectType": "POLICY",
+    "@type": "POLICY",
+    "createdDateTime": "2024-04-10T11:00:00Z",
+    "modificationDateTime": "2024-04-10T11:00:00Z",
+    "programID": "mera-shehar-com-001",
+    "policyID": "COM-TOU2",
+    "policyName": "Commercial ToD Standard",
+    "policyType": "TARIFF",
+    "samplingInterval": "R/2024-04-10T00:00:00Z/P1M",
+    "energySlabs": [
+      {
+        "id": "fixed-base",
+        "start": 0,
+        "end": null,
+        "price": 9.5,
+        "@type": "EnergySlab"
+      }
+    ],
+    "surchargeTariffs": [
+      {
+        "id": "evening-peak",
+        "@type": "SurchargeTariff",
+        "recurrence": "P1D",
+        "interval": {
+          "start": "T18:00:00Z",
+          "duration": "PT4H"
+        },
+        "value": 10.5,
+        "unit": "INR_PER_KWH"
+      }
+    ]
   }
 ]
