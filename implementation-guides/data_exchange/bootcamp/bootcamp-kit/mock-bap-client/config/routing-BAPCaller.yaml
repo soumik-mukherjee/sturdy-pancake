@@ -8,10 +8,11 @@
 
 routingRules:
   - domain: "nfh.global/testnet-deg"
+  #- domain: "indiaenergystack.in/winroom-ies-data-exchange"
     version: "2.0.0"
     targetType: "url"
     target:
-      url: "https://4f14-2401-4900-47f8-8f8d-1084-f976-730f-a46a.ngrok-free.app/bpp/receiver"
+      url: "http://65.1.13.65:8082/bpp/receiver"
     endpoints:
       - discover
       - publish
